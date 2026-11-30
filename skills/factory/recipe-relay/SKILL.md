@@ -10,13 +10,13 @@ session stays live and orchestrates; each phase's actual work happens in an
 isolated sub-agent told to auto-take every checkpoint's own recommendation,
 so what reaches this chat is a one-line note per unit, not a design question.
 
-The settings file's `## recipe-relay` section, read as
-`../../foundations/setup/references/config.md` says, holds rules for the project at hand.
-Take it from the current folder's file, or from `$HOME`'s when the current
-folder has none. Paste it word for word under a `Project rules:` line at the
+The body of `.bosi-skills/recipe-relay.md`, its `## Guidance` and
+`## Learnings`, read as `../../foundations/setup/references/config.md` says, holds rules for
+the project at hand. Take it from the current folder's file, or from `$HOME`'s
+when the current folder has none. Paste it word for word under a `Project rules:` line at the
 end of every sub-agent prompt this skill writes, the review in section 5
 included. A rule there beats a phase file's default, never a stop condition
-in section 4. No section means no rules.
+in section 4. No body means no rules.
 
 ## 1. Start or resume
 
@@ -52,7 +52,7 @@ Determine the next unit from the card's `phase` / `runNext`:
   unit. The Documentation unit is `code-docs` (`../code-docs/SKILL.md`), which
   runs alone too; a `runNext` of `code-docs` or of the old
   `phase-6-documentation.md` means it. Both run on the model
-  `recipe-relay.routineModel` names, read from the settings file as
+  `recipe-relay.routineModel` names, read from the settings folder as
   `../../foundations/setup/references/config.md` says. Its default, `''`, keeps the model this
   session runs on.
 
@@ -100,7 +100,7 @@ value skips the move.
 
 For the Documentation unit, add this to that prompt: when the task came from a
 tracker, move it to `recipe-relay.doneState`, default `Done`; an empty value
-skips the move. Both are read from the settings file as
+skips the move. Both are read from the settings folder as
 `../../foundations/setup/references/config.md` says.
 
 ### Cooking in parallel
@@ -109,7 +109,7 @@ Cooking splits so that tests and code get written at the same time, by
 agents that cannot shape one to the other. Run the units below in order,
 every time Cooking comes up, even when the task touches one repo. Run each
 test writer, code writer and fix agent on the model
-`recipe-relay.codingModel` names, read from the settings file as
+`recipe-relay.codingModel` names, read from the settings folder as
 `../../foundations/setup/references/config.md` says. Its default, `''`, keeps the model this
 session runs on.
 

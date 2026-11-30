@@ -1,17 +1,19 @@
-# The settings file
+# The settings folder
 
-One markdown file, `.bosi-skills.md`, holds the choices a person makes once
-instead of on every run: where notes go, where recipe cards live, which mode
-runs when nobody names one. The skills in this plugin read it; the `setup`
-skill writes it.
+A folder, `.bosi-skills/`, holds the choices a person makes once instead of on
+every run: where notes go, where recipe cards live, which mode runs when nobody
+names one. It has one file per skill, `.bosi-skills/<group>.md`, named after
+the part before the dot in each key below: `work-summary.outputDir` lives in
+`work-summary.md`. The skills in this plugin read it; the `setup` skill writes
+it.
 
 ## Where it lives
 
 A skill looks in two places, in this order:
 
-1. The current folder: `./.bosi-skills.md` in the directory the session runs
-   from.
-2. `$HOME`: `~/.bosi-skills.md`.
+1. The current folder: `./.bosi-skills/<group>.md` in the directory the
+   session runs from.
+2. `$HOME`: `~/.bosi-skills/<group>.md`.
 
 Each setting falls back on its own. For every key a skill needs, it takes the
 value from the current folder if that file sets it, from `$HOME` if that one
@@ -19,39 +21,58 @@ does, and from the default below if neither does. So a project file can change
 one setting and leave the rest to `$HOME`. A list or map is one value: the
 nearer file's list replaces the other's whole, it does not merge into it.
 
-No file at all is fine. Every key has a default, and no skill stops or asks
-because the file is missing. A key a skill does not know is ignored.
+No folder or no file at all is fine. Every key has a default, and no skill
+stops or asks because a file is missing. A key a skill does not know is
+ignored. Other files may sit in the folder, such as the `assembly-line` run log
+or a `README.md` for people; no skill reads them as settings.
 
 ## Format
 
-The settings are YAML frontmatter, grouped by the skill that reads them. The
-body under the frontmatter is prose for people, with one exception: a section
-named after a skill, `## work-summary` or `## week-summary`, is guidance that
-skill follows on top of its own rules. A project file is the place for guidance
-that lasts only while a project does: `## recipe-relay` in one project's
-`.bosi-skills.md` reaches every sub-agent the relay runs there, and deleting
-the section ends it. `## assembly-line` in a project's `.bosi-skills.md` reaches
-every sub-agent the line runs, and the line reads `## recipe-relay` when it has
-none. `## better-code-review` reaches the review's three
-sub-agents the same way. `## plan-work` holds a team's planning rules on top
-of the standard `plan-work` plans against.
+A file's frontmatter holds its group's keys, without the group prefix. The body
+under it is guidance the skill follows on top of its own rules, in two
+sections:
+
+- `## Guidance`, written by a person.
+- `## Learnings`, written by the factory skills as `## Writing a learning`
+  says, and by a person who wants to.
+
+A skill reads its guidance from both files, the current folder's first, and
+when the two disagree the current folder wins. Within one file, `## Guidance`
+beats `## Learnings`. A file may hold only guidance and no frontmatter, such as
+`judge.md`.
+
+A project file is the place for guidance that lasts only while a project does:
+`.bosi-skills/recipe-relay.md` in one project reaches every sub-agent the relay
+runs there, and deleting it ends that. `.bosi-skills/assembly-line.md` reaches
+every sub-agent the line runs, and the line reads `.bosi-skills/recipe-relay.md`
+when it has none. `.bosi-skills/better-code-review.md` reaches the review's
+three sub-agents the same way. `.bosi-skills/plan-work.md` holds a team's
+planning rules on top of the standard `plan-work` plans against.
 
 ```markdown
 ---
-work-summary:
-  outputDir: ~/work-sessions
-week-summary:
-  reviewsDir: ~/week-reviews
-feature-recipe:
-  cardsDir: ./recipes
-  defaultMode: regular
-better-code-review:
-  defaultMode: conversation
+outputDir: ~/work-sessions
 ---
+
+## Guidance
+
+- Tag a session with a value only when it cost something.
+
+## Learnings
+
+- 2026-11-30: Read the brag file before the Weekly Update. (BOS-12, week-summary)
 ```
 
-`./assets/bosi-skills.md`, beside the `setup` skill, is the full template with
-every key.
+`./assets/bosi-skills/`, beside the `setup` skill, holds the full template:
+one file per group with every key and its default.
+
+## Moving from `.bosi-skills.md`
+
+Versions before 4.0.0 read one file, `.bosi-skills.md`. The skills no longer
+read it. `setup` splits it into the folder with `scripts/split-config.py`: each
+frontmatter group becomes `<group>.md`, each `## <skill>` section of the body
+becomes that file's `## Guidance`, and prose above the first section goes to
+`README.md`.
 
 ## Keys
 
@@ -143,11 +164,34 @@ counts as the request naming it.
 
 ## Reading it
 
-To read a key: check `./.bosi-skills.md`, then `~/.bosi-skills.md`, and take
-the first that sets it. Read only the skill's own group, not the whole file:
-`grep -n -A8 '^<skill>:' .bosi-skills.md ~/.bosi-skills.md`, with more context
-lines for a group longer than that. A skill that already names its keys, the
-order and the defaults need not open this contract either. Expand a leading
-`~` to `$HOME`. Log nothing when a
-default is used; log the file a value came from only when the skill already
-keeps a decision log, such as a recipe card's `## Decisions`.
+To read a key: read the group's file in both places,
+`cat .bosi-skills/<group>.md ~/.bosi-skills/<group>.md 2>/dev/null`, and take
+the first that sets it. Read only the groups the skill uses, not the whole
+folder. The same read gives the body: the skill's `## Guidance` and
+`## Learnings`. A skill that already names its keys, the order and the
+defaults need not open this contract either. Expand a leading `~` to `$HOME`.
+Log nothing when a default is used; log the file a value came from only when
+the skill already keeps a decision log, such as a recipe card's `## Decisions`.
+
+## Writing a learning
+
+A learning is a rule a skill should follow next time, found by running it. The
+factory skills write one when a run shows it: a stage that failed or went back
+for a reason a rule would have prevented, or a person at a gate who corrected
+what a stage did. A guess about what might help is not a learning.
+
+1. **Pick the file.** The learning goes in `.bosi-skills/<skill>.md` of the
+   skill whose behaviour it changes, not of the skill that noticed it. It goes
+   in the current folder's file when it holds for this project only, and in
+   `~/.bosi-skills/` when it holds for every project. Make the file and the
+   folder when they are missing, with only `## Guidance` and `## Learnings`.
+2. **Read first.** Read the file's `## Guidance` and `## Learnings`. When an
+   entry already says the same, write nothing. When the new rule contradicts a
+   learning, replace that line. When it contradicts `## Guidance`, write
+   nothing and name the conflict in the run's report: a person settles it.
+3. **Write one line** at the end of `## Learnings`:
+   `- YYYY-MM-DD: <the rule, one sentence, as an order>. (<ticket>, <stage>)`.
+   Name no secret, credential or customer data.
+4. **Touch nothing else.** Never change the frontmatter or `## Guidance`.
+5. **Report it.** Name each learning written, and its file, in the run's
+   report, so a person can move it to `## Guidance` or delete it.

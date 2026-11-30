@@ -76,9 +76,9 @@ check("page-paths-resolve", not unresolved_page, f"unresolved: {unresolved_page}
 
 default_mode = block(skill, "\n## Default mode\n", r"^## ")
 process_start = block(skill, "\n## Process\n", r"^### 1\. ")
-check_all("default-mode-lookup", default_mode, "grep -n -A3 '^better-code-review:' .bosi-skills.md ~/.bosi-skills.md")
+check_all("default-mode-lookup", default_mode, "cat .bosi-skills/better-code-review.md ~/.bosi-skills/better-code-review.md 2>/dev/null")
 check_all("default-mode-no-truncated-read", default_mode, "head", "sed -n 1,40p")
-check_all("mode-stated-before-step-one", process_start, "defaultMode: page (from ~/.bosi-skills.md:43)", "default mode", "headless")
+check_all("mode-stated-before-step-one", process_start, "defaultMode: page (from ~/.bosi-skills/better-code-review.md)", "default mode", "headless")
 
 check_all("description-headless", frontmatter_description(skill), "headless")
 paragraph = block(readme, "### better-code-review", r"^### ")

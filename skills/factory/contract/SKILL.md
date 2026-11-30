@@ -44,9 +44,9 @@ stage leaves `phase` and `phasesCompleted` as they are.
 
 ## Settings
 
-Resolve the key from the settings file as `../../foundations/setup/references/config.md`
+Resolve the key from the settings folder as `../../foundations/setup/references/config.md`
 describes, without opening that file:
-`grep -n -A8 '^open-restaurant:' .bosi-skills.md ~/.bosi-skills.md`, current
+`cat .bosi-skills/open-restaurant.md ~/.bosi-skills/open-restaurant.md 2>/dev/null`, current
 folder first, then `$HOME`, then the default:
 
 - `open-restaurant.judgeModel` — the model of the contract sub-agent. Default

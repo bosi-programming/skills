@@ -23,7 +23,7 @@ PR ready for review, never as a draft. Merging waits at the parent line's
 
 ## Settings
 
-Read the settings file as `../../foundations/setup/references/config.md` says, current folder
+Read `.bosi-skills/open-restaurant.md` as `../../foundations/setup/references/config.md` says, current folder
 first, then `$HOME`, then the default. The stages read the keys they need;
 this skill reads the rest:
 
@@ -64,10 +64,11 @@ its own `## Auto gates` section says, and log it as `restaurant: auto-gate:
 Auto gates do not cover the `gate: unfinished` park in section 6, `blocked` or
 `needs-input`: each still stops the run.
 
-The settings file's `## open-restaurant` section, when present, is guidance
-this skill follows on top of its own rules. It names the steps that differ
-from team to team. Where this file says "the command the section names",
-look there; where the section names nothing, take the default given here:
+The body of `.bosi-skills/open-restaurant.md`, its `## Guidance` and
+`## Learnings`, when present, is guidance this skill follows on top of its own
+rules. It names the steps that differ
+from team to team. Where this file says "the command the guidance names",
+look there; where the guidance names nothing, take the default given here:
 
 - **workspace** — how the user makes the repo checkouts, and what to do after
   a lockfile changes;
@@ -104,10 +105,10 @@ look there; where the section names nothing, take the default given here:
    worktree; no `git worktree` anywhere. Map each sub-issue to its one repo:
    a repo its text names wins, else its label through
    `open-restaurant.repoByLabel`. A sub-issue with no repo, or with more than
-   one, gets a `## Blocked <id>` comment naming why. One in a repo the section
+   one, gets a `## Blocked <id>` comment naming why. One in a repo the guidance
    lists as out of scope stops the run with `runStatus: needs-input`. If a
    checkout is missing for any repo the sub-issues touch, stop and print the
-   command the section's workspace entry names for making it.
+   command the guidance's workspace entry names for making it.
 4. Open the service card at `{cardsDir}/{parent-slug}.service.md`, where
    `{cardsDir}` is `feature-recipe.cardsDir`. If one exists, resume it, as
    section 7 says. A new one holds:
@@ -222,7 +223,7 @@ only its frontmatter to route it. On top of `assembly-line`:
   session runs it once at the end, when `feature-recipe.runWorkSummary` says
   to. Tell it also to leave the tracker state alone: `merge` moves it to
   `open-restaurant.doneState`.
-- **Lockfiles.** After a card changes a lockfile, do what the section's
+- **Lockfiles.** After a card changes a lockfile, do what the guidance's
   workspace entry says before the next card in that repo, or the `integrate`
   stage, starts.
 - **Status.** When a card stops on `blocked` or `needs-input`, do not answer

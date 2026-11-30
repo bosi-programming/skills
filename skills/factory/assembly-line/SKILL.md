@@ -25,7 +25,7 @@ With more than one ticket id, the run is a queue:
 
 ## Settings
 
-Read the keys below as `../../foundations/setup/references/config.md` says: look them up with `grep -n -A8 '^assembly-line:' .bosi-skills.md ~/.bosi-skills.md`, the current folder first, then `$HOME`, then the default.
+Read the keys below as `../../foundations/setup/references/config.md` says: look them up with `cat .bosi-skills/assembly-line.md ~/.bosi-skills/assembly-line.md 2>/dev/null`, the current folder first, then `$HOME`, then the default.
 
 - `assembly-line.codingModel` (`''`): model for the test writers, the code writers and the fix agent.
 - `assembly-line.routineModel` (`''`): model for `prepare-pr`, `code-docs` and the review sub-agent.
@@ -35,11 +35,11 @@ Read the keys below as `../../foundations/setup/references/config.md` says: look
 - `assembly-line.runLog` (`~/.bosi-skills/runs.jsonl`): the file the run log goes to.
 - `assembly-line.lineFile` (`{cardsDir}/{ticket}.line.json`): the local line file. `{cardsDir}` stands for `feature-recipe.cardsDir` and `{ticket}` for the ticket id; the path is relative to the project root.
 - `assembly-line.lineDestination` (`ticket`): where `plan-assembly-line` saves a line, `ticket` or `file`. This skill reads both places whatever it holds.
-- `feature-recipe.cardsDir` (`./recipes`): the folder the line board reads cards from; look it up with `grep -n -A8 '^feature-recipe:' .bosi-skills.md ~/.bosi-skills.md`.
+- `feature-recipe.cardsDir` (`./recipes`): the folder the line board reads cards from; look it up with `cat .bosi-skills/feature-recipe.md ~/.bosi-skills/feature-recipe.md 2>/dev/null`.
 
 An empty model keeps the model this session runs on.
 
-Project rules come from the settings file's `## assembly-line` section, else its `## recipe-relay` section. Paste them word for word under a `Project rules:` line at the end of every sub-agent prompt this skill writes. A rule there beats a stage's default, never a stop condition in section 6. No section means no rules.
+Project rules come from the body of `.bosi-skills/assembly-line.md`, its `## Guidance` and `## Learnings`, else from the body of `.bosi-skills/recipe-relay.md`. Paste them word for word under a `Project rules:` line at the end of every sub-agent prompt this skill writes. A rule there beats a stage's default, never a stop condition in section 6. No body means no rules.
 
 ## 1. Read the line
 
@@ -148,7 +148,7 @@ After each step, apply the signals the stages raised. Write the line in use to `
 
 ### Run log
 
-Note `startedAt` before each stage starts and `endedAt` when it returns, both UTC ISO 8601 from `date -u +%Y-%m-%dT%H:%M:%SZ`. After every stage run, append one line to the file `assembly-line.runLog` names, before applying signals. Go-back reruns and each parallel branch count as a stage run. The script is `$SKILL_DIR/scripts/run-log.py`, where `$SKILL_DIR` is this skill's folder; it does not read the settings file.
+Note `startedAt` before each stage starts and `endedAt` when it returns, both UTC ISO 8601 from `date -u +%Y-%m-%dT%H:%M:%SZ`. After every stage run, append one line to the file `assembly-line.runLog` names, before applying signals. Go-back reruns and each parallel branch count as a stage run. The script is `$SKILL_DIR/scripts/run-log.py`, where `$SKILL_DIR` is this skill's folder; it does not read the settings folder.
 
 ```bash
 python3 "$SKILL_DIR/scripts/run-log.py" append --log <assembly-line.runLog> --ticket <id> --kind <kind> --line <from> --stage <stage> --started-at <iso> --ended-at <iso> --verdict <verdict> --loops <n> --tokens <n> --changed-by <signal>
@@ -167,7 +167,7 @@ A failed append (exit 1 or 2) is logged to `## Decisions` as `line: run-log fail
 
 ### Line board
 
-After each step, after the run log append, run the board. The script is `$SKILL_DIR/scripts/board.py`, where `$SKILL_DIR` is this skill's folder; it does not read the settings file and writes nothing.
+After each step, after the run log append, run the board. The script is `$SKILL_DIR/scripts/board.py`, where `$SKILL_DIR` is this skill's folder; it does not read the settings folder and writes nothing.
 
 ```bash
 python3 "$SKILL_DIR/scripts/board.py" --cards <feature-recipe.cardsDir> --log <assembly-line.runLog>
@@ -180,7 +180,7 @@ python3 "$SKILL_DIR/scripts/board.py" --cards <feature-recipe.cardsDir> --log <a
 
 ## 6. Stop conditions
 
-Stop only at the line's end (`runStatus: terminal`), at a gate (`runStatus: gate`) that auto gates did not take, or when a stage reports `blocked` or `needs-input` in `runStatus`: a real one-way door or an ambiguity with no reasonable default; never merely because a stage finished. On a stop, report the open question to the user directly in this chat, after section 7. Running this skill again on the same ticket resumes at the step after the last `line: step` line. In a queue, a stop ends that ticket's run, not the queue: the questions go into the one report at the end.
+Stop only at the line's end (`runStatus: terminal`), at a gate (`runStatus: gate`) that auto gates did not take, or when a stage reports `blocked` or `needs-input` in `runStatus`: a real one-way door or an ambiguity with no reasonable default; never merely because a stage finished. On a stop, report the open question to the user directly in this chat, after section 7 and section 8. Running this skill again on the same ticket resumes at the step after the last `line: step` line. In a queue, a stop ends that ticket's run, not the queue: the questions go into the one report at the end.
 
 ## 7. Close down
 
@@ -204,3 +204,7 @@ stage stops the run with `runStatus: blocked`, and this section runs.
 4. **Log.** Log `line: closed down <n> agents, <n> shells` to
    `## Decisions`. Anything that would not stop goes on that line with its id,
    and into the chat report.
+
+## 8. Learnings
+
+After section 7, before the report in chat, look back over every stage this run took. A stage that failed, went back on a failing verdict, or was corrected by a person at a gate may hold a learning: a rule that would have prevented it. Write each one to `## Learnings` of the `.bosi-skills/` file of the skill whose behaviour it changes, as `## Writing a learning` in `../../foundations/setup/references/config.md` says: read the file first, one line per learning, never the frontmatter or `## Guidance`. A run with no such stage writes nothing. Log `line: learning <file> <rule>` to `## Decisions` for each, and name each in the report. In a queue, run this per ticket.

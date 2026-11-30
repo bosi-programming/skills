@@ -1,6 +1,6 @@
 ---
 name: pause-work
-description: Park half-done work for tomorrow as one task in the to-do list or tracker the settings file names, due the next day, holding the ticket key, working folder, what is left and open questions. Use when the user stops before the work is done and says "pause work", "park this", "continue tomorrow", or ends the day with work left.
+description: Park half-done work for tomorrow as one task in the to-do list or tracker the settings folder names, due the next day, holding the ticket key, working folder, what is left and open questions. Use when the user stops before the work is done and says "pause work", "park this", "continue tomorrow", or ends the day with work left.
 ---
 
 You write the note the user reads tomorrow morning to pick the work back up.
@@ -9,7 +9,7 @@ Facts only, nothing invented, short enough to read in a minute.
 ## 1. Read the settings
 
 Read `../../foundations/setup/references/config.md` and resolve these keys from the settings
-file, current folder first, then `$HOME`, then the default:
+folder, current folder first, then `$HOME`, then the default:
 
 - `pause-work.destination` — the to-do or ticket tool the task goes to: the
   name of an MCP server or a CLI, such as `Todoist`, `Linear` or `gh`. Default
@@ -20,8 +20,9 @@ file, current folder first, then `$HOME`, then the default:
   tool's inbox or default project.
 - `pause-work.due` — due date, in the words the tool takes. Default `tomorrow`.
 - `pause-work.labels` — labels added to the task. Default `[]`.
-- The `## pause-work` section of the settings file's body, if there is one:
-  guidance that applies on top of the rules below.
+- The body of `.bosi-skills/pause-work.md`, its `## Guidance` and
+  `## Learnings`, if there is one: guidance that applies on top of the rules
+  below.
 
 ## 2. Gather the facts
 

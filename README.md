@@ -133,7 +133,7 @@ For a plain checkout, point opencode at the tree instead and skip the index enti
 
 ### setup
 
-Writes `.bosi-skills.md`, the settings file the other skills read: where `work-summary` saves notes and which values it tags against, where `week-summary` writes reviews and who it counts as you, where `feature-recipe` keeps recipe cards, which mode `feature-recipe` and `better-code-review` run in when the request names none, which tracker states and models `recipe-relay` uses, how `ship-pr` titles, gates and validates a PR, where `uml` keeps its sources and how it renders them, where `non-functional-requirements` writes its NFR docs, how `open-restaurant` maps sub-issues to repos, names its QA env, moves tracker states and picks its models, where `pause-work` saves the task for tomorrow, where `weekly-planning` saves the week plan, where its tickets come from, the work hours and how many tickets run at once, and which standard, lint, team, labels, repos and flag rules `plan-work` plans with. A skill looks in the current folder first, then in `$HOME`, and each setting falls back on its own, so a project file only holds what it changes. With no file, every skill keeps its old behaviour. The contract is `skills/foundations/setup/references/config.md`.
+Writes `.bosi-skills/`, the settings folder the other skills read, one file per skill with its keys, a `## Guidance` section a person writes and a `## Learnings` section `assembly-line` writes after a run: where `work-summary` saves notes and which values it tags against, where `week-summary` writes reviews and who it counts as you, where `feature-recipe` keeps recipe cards, which mode `feature-recipe` and `better-code-review` run in when the request names none, which tracker states and models `recipe-relay` uses, how `ship-pr` titles, gates and validates a PR, where `uml` keeps its sources and how it renders them, where `non-functional-requirements` writes its NFR docs, how `open-restaurant` maps sub-issues to repos, names its QA env, moves tracker states and picks its models, where `pause-work` saves the task for tomorrow, where `weekly-planning` saves the week plan, where its tickets come from, the work hours and how many tickets run at once, and which standard, lint, team, labels, repos and flag rules `plan-work` plans with. A skill looks in the current folder first, then in `$HOME`, and each setting falls back on its own, so a project folder only holds what it changes. With no folder, every skill keeps its old behaviour. Since 4.0.0 no skill reads the old single `.bosi-skills.md`; `setup` splits it into the folder with `scripts/split-config.py`. The contract is `skills/foundations/setup/references/config.md`.
 
 ### epistemic-action
 
@@ -266,7 +266,7 @@ How the ticket moves:
 
 It stops only at the end, or when a sub-agent reports `blocked` or `needs-input`: a one-way door or a question with no reasonable default. Then it asks you in chat, and running it again picks the card back up where it stopped. It never merges; the PR waits for a person. It is always automatic: every unit and review prompt ends with `Auto gates: on`, so any gate stage a unit reaches takes its own recommendation. At every stop it first stops the sub-agents, background shells and dev servers it started, so no shell stays open after the run. A sub-agent or shell with no new output for 30 minutes gets stopped and its unit started again once; a second stall stops the run as `blocked`.
 
-`recipe-relay.codingModel`, `recipe-relay.uiReviewerModel` and `recipe-relay.routineModel` pick the models for the writers, the UI reviewer, and the Plating (`prepare-pr`), Documentation (`code-docs`) and review sub-agents. A `## recipe-relay` section in a project's `.bosi-skills.md` adds rules every sub-agent follows in that project; delete the section when the project ends.
+`recipe-relay.codingModel`, `recipe-relay.uiReviewerModel` and `recipe-relay.routineModel` pick the models for the writers, the UI reviewer, and the Plating (`prepare-pr`), Documentation (`code-docs`) and review sub-agents. A project's `.bosi-skills/recipe-relay.md` adds rules every sub-agent follows in that project; delete the file when the project ends.
 
 ### open-restaurant
 
@@ -303,6 +303,7 @@ How the line runs:
 7. **Run log.** After every stage run, go-back reruns and each parallel branch included, the run appends one JSON line to `runs.jsonl` (the file `assembly-line.runLog` names) through `run-log.py`: ticket, kind, line, stage, start and end times, verdict, loops, tokens and the signal that changed the line. A failed append is logged and never stops the run.
 8. **Line board.** `board.py` prints every running card in `feature-recipe.cardsDir`: each ticket's stage, how many wait at each stage, and the bottleneck, the stage with the most waiting, ties going to the longest mean time in the run log. When more than one ticket is running, each step's report names the command.
 9. **Close down.** At every stop it stops the sub-agents, background shells and dev servers the line started, and logs `line: closed down` on the card. A sub-agent or shell with no new output for 30 minutes gets stopped and its stage started again once; a second stall stops the run as `blocked`.
+10. **Learnings.** After close down, a stage that failed, went back or was corrected at a gate may leave one line in `## Learnings` of the `.bosi-skills/` file of the skill it should change, as `config.md`'s `## Writing a learning` says. The report names each one, so a person can keep, move or delete it.
 
 `assembly-line.codingModel`, `assembly-line.uiReviewerModel` and `assembly-line.routineModel` pick the models; `assembly-line.reviewState` (`In Review`) and `assembly-line.doneState` (`Done`) pick the tracker states; `assembly-line.runLog` (`~/.bosi-skills/runs.jsonl`) names the file the run log goes to. The line board reads cards from `feature-recipe.cardsDir` (`./recipes`). A `## assembly-line` section in a project's `.bosi-skills.md` adds rules every sub-agent follows there; the line reads `## recipe-relay` when it has none.
 
@@ -445,7 +446,7 @@ skills/
   foundations/
     index.json                  the skill list opencode downloads for this plugin
     epistemic-action/           SKILL.md + bench/
-    setup/                      SKILL.md + assets/bosi-skills.md + references/config.md + scripts/
+    setup/                      SKILL.md + assets/bosi-skills/ + references/config.md + scripts/
     summarize-llm-response/      SKILL.md + evals/ (trigger + behaviour harnesses)
   quality/
     index.json                  the skill list opencode downloads for this plugin
@@ -581,6 +582,7 @@ python3 skills/factory/recipe-relay/scripts/check-ui-review.py
 python3 skills/factory/open-restaurant/scripts/check-open-restaurant.py
 python3 skills/quality/code-standards/scripts/check-tooling-rule.py
 python3 skills/foundations/setup/scripts/check-config.py
+python3 skills/foundations/setup/scripts/test_split_config.py
 python3 -m unittest discover -s skills/planning/plan-work/scripts -p 'test_*.py'
 ```
 
@@ -881,8 +883,9 @@ format and type-check config, or if a catalog file it lists is missing.
 Offline, stdlib only — run it after editing `code-standards`.
 
 `check-config.py` is `setup`'s own check: it fails if the settings contract
-loses the file name, the lookup order or a key's default, if the template
-lacks a key, if a skill that reads a key stops pointing to the contract, or if
+loses the folder name, the lookup order, a key's default or the rule for
+writing a learning, if a template file lacks a key or its empty `## Guidance`
+and `## Learnings`, if any file still names the old `.bosi-skills.md`, if a skill that reads a key stops pointing to the contract, or if
 `work-summary`, `week-summary` or their scenarios name private content or
 hard-code a folder or login, or if `AGENTS.md` loses the workflow for adding a
 setting. Offline, stdlib only — run it after editing `setup`, `work-summary`,

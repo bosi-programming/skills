@@ -11,7 +11,7 @@ git and `gh` work correctly and fill the PR template thoughtfully.
 
 ## Settings
 
-Read these keys as `../../foundations/setup/references/config.md` describes:
+Read these keys from `.bosi-skills/ship-pr.md` as `../../foundations/setup/references/config.md` describes:
 
 - `ship-pr.titleFormat`, default `type(scope): subject [KEY]`. The shape of
   every commit header and PR title.
@@ -24,7 +24,8 @@ Read these keys as `../../foundations/setup/references/config.md` describes:
 
 A request that says "ask me first" or "just push it" overrides
 `ship-pr.approvalGate`. A request that says "draft" overrides `ship-pr.draft`.
-The `## ship-pr` section of the settings file is guidance on top of these rules.
+The body of `.bosi-skills/ship-pr.md`, its `## Guidance` and `## Learnings`, is
+guidance on top of these rules.
 
 ## The contract that matters
 

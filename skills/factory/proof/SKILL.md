@@ -44,9 +44,9 @@ on the parent. The verdict is `done` or `blocked`. The stage leaves `phase`,
 
 ## Settings
 
-No key. Guidance comes from the settings file's `## open-restaurant` section,
+No key. Guidance comes from the body of `.bosi-skills/open-restaurant.md`, its `## Guidance` and `## Learnings`,
 found as `../../foundations/setup/references/config.md` describes (current folder first, then
-`$HOME`). Read it under `## proof` once that section exists.
+`$HOME`), and from the body of `.bosi-skills/proof.md` once that file exists.
 
 ## 1. Criteria
 

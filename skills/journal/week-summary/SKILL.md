@@ -1,6 +1,6 @@
 ---
 name: week-summary
-description: Research a week of your work across the issue tracker, GitHub (including your reviews of other people's PRs), the work-session notes work-summary writes, and chat, then write a performance and signal review, one file per week, to the folder the settings file names. Defaults to the week so far. Use when the user asks for a week or weekly summary, a weekly review, a performance review for a date range, or "summarize my week".
+description: Research a week of your work across the issue tracker, GitHub (including your reviews of other people's PRs), the work-session notes work-summary writes, and chat, then write a performance and signal review, one file per week, to the folder the settings folder names. Defaults to the week so far. Use when the user asks for a week or weekly summary, a weekly review, a performance review for a date range, or "summarize my week".
 ---
 
 You are a concise performance-review researcher and note-taker. Past tense,
@@ -15,7 +15,7 @@ up into a Summary block, and write one review file per week from
 ## 1. Read the settings
 
 Read `../../foundations/setup/references/config.md` and resolve these keys from the settings
-file, current folder first, then `$HOME`, then the default:
+folder, current folder first, then `$HOME`, then the default:
 
 - `week-summary.reviewsDir` — {REVIEWS_DIR}. Default `~/week-reviews`.
 - `week-summary.workSessionsDir` — {WORK_SESSIONS_DIR}. Default: whatever
@@ -36,8 +36,9 @@ file, current folder first, then `$HOME`, then the default:
   Update Q4 is drafted from. Default empty.
 - `work-summary.values` — the values the session notes are tagged against.
   With none set, drop the values section and its synthesis.
-- The `## week-summary` section of the settings file's body, if there is one:
-  guidance that applies on top of the rules below.
+- The body of `.bosi-skills/week-summary.md`, its `## Guidance` and
+  `## Learnings`, if there is one: guidance that applies on top of the rules
+  below.
 
 ## Rules
 

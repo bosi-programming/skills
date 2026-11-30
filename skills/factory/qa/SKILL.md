@@ -55,7 +55,7 @@ are.
 ## Settings
 
 Resolve each key as `../../foundations/setup/references/config.md` describes, without opening
-it: `grep -n -A8 '^open-restaurant:' .bosi-skills.md ~/.bosi-skills.md`, the
+it: `cat .bosi-skills/open-restaurant.md ~/.bosi-skills/open-restaurant.md 2>/dev/null`, the
 current folder first, then `$HOME`, then the default.
 
 - `open-restaurant.envName` — name of the QA env; `{parent}` is the parent
@@ -65,9 +65,9 @@ current folder first, then `$HOME`, then the default.
 - `open-restaurant.fixModel` — model of the agent that fixes failed criteria.
   Default `''`.
 
-Guidance comes from the settings file's `## open-restaurant` section: its QA
-skill, QA env, QA checks and fix check entries. Read it under `## qa` once that
-section exists.
+Guidance comes from the body of `.bosi-skills/open-restaurant.md`, its `## Guidance` and `## Learnings`,: its QA
+skill, QA env, QA checks and fix check entries. The body of
+`.bosi-skills/qa.md` adds to it once that file exists.
 
 ## Under a line
 
@@ -79,15 +79,15 @@ then `integrate`, at most twice; `inconclusive` and `blocked` go to a person.
 
 ## 1. QA
 
-Bring up one env named from `open-restaurant.envName`, the way the section's QA
+Bring up one env named from `open-restaurant.envName`, the way the guidance's QA
 env entry says: one env for the parent, never per sub-issue. With no QA env
 entry, there is no env to bring up or tear down: QA runs in the checkouts. One
-sub-agent on `open-restaurant.qaModel` follows the QA skill the section names,
+sub-agent on `open-restaurant.qaModel` follows the QA skill the guidance names,
 or, with none, proves each criterion in `### QA scope` by running the integrated
 system. It saves evidence under `./qa-proof/<parent>/`, one
 `proof/<issue>/<n>/verdict.json` per criterion, and a manual criterion stays
 pending with its owner. It never edits the checkouts. It returns `pass`, `fail`,
-`inconclusive` or `blocked`. Run the section's QA checks on its output, add one
+`inconclusive` or `blocked`. Run the guidance's QA checks on its output, add one
 to `qaRounds`, and post the round as `## QA <parent>` on the parent and as
 `### Round <n>` under `## QA` in the card. Then: `pass` to section 2, `fail` to
 section 3, `inconclusive` or `blocked` to section 6.
@@ -117,7 +117,7 @@ detached HEAD of `origin/<owner branch>`, commits
 
 ## 5. Fix check
 
-Run the section's fix check, or, with none: each sha sits on
+Run the guidance's fix check, or, with none: each sha sits on
 `origin/<owner branch>` and each checkout is clean. Add one to `fixChecks`. A
 refused fix goes back to the fix agent. Once all land, load, read completely and
 execute `../integrate/SKILL.md` on the same card, which rebuilds

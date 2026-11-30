@@ -75,7 +75,7 @@ check_all("lists-card-fields", output, "`## Merge`", "`## Decisions`", "`runStat
 check_all("leaves-routing-alone", output, "`phase`", "`phasesCompleted`", "`status`")
 
 check_all("reads-settings", block(skill, "## Settings", r"^## "),
-          "`open-restaurant.doneState`", "`## open-restaurant`", "`## merge`", "`../../foundations/setup/references/config.md`")
+          "`open-restaurant.doneState`", "`.bosi-skills/open-restaurant.md`", "`.bosi-skills/merge.md`", "`../../foundations/setup/references/config.md`")
 check_all("modes", input_block, "parent mode", "one-ticket mode")
 check_all("threads-step", block(skill, "## 1. Threads", r"^## "),
           "unresolved", "`threads-open`", "`review-fix`", "merges nothing")

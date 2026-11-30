@@ -41,9 +41,9 @@ The verdict is `pass`, `fail` or `inconclusive`. The stage leaves `phase` and
 
 ## Settings
 
-Resolve the key from the settings file as `../../foundations/setup/references/config.md`
+Resolve the key from the settings folder as `../../foundations/setup/references/config.md`
 describes, without opening that file:
-`grep -n -A8 '^recipe-relay:' .bosi-skills.md ~/.bosi-skills.md`, current
+`cat .bosi-skills/recipe-relay.md ~/.bosi-skills/recipe-relay.md 2>/dev/null`, current
 folder first, then `$HOME`, then the default:
 
 - `recipe-relay.uiReviewerModel` — the model of the reviewer sub-agent. Default

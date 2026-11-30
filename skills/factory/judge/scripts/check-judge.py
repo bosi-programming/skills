@@ -66,7 +66,7 @@ check_all("lists-card-fields", output, "`## Decisions`", "`## Open Questions`", 
 check_all("leaves-routing-alone", output, "`phase`", "`phasesCompleted`")
 
 check_all("reads-settings", block(skill, "## Settings", r"^## "),
-          "`open-restaurant.judgeModel`", "`## open-restaurant`", "`## judge`", "`../../foundations/setup/references/config.md`")
+          "`open-restaurant.judgeModel`", "`.bosi-skills/open-restaurant.md`", "`.bosi-skills/judge.md`", "`../../foundations/setup/references/config.md`")
 
 judge_block = block(skill, "## 2. Judge", r"^## ")
 check_all("modes", input_block + "\n" + judge_block, "parent mode", "one-ticket mode")

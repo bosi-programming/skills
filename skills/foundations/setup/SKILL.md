@@ -1,21 +1,38 @@
 ---
 name: setup
-description: Write or change the settings file (.bosi-skills.md) the skills in this plugin read for their defaults, such as where notes, recipe cards, reviews, UML sources and NFR docs go, run modes, ship-pr titles and gates, and open-restaurant repo maps, states and models. Use when the user wants to set up or change these defaults, says "setup", or asks where a skill saves its files.
+description: Write or change the settings folder (.bosi-skills/, one file per skill) the skills in this plugin read for their defaults, such as where notes, recipe cards, reviews, UML sources and NFR docs go, run modes, ship-pr titles and gates, and open-restaurant repo maps, states and models. Use when the user wants to set up or change these defaults, says "setup", or asks where a skill saves its files. Also moves an old single .bosi-skills.md into the folder.
 ---
 
-Writes `.bosi-skills.md`, the one file the other skills here read their
-defaults from. `./references/config.md` is the contract: where the file lives,
-how a skill looks it up, and every key with its default. Read it first.
+Writes `.bosi-skills/`, the folder the other skills here read their defaults
+from, one file per skill. `./references/config.md` is the contract: where the
+folder lives, how a skill looks a key up, how guidance and learnings sit in
+each file, and every key with its default. Read it first.
 
-## 1. Pick the file
+## 1. Pick the folder
 
 Ask where the settings go:
 
-- `~/.bosi-skills.md`, for every project. Recommended for a first setup.
-- `./.bosi-skills.md` in the current folder, for this project only. Each
-  setting falls back on its own, so this file only needs the keys that differ.
+- `~/.bosi-skills/`, for every project. Recommended for a first setup.
+- `./.bosi-skills/` in the current folder, for this project only. Each
+  setting falls back on its own, so this folder only needs the keys that
+  differ.
 
-Read both files if they exist, and note which one sets each key today.
+Read the files in both folders if they exist, and note which one sets each key
+today.
+
+When an old single file, `.bosi-skills.md`, sits beside the chosen folder, the
+skills no longer read it. Offer to split it first; with a yes, run
+`$SKILL_DIR/scripts/split-config.py`, where `$SKILL_DIR` is this skill's folder:
+
+```bash
+python3 "$SKILL_DIR/scripts/split-config.py" ~/.bosi-skills.md ~/.bosi-skills
+```
+
+It writes one file per group and per body section, prints each file, and
+writes nothing when a file it would write already exists; then show the
+clash and ask. When `.bosi-skills.md` is a symlink, split the file it points
+to into a folder beside it, and link each new file into the chosen folder. Ask
+before deleting the old file. Then carry on with the folder.
 
 ## 2. Ask for every setting at once
 
@@ -30,8 +47,8 @@ the ones in `./references/config.md`:
    user gives them: pasted, or a link to read them from. Quote each value's own
    wording in `text`, do not paraphrase it, and put the link in
    `valuesSource`.
-4. Any tagging guidance for `work-summary`, which goes in the body's
-   `## work-summary` section.
+4. Any tagging guidance for `work-summary`, which goes in `## Guidance` of
+   `work-summary.md`.
 5. `week-summary`:
    a. Folder for weekly reviews.
    b. Folder of session notes to read, if not `work-summary`'s.
@@ -42,7 +59,7 @@ the ones in `./references/config.md`:
    g. Logical symbols in the terse sections: yes or no.
    h. Heading of the values section.
    i. Brag file to draft the Weekly Update's last answer from, or none.
-   j. Any guidance for the body's `## week-summary` section.
+   j. Any guidance for `## Guidance` of `week-summary.md`.
 6. Folder for recipe cards.
 7. `feature-recipe`:
    a. Default mode: `regular` or `headless`.
@@ -55,8 +72,8 @@ the ones in `./references/config.md`:
       sub-agent that runs its closing review, or the one the relay runs on.
    g. State the relay moves a task to once its PR opens, or `In Review`, and
       the state it moves it to when Documentation closes it, or `Done`.
-   h. Any rules for the body's `## recipe-relay` section, which belongs in
-      the project's own file while the project lasts.
+   h. Any rules for `## Guidance` of `recipe-relay.md`, which belongs in the
+      project's own folder while the project lasts.
    i. Model for the `assembly-line` test writers, code writers and fix agent,
       or the one the line runs on.
    j. Model for the `assembly-line` UI reviewer, or the one the line runs on.
@@ -74,14 +91,14 @@ the ones in `./references/config.md`:
    b. Model for the three review sub-agents, or the one the review runs on.
    c. For PRs taken from Slack, `fast`, which skips installing dependencies,
       or `slow`, which installs them so the project's checks run.
-   d. Any rules for the body's `## better-code-review` section.
+   d. Any rules for `## Guidance` of `better-code-review.md`.
 9. `ship-pr`:
     a. Title format: `type(scope): subject [KEY]` or `[KEY] type(scope): subject`.
     b. Pause for approval before push and PR: yes or no.
     c. Open PRs as drafts: yes or no.
     d. Commands to run before each commit, or none.
     e. MCP server that reads tickets, or none.
-    f. Any guidance for the body's `## ship-pr` section.
+    f. Any guidance for `## Guidance` of `ship-pr.md`.
 10. `uml`:
     a. Folder for the UML sources and `uml.json`.
     b. Path to the PlantUML jar, or the cache folder.
@@ -100,7 +117,7 @@ the ones in `./references/config.md`:
        the one the session runs on.
     g. `autoGates`: whether each human gate takes its own recommendation,
        `merge` included, or waits for a person. Default waits.
-    h. Any team steps for the body's `## open-restaurant` section.
+    h. Any team steps for `## Guidance` of `open-restaurant.md`.
 13. `pause-work`:
     a. Tool the paused-work task goes to, such as `Todoist`, `Linear` or
        `gh`, or ask each time.
@@ -125,7 +142,7 @@ the ones in `./references/config.md`:
     g. The flag tool, such as a flag service or an env var, or ask.
     h. Role: `engineer` hands the tickets to `plan-assembly-line` when
        planning ends, `other` stops there, or ask each time.
-    i. Any team rules for the body's `## plan-work` section.
+    i. Any team rules for `## Guidance` of `plan-work.md`.
 16. `a11y-check`:
     a. The command that starts the app, or none.
     b. The URL the app answers on, or none.
@@ -134,17 +151,19 @@ An answer of "keep" or no answer leaves that key as it is.
 
 ## 3. Write it
 
-Start from `./assets/bosi-skills.md` when the file is new, or from the file as
-it stands when it exists. Change only the keys the user answered; keep every
-other key and all the prose in the body.
+Write only the files of groups the user changed. Start a new file from its
+template in `./assets/bosi-skills/`, or from the file as it stands when it
+exists. Change only the keys the user answered; keep every other key, and keep
+`## Guidance` and `## Learnings` word for word except for guidance the user
+gave.
 
-In a project file, leave out keys that match what `$HOME` or the default
-already gives, so the project file shows only what it changes.
+In a project folder, leave out keys that match what `$HOME` or the default
+already gives, so each project file shows only what it changes.
 
-For a project file, check whether the project's `.gitignore` covers it and
-tell the user either way. Ask before adding it there.
+For a project folder, check whether the project's `.gitignore` covers
+`.bosi-skills/` and tell the user either way. Ask before adding it there.
 
 ## 4. Confirm
 
-Read the file back and show the settings now in force for this folder: each
+Read the files back and show the settings now in force for this folder: each
 key, its value, and the file it comes from.

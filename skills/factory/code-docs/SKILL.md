@@ -35,9 +35,9 @@ The same work card, with this stage's parts written:
 
 ## Settings
 
-Resolve two keys from the settings file as
+Resolve two keys from the settings folder as
 `../../foundations/setup/references/config.md` describes, without opening that file:
-`grep -n -A8 '^feature-recipe:' .bosi-skills.md ~/.bosi-skills.md`, current
+`cat .bosi-skills/feature-recipe.md ~/.bosi-skills/feature-recipe.md 2>/dev/null`, current
 folder first, then `$HOME`, then the default:
 
 - `feature-recipe.docsDestination` — where docs go. Default `''`: work it out

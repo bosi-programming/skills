@@ -8,7 +8,8 @@ SKILLS = SKILL.parents[1]
 REPO = SKILLS.parent
 SKILL_MD = SKILL / "SKILL.md"
 CONFIG_MD = SKILL / "references" / "config.md"
-TEMPLATE = SKILL / "assets" / "bosi-skills.md"
+TEMPLATE_DIR = SKILL / "assets" / "bosi-skills"
+SPLIT = SKILL / "scripts" / "split-config.py"
 WORK_SUMMARY = SKILLS / "journal" / "work-summary"
 WEEK_SUMMARY = SKILLS / "journal" / "week-summary"
 SHIP_PR = SKILLS / "factory" / "ship-pr"
@@ -151,32 +152,22 @@ def frontmatter(text):
     return match.group(1) if match else ""
 
 
-def nested_keys(yaml_text):
-    keys, section = set(), None
-    for line in yaml_text.splitlines():
-        top = re.match(r"^([A-Za-z0-9-]+):\s*$", line)
-        child = re.match(r"^  ([A-Za-z]+):", line)
-        if top:
-            section = top.group(1)
-        elif child and section:
-            keys.add(f"{section}.{child.group(1)}")
-    return keys
-
-
 def links_from(path, text):
     return [(path.parent / target).resolve() for target in re.findall(r"`(\.\.?/[^`\s]+\.md)`", text)]
 
 
 skill = read(SKILL_MD)
 config = read(CONFIG_MD)
-template = read(TEMPLATE)
+templates = {path.stem: read(path) for path in sorted(TEMPLATE_DIR.glob("*.md"))}
+template = "".join(templates.values())
+GROUPS = sorted({key.split(".")[0] for key in KEYS})
 
 check("setup-skill-exists", re.search(r"^name: setup$", skill, re.MULTILINE), "skills/foundations/setup/SKILL.md must declare name: setup")
-check("setup-points-at-contract", "`./references/config.md`" in skill and "`./assets/bosi-skills.md`" in skill,
-      "setup must name ./references/config.md and ./assets/bosi-skills.md")
+check("setup-points-at-contract", "`./references/config.md`" in skill and "`./assets/bosi-skills/`" in skill,
+      "setup must name ./references/config.md and ./assets/bosi-skills/")
 
 flat = flatten(config)
-check("config-names-file", "`.bosi-skills.md`" in config, "config.md must name .bosi-skills.md")
+check("config-names-folder", "`.bosi-skills/<group>.md`" in config, "config.md must name .bosi-skills/<group>.md")
 check("config-lookup-order", re.search(r"current folder.*\$home.*default", flat), "config.md must give the order: current folder, $HOME, default")
 check("config-per-key", "each setting" in flat, "config.md must say each setting falls back on its own")
 missing = [key for key, default in KEYS.items() if f"`{key}`" not in config or f"`{default}`" not in config]
@@ -185,14 +176,16 @@ check("config-documents-keys", not missing, f"undocumented key or default: {miss
 NONE_DETAIL = "{} must name `none` for feature-recipe.docsDestination"
 config_row = next((line for line in config.splitlines() if line.lstrip().startswith("| `feature-recipe.docsDestination`")), "")
 check("docs-destination-none:config", "`none`" in config_row, NONE_DETAIL.format("config.md"))
-template_item = re.search(r"^- `feature-recipe\.docsDestination`.*?(?=^- |\Z)", template, re.MULTILINE | re.DOTALL)
-check("docs-destination-none:template", bool(template_item) and "`none`" in template_item.group(0), NONE_DETAIL.format("bosi-skills.md"))
 setup_step = next((line for line in skill.splitlines() if re.match(r"^\s*c\. Where feature docs go", line)), "")
 check("docs-destination-none:setup", "`none`" in setup_step, NONE_DETAIL.format("setup SKILL.md"))
 
-keys = nested_keys(frontmatter(template))
-missing = [key for key in KEYS if key not in keys]
-check("template-carries-keys", not missing, f"template frontmatter lacks: {missing}")
+check("template-one-file-per-group", sorted(templates) == GROUPS, f"assets/bosi-skills/ holds {sorted(templates)}, groups are {GROUPS}")
+for group in GROUPS:
+    text = templates.get(group, "")
+    flat = set(re.findall(r"^([A-Za-z]+):", frontmatter(text), re.MULTILINE))
+    missing = [key for key in KEYS if key.startswith(f"{group}.") and key.split(".", 1)[1] not in flat]
+    check(f"template-keys:{group}", text and not missing, f"assets/bosi-skills/{group}.md lacks {missing}")
+    check(f"template-body:{group}", text.endswith("\n## Guidance\n\n## Learnings\n"), f"assets/bosi-skills/{group}.md must end with empty ## Guidance and ## Learnings")
 check("template-is-private-free", not [w for w in PRIVATE if w in template.lower()], "template names private content")
 
 for path, needed in CONSUMERS.items():
@@ -205,16 +198,25 @@ for path, needed in CONSUMERS.items():
 
 for name, path in SECTIONS.items():
     heading = f"## {name}"
-    check(f"section-documented:{name}", f"`{heading}`" in config, f"config.md must name the `{heading}` section")
-    check(f"section-in-template:{name}", re.search(rf"^{heading}$", template, re.MULTILINE), f"template body lacks {heading}")
-    check(f"section-asked:{name}", f"`{heading}`" in skill, f"setup must ask for the `{heading}` section")
-    check(f"section-read:{name}", f"`{heading}`" in read(path), f"{path.relative_to(SKILLS).as_posix()} must read the `{heading}` section")
+    guide = f"`.bosi-skills/{name}.md`"
+    check(f"guidance-documented:{name}", guide in config, f"config.md must name {guide}")
+    check(f"guidance-asked:{name}", f"`{name}.md`" in skill, f"setup must ask for the guidance in `{name}.md`")
+    check(f"guidance-read:{name}", guide in read(path), f"{path.relative_to(SKILLS).as_posix()} must read {guide}")
 
 for path, link in ((SKILLS / "factory" / "feature-recipe" / "phases" / "phase-0-start.md", "../../../foundations/setup/references/config.md"),
                    (SKILLS / "factory" / "code-docs" / "SKILL.md", "../../foundations/setup/references/config.md")):
     check(f"no-whole-config-read:{path.parent.name}/{path.name}", path.exists() and f"Read `{link}`" not in read(path),
           "the stage lists its keys, so it must not open config.md")
-check("config-says-read-by-key", "grep -n -a8" in flat, "config.md must give the lookup that reads one skill's keys")
+check("config-says-read-by-group", "cat .bosi-skills/<group>.md ~/.bosi-skills/<group>.md 2>/dev/null" in config, "config.md must give the lookup that reads one group's file")
+check("config-learnings-rule", all(phrase in config for phrase in ["`## Guidance`", "`## Learnings`", "## Writing a learning"]),
+      "config.md must name ## Guidance and ## Learnings and give the rule for writing a learning")
+check("assembly-line-writes-learnings", "`## Learnings`" in read(SKILLS / "factory" / "assembly-line" / "SKILL.md"),
+      "assembly-line must write learnings to ## Learnings")
+check("split-script-ships", SPLIT.exists() and "`$SKILL_DIR/scripts/split-config.py`" in skill, "setup must run $SKILL_DIR/scripts/split-config.py")
+LEGACY_OK = {SKILL_MD, CONFIG_MD, SPLIT, SKILL / "scripts" / "test_split_config.py", SKILL / "scripts" / "check-config.py"}
+legacy = sorted(path.relative_to(REPO).as_posix() for path in [*SKILLS.rglob("*.md"), *SKILLS.rglob("*.py"), *SKILLS.rglob("*.json"), AGENTS]
+                if path not in LEGACY_OK and re.search(r"bosi-skills\.md", read(path)))
+check("no-single-file-left", not legacy, f"still name .bosi-skills.md: {legacy}")
 
 missing = [key for key in DERIVED if f"`{key}`" not in config]
 check("config-documents-derived-keys", not missing, f"undocumented key: {missing}")
@@ -263,11 +265,10 @@ readme = read(README)
 check("readme-validate-command", "check-config.py" in readme, "README must list check-config.py")
 
 agents = flatten(read(AGENTS))
-check("agents-documents-settings", all(phrase in agents for phrase in ["## settings", "config.md", "bosi-skills.md", "check-config.py", "~/.bosi-skills.md"]),
+check("agents-documents-settings", all(phrase in agents for phrase in ["## settings", "config.md", ".bosi-skills/", "check-config.py", "~/.bosi-skills/"]),
       "AGENTS.md must give the workflow for adding a setting")
 
-restaurant_keys = re.search(r"^open-restaurant:\n((?:[ \t]+.*\n)+)", template, re.MULTILINE)
-restaurant_children = re.findall(r"^[ \t]+(\w+):", restaurant_keys.group(1), re.MULTILINE) if restaurant_keys else []
+restaurant_children = re.findall(r"^(\w+):", frontmatter(templates.get("open-restaurant", "")), re.MULTILINE)
 check("autogates-last", restaurant_children[-1:] == ["autoGates"], f"last open-restaurant key in template is {restaurant_children[-1:]}")
 check("key-autogates-in-skill", "autogates" in read(SKILL_MD).lower() and "`open-restaurant.autoGates`" in read(SKILLS / "factory" / "open-restaurant" / "SKILL.md"), "setup SKILL.md and open-restaurant SKILL.md must name autoGates")
 

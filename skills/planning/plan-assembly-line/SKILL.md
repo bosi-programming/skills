@@ -47,7 +47,7 @@ Each suggestion carries one or two sentences of why.
 
 The run log tells which stages earned their place for tickets of the same kind. Work out the kind, passed as `--kind`, from the block the ticket's body carries: `## Bug report` is Bug; `## Why this shape` or `## Removes` is Enablement; `## Design deliverable` is Design; `## Before → after` is Feature. A ticket with no kind block has no kind: skip the log for it.
 
-Read the key `assembly-line.runLog` as `../../foundations/setup/references/config.md` says: `grep -n -A8 '^assembly-line:' .bosi-skills.md ~/.bosi-skills.md`, the current folder first, then `$HOME`, then the default `~/.bosi-skills/runs.jsonl`. When the default holds, leave `--log` out. In the command below, `$SKILL_DIR` is this skill's folder.
+Read the key `assembly-line.runLog` as `../../foundations/setup/references/config.md` says: `cat .bosi-skills/assembly-line.md ~/.bosi-skills/assembly-line.md 2>/dev/null`, the current folder first, then `$HOME`, then the default `~/.bosi-skills/runs.jsonl`. When the default holds, leave `--log` out. In the command below, `$SKILL_DIR` is this skill's folder.
 
 ```bash
 python3 "$SKILL_DIR/scripts/stats.py" --kind <kind> --log <assembly-line.runLog>
@@ -79,13 +79,13 @@ Show one table of every ticket: the line, why, a "From the run log" column and t
 
 Nothing is written before the engineer approves. An edit is validated again. A line the validator rejects is not saved: show the errors and ask again. The engineer may approve some tickets and not others; only the approved ones go on to step 5.
 
-Auto approve skips the wait. Read `plan-assembly-line.autoApprove` as `../../foundations/setup/references/config.md` says: `grep -n -A8 '^plan-assembly-line:' .bosi-skills.md ~/.bosi-skills.md`, the current folder first, then `$HOME`, then the default `false`. The request beats the setting: `--auto` turns it on and `--no-auto` turns it off for this run. With it on, show the table and go on without waiting: every line the validator accepts counts as approved and goes to step 5. A line the validator rejects is not saved; the table shows its errors, and the reply names it. Suggestions from the run log stay unapplied.
+Auto approve skips the wait. Read `plan-assembly-line.autoApprove` as `../../foundations/setup/references/config.md` says: `cat .bosi-skills/plan-assembly-line.md ~/.bosi-skills/plan-assembly-line.md 2>/dev/null`, the current folder first, then `$HOME`, then the default `false`. The request beats the setting: `--auto` turns it on and `--no-auto` turns it off for this run. With it on, show the table and go on without waiting: every line the validator accepts counts as approved and goes to step 5. A line the validator rejects is not saved; the table shows its errors, and the reply names it. Suggestions from the run log stay unapplied.
 
 ## 5. Save
 
 Save each line where `assembly-line.lineDestination` says, read as in _Run log_ (default `ticket`). The request beats the setting: "save it locally" means `file`, "post it on the ticket" means `ticket`. `plan-work` passes on what the user picked.
 
-**`file`.** Write the approved line to the path `assembly-line.lineFile` names (default `{cardsDir}/{ticket}.line.json`), with `{cardsDir}` replaced by `feature-recipe.cardsDir` (`./recipes`; `grep -n -A8 '^feature-recipe:' .bosi-skills.md ~/.bosi-skills.md`) and `{ticket}` by the ticket id, relative to the project root. Make the folder if it is missing. The file holds the approved line as the JSON object alone, the `from` form as approved, not the expanded stages: no heading, no prose. An existing file is overwritten; show its line in the table in step 4 first. The tracker gets no comment.
+**`file`.** Write the approved line to the path `assembly-line.lineFile` names (default `{cardsDir}/{ticket}.line.json`), with `{cardsDir}` replaced by `feature-recipe.cardsDir` (`./recipes`; `cat .bosi-skills/feature-recipe.md ~/.bosi-skills/feature-recipe.md 2>/dev/null`) and `{ticket}` by the ticket id, relative to the project root. Make the folder if it is missing. The file holds the approved line as the JSON object alone, the `from` form as approved, not the expanded stages: no heading, no prose. An existing file is overwritten; show its line in the table in step 4 first. The tracker gets no comment.
 
 **`ticket`.** Post one comment per ticket, using the tracker tool the session has. Use the shape in `../../factory/assembly-line/references/line-format.md`: a `## Assembly line` heading, the why in a sentence or two, and one json block holding exactly the approved line (with `planned` when set): the `from` form as approved, not the expanded stages.
 

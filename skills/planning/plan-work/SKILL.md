@@ -20,7 +20,7 @@ standard, cite its own section names in their place.
 ## Settings
 
 Look up each key as `../../foundations/setup/references/config.md` describes: the current
-folder's settings file, then the one in `$HOME`, then the default.
+folder's `.bosi-skills/plan-work.md`, then the one in `$HOME`, then the default.
 
 - `plan-work.standard`: where the team keeps its standard, as a path, a URL or
   `owner/repo@ref:path`. Default `''` means `./references/standard.md`.
@@ -38,8 +38,9 @@ folder's settings file, then the one in `$HOME`, then the default.
   "feature flag" and ask.
 - `plan-work.role`: `engineer` or `other`. Default `''` means ask at the end.
 
-Rules a team adds on top of the standard go in the settings file under
-`## plan-work`. Apply them as if they were part of the standard.
+Rules a team adds on top of the standard go in the body of
+`.bosi-skills/plan-work.md`, its `## Guidance` and `## Learnings`. Apply them
+as if they were part of the standard.
 
 ## Pick a mode
 
@@ -86,7 +87,7 @@ Cite the standard's letter with every result.
 6. **Flags:** F, read with the two flag settings.
 7. **Links:** each wait is a `blocked by`, with no loops, and nothing linking
    sub-issues of different tickets (D).
-8. **Team rules:** the `## plan-work` section, if there is one.
+8. **Team rules:** the body of `.bosi-skills/plan-work.md`, if there is one.
 
 **Lint.** For the bundled standard, put the whole plan in one JSON file and
 run the bundled lint. `$SKILL_DIR` is this `SKILL.md`'s folder:

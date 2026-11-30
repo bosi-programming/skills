@@ -57,7 +57,7 @@ check_all("input-is-ticket", block(skill, "## Input", r"^## "), "ticket id", "`o
 check_all("reads-settings", block(skill, "## Settings", r"^## "),
           "`assembly-line.codingModel`", "`assembly-line.routineModel`", "`assembly-line.uiReviewerModel`",
           "`assembly-line.reviewState`", "`assembly-line.doneState`", "`assembly-line.runLog`", "`assembly-line.lineFile`", "`feature-recipe.cardsDir`", "`../../foundations/setup/references/config.md`",
-          "grep -n -A8 '^assembly-line:'", "`## assembly-line`", "`## recipe-relay`", "Project rules:")
+          "cat .bosi-skills/assembly-line.md ~/.bosi-skills/assembly-line.md 2>/dev/null", "`.bosi-skills/assembly-line.md`", "`.bosi-skills/recipe-relay.md`", "Project rules:")
 check("no-whole-config-read", SKILL_MD.exists() and "read `../../foundations/setup/references/config.md`" not in flatten(skill),
       "SKILL.md missing or reads the whole config.md")
 
@@ -162,7 +162,9 @@ check_all("readme-line-board", block(readme, "### assembly-line", r"^### "),
           "`board.py`", "`feature-recipe.cardsDir`", "bottleneck")
 check_all("readme-validate-board", block(readme, "## Validate a change", r"^## "),
           "skills/factory/assembly-line/scripts/test_board.py")
-check_all("config-names-section", read(CONFIG_MD), "`## assembly-line`")
+check_all("config-names-section", read(CONFIG_MD), "`.bosi-skills/assembly-line.md`")
+check_all("writes-learnings", block(skill, "## 8. Learnings", r"^## "), "`## Learnings`", "`../../foundations/setup/references/config.md`",
+          "## Writing a learning", "failed", "went back", "corrected", "every stage", "report")
 
 auto_input = block(skill, "## Input", r"^## ")
 check_all("auto-input", auto_input, "`--auto`", "`--no-auto`", "standalone")

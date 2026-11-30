@@ -78,7 +78,7 @@ check_none("no-relay", skill, "recipe-relay", "`../feature-recipe/")
 check_none("no-fixed-stages", skill,
            "`../judge/SKILL.md`", "`../contract/SKILL.md`", "`../reproduce/SKILL.md`", "`../integrate/SKILL.md`",
            "`../qa/SKILL.md`", "`../proof/SKILL.md`", "`../review-request/SKILL.md`", "`../merge/SKILL.md`")
-check_all("settings-body", text["settings"], "`## open-restaurant`", "`../../foundations/setup/references/config.md`")
+check_all("settings-body", text["settings"], "`.bosi-skills/open-restaurant.md`", "`../../foundations/setup/references/config.md`")
 check_all("settings-keys", text["settings"],
           "`open-restaurant.repoByLabel`", "`open-restaurant.implementedState`", "`open-restaurant.doneState`",
           "`open-restaurant.envName`", "`open-restaurant.reviewChannel`", "`open-restaurant.judgeModel`",

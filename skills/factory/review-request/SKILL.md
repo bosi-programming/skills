@@ -42,15 +42,15 @@ verdict is `requested` or `skipped` with the reason. The stage leaves `phase`,
 ## Settings
 
 Resolve the key as `../../foundations/setup/references/config.md` describes, without opening
-it: `grep -n -A12 '^open-restaurant:' .bosi-skills.md ~/.bosi-skills.md`, the
+it: `cat .bosi-skills/open-restaurant.md ~/.bosi-skills/open-restaurant.md 2>/dev/null`, the
 current folder first, then `$HOME`, then the default:
 
 - `open-restaurant.reviewChannel` — the chat channel the request goes to.
   Default `''`: no request.
 
-Guidance comes from the settings file's `## open-restaurant` section: its
-review ready and review groups entries. Read it under `## review-request` once
-that section exists.
+Guidance comes from the body of `.bosi-skills/open-restaurant.md`, its `## Guidance` and `## Learnings`,: its
+review ready and review groups entries. The body of
+`.bosi-skills/review-request.md` adds to it once that file exists.
 
 ## 1. Open PRs
 
@@ -60,7 +60,7 @@ left out. A row with no PR is named `no PR` in `## Review Request`.
 
 ## 2. Checks
 
-Wait for each PR's checks the way the section's review ready entry says;
+Wait for each PR's checks the way the guidance's review ready entry says;
 without one, `gh pr checks <pr> --watch`, with a timeout only when the entry
 names one. A PR with no checks reported counts as green. All green goes on to
 section 3. Any red, or a timeout, skips the request: verdict `skipped`, with a
@@ -70,7 +70,7 @@ reason naming each such PR and its state; go to section 4 with no link.
 
 When `open-restaurant.reviewChannel` is empty, verdict `skipped`, reason
 `no channel`. Otherwise post one message there through the session's chat tool,
-naming every PR, tagging the review groups the section's review groups entry
+naming every PR, tagging the review groups the guidance's review groups entry
 maps from the team. Never guess a group: an unmapped team gets no tag and a line
 in `## Review Request`. Read the message back; one that did not land is retried
 once. No chat tool, or a post still missing: verdict `skipped` with the reason.

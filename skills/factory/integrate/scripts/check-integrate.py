@@ -76,7 +76,7 @@ check_all("leaves-routing-alone", output, "`phase`", "`phasesCompleted`")
 check_all("output-verdicts", output, "`integrated`", "`no-scope`", "`conflict`")
 
 check_all("settings-guidance", block(skill, "## Settings", r"^## "),
-          "`## open-restaurant`", "QA scope", "`../../foundations/setup/references/config.md`")
+          "`.bosi-skills/open-restaurant.md`", "QA scope", "`../../foundations/setup/references/config.md`")
 check_all("scope-step", block(skill, "## 1. Scope", r"^## "),
           "every criterion of the parent", "QA scope", "`### QA scope`", "`no-scope`")
 integrate_block = block(skill, "## 2. Integrate", r"^## ")

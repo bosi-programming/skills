@@ -7,7 +7,7 @@
         "scripts/check-a11y-check.py",
         "stage.json"
       ],
-      "version": "2ac5dce5bdbe"
+      "version": "8f07df41db02"
     },
     {
       "name": "better-code-review",
@@ -22,7 +22,7 @@
         "scripts/check-slack.py",
         "scripts/check-tests-axis.py"
       ],
-      "version": "c68453de9a09"
+      "version": "50cf2b8024f5"
     },
     {
       "name": "code-standards",
@@ -44,7 +44,7 @@
         "scripts/check-review-fix.py",
         "stage.json"
       ],
-      "version": "552e77a2af2b"
+      "version": "9859eb5b27e4"
     },
     {
       "name": "security-review",
@@ -63,7 +63,7 @@
         "scripts/check-ui-review.py",
         "stage.json"
       ],
-      "version": "aa00f81cdb5a"
+      "version": "df6b4231b6de"
     }
   ]
 }

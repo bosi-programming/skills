@@ -81,7 +81,7 @@ settings = block(skill, "## Settings", r"^## ")
 check_all("settings-keys", settings,
           "`open-restaurant.envName`", "`open-restaurant.qaModel`", "`open-restaurant.fixModel`",
           "`../../foundations/setup/references/config.md`")
-check_all("settings-guidance", settings, "`## open-restaurant`", "QA skill", "QA env", "QA checks", "fix check")
+check_all("settings-guidance", settings, "`.bosi-skills/open-restaurant.md`", "QA skill", "QA env", "QA checks", "fix check")
 check_all("under-a-line", block(skill, "## Under a line", r"^## "),
           "`line:`", "`./stage.json`", "`code`", "`integrate`", "at most twice")
 

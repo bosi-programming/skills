@@ -33,7 +33,7 @@
         "scripts/test_validate_line.py",
         "scripts/validate-line.py"
       ],
-      "version": "97b2d46cac4f"
+      "version": "e7c183d7e011"
     },
     {
       "name": "code",
@@ -51,7 +51,7 @@
         "scripts/check-code-docs.py",
         "stage.json"
       ],
-      "version": "cd3b8544e1c0"
+      "version": "f22c0acab06a"
     },
     {
       "name": "contract",
@@ -60,7 +60,7 @@
         "scripts/check-contract.py",
         "stage.json"
       ],
-      "version": "dd3abaf38efe"
+      "version": "e909929591c2"
     },
     {
       "name": "design-gate",
@@ -94,7 +94,7 @@
         "scripts/check-pr-screenshots.py",
         "scripts/check-tasting-evidence.py"
       ],
-      "version": "f6b94c30c6cf"
+      "version": "44aba0458ada"
     },
     {
       "name": "follow-ups",
@@ -112,7 +112,7 @@
         "scripts/check-integrate.py",
         "stage.json"
       ],
-      "version": "ad860d5357dc"
+      "version": "97337a7f5c21"
     },
     {
       "name": "judge",
@@ -121,7 +121,7 @@
         "scripts/check-judge.py",
         "stage.json"
       ],
-      "version": "36a2f4d7d0a9"
+      "version": "fe45452fccf5"
     },
     {
       "name": "merge",
@@ -130,7 +130,7 @@
         "scripts/check-merge.py",
         "stage.json"
       ],
-      "version": "0f44e833c9ce"
+      "version": "3bb802304aaa"
     },
     {
       "name": "open-restaurant",
@@ -138,7 +138,7 @@
         "SKILL.md",
         "scripts/check-open-restaurant.py"
       ],
-      "version": "f33264c16874"
+      "version": "4ad4ce2eb603"
     },
     {
       "name": "plan-code",
@@ -165,7 +165,7 @@
         "scripts/check-proof.py",
         "stage.json"
       ],
-      "version": "ec8baf60d88b"
+      "version": "f3e5ec9e41f9"
     },
     {
       "name": "qa",
@@ -174,7 +174,7 @@
         "scripts/check-qa.py",
         "stage.json"
       ],
-      "version": "a920ffd89f61"
+      "version": "38549740b8c0"
     },
     {
       "name": "recipe-relay",
@@ -185,7 +185,7 @@
         "scripts/check-split-cooking.py",
         "scripts/check-ui-review.py"
       ],
-      "version": "b3ffedd76f31"
+      "version": "35fda157c90f"
     },
     {
       "name": "refactor",
@@ -221,7 +221,7 @@
         "scripts/check-review-request.py",
         "stage.json"
       ],
-      "version": "296a3a5a0831"
+      "version": "93d38182a08b"
     },
     {
       "name": "ship-pr",
@@ -233,7 +233,7 @@
         "references/conventions.md",
         "scripts/detect_context.sh"
       ],
-      "version": "1a9f3521ddfe"
+      "version": "e29e1a0a4f54"
     },
     {
       "name": "test",

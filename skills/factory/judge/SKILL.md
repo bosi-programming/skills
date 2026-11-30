@@ -42,20 +42,20 @@ are.
 
 ## Settings
 
-Resolve the key and the section from the settings file as
+Resolve the key and the guidance from the settings folder as
 `../../foundations/setup/references/config.md` describes, without opening that file:
-`grep -n -A8 '^open-restaurant:' .bosi-skills.md ~/.bosi-skills.md`, current
+`cat .bosi-skills/open-restaurant.md ~/.bosi-skills/open-restaurant.md 2>/dev/null`, current
 folder first, then `$HOME`, then the default:
 
 - `open-restaurant.judgeModel` — the model of the judge sub-agent. Default
   `''`: the session's model.
 
-The readiness standard and the readiness lint come from the settings file's
-`## open-restaurant` section, read under `## judge` once that section exists.
+The readiness standard and the readiness lint come from the body of `.bosi-skills/open-restaurant.md`, its `## Guidance` and `## Learnings`,
+and from the body of `.bosi-skills/judge.md` once that file exists.
 
 ## 1. Lint
 
-Run the readiness lint the section names, with the input it asks for. With none
+Run the readiness lint the guidance names, with the input it asks for. With none
 named, skip to the judge and have it check the lint's ground too: in parent
 mode every sub-issue has acceptance criteria, one repo, and a blocks graph with
 no cycle; in one-ticket mode the ticket has acceptance criteria and one repo. A
@@ -64,7 +64,7 @@ lint that fails to run does not pass the gate: log it and treat it as a gap.
 ## 2. Judge
 
 One sub-agent on `open-restaurant.judgeModel`, with no tools, reads the issue
-(and its sub-issues) against the readiness standard the section names and
+(and its sub-issues) against the readiness standard the guidance names and
 checks only what a lint cannot: `open-decision` (a choice the text leaves
 open), `parity-shorthand` (a "same as X" with no criteria of its own),
 `missing-contract` (a shape passed between sub-issues that neither states),

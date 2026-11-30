@@ -7,9 +7,9 @@ file comes next and that phase's own ending is where the user gets asked.
 
 ## Settings
 
-Resolve two keys from the settings file as
+Resolve two keys from the settings folder as
 `../../../foundations/setup/references/config.md` describes, without opening that file:
-`grep -n -A8 '^feature-recipe:' .bosi-skills.md ~/.bosi-skills.md`, current
+`cat .bosi-skills/feature-recipe.md ~/.bosi-skills/feature-recipe.md 2>/dev/null`, current
 folder first, then `$HOME`, then the default:
 
 - `feature-recipe.cardsDir` — {cardRoot}, where recipe cards live. Default
@@ -123,7 +123,7 @@ whatever the user has. Take whatever tracker or source they point at as
 given; if a matching tool is available in this session, use it to pull
 details, otherwise take their description at face value.
 
-**Where should the recipe card live?** Don't ask when a settings file sets
+**Where should the recipe card live?** Don't ask when a settings folder sets
 `feature-recipe.cardsDir`: use it. Otherwise only ask the first time a card
 is created in this project (i.e. no `{cardRoot}` directory exists yet and
 step 1's broader search found nothing). Default to `./recipes/`, and if the

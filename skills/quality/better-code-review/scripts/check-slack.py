@@ -63,7 +63,7 @@ check_all("slack-reads-message-only", slack, "only the linked message", "not the
 check_all("slack-fresh-clone", slack, "gh repo clone", "--filter=blob:none", "gh pr checkout", "base branch", "rm -rf")
 check_all("slack-reads-config", slack, "../../foundations/setup/references/config.md")
 check_all("slack-review-mode", slack, "`better-code-review.reviewmode`", "`fast`", "`slow`", "lockfile", "not verified")
-setup_files = [SKILL.parents[1] / "foundations" / "setup" / name for name in ["SKILL.md", "references/config.md", "assets/bosi-skills.md", "scripts/check-config.py"]]
+setup_files = [SKILL.parents[1] / "foundations" / "setup" / name for name in ["SKILL.md", "references/config.md", "scripts/check-config.py"]] + sorted((SKILL.parents[1] / "foundations" / "setup" / "assets" / "bosi-skills").glob("*.md"))
 check_none("no-repos-dir", skill + readme + "".join(read(path) for path in setup_files), "reposdir")
 check_all("slack-skips", slack, "closed", "merged", "your own", "already approved")
 check_all("slack-comment-kinds", comment_rule, "`missing`", "`scope creep`", "`wrong`", "standards", "tests", "`hard`")

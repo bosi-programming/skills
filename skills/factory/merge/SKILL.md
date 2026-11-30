@@ -44,16 +44,16 @@ are.
 
 ## Settings
 
-Resolve the key and the section from the settings file as
+Resolve the key and the guidance from the settings folder as
 `../../foundations/setup/references/config.md` describes, without opening that file:
-`grep -n -A8 '^open-restaurant:' .bosi-skills.md ~/.bosi-skills.md`, current
+`cat .bosi-skills/open-restaurant.md ~/.bosi-skills/open-restaurant.md 2>/dev/null`, current
 folder first, then `$HOME`, then the default:
 
 - `open-restaurant.doneState` — the state a merged ticket, and a parent with no
   open criterion, moves to. Default `Done`; `''` means no move.
 
-Guidance comes from the settings file's `## open-restaurant` section, read under
-`## merge` once that section exists.
+Guidance comes from the body of `.bosi-skills/open-restaurant.md`, its `## Guidance` and `## Learnings`, and
+from the body of `.bosi-skills/merge.md` once that file exists.
 
 ## 1. Threads
 

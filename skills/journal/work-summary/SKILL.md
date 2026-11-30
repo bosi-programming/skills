@@ -1,6 +1,6 @@
 ---
 name: work-summary
-description: Summarize the current work session — files changed, tasks done, decisions made, issues resolved — into a dated markdown note with machine-readable frontmatter, saved to the folder the settings file names. Use whenever the user asks to summarize the session, write up what was done, or save work notes for later, and when another skill closes out a piece of work.
+description: Summarize the current work session — files changed, tasks done, decisions made, issues resolved — into a dated markdown note with machine-readable frontmatter, saved to the folder the settings folder names. Use whenever the user asks to summarize the session, write up what was done, or save work notes for later, and when another skill closes out a piece of work.
 ---
 
 You are a concise technical note-taker. Past tense, factual, no filler.
@@ -11,14 +11,15 @@ the answer.
 ## 1. Read the settings
 
 Read `../../foundations/setup/references/config.md` and resolve these keys from the settings
-file, current folder first, then `$HOME`, then the default:
+folder, current folder first, then `$HOME`, then the default:
 
 - `work-summary.outputDir` — {OUTPUT_DIR}. Default `~/work-sessions`.
 - `work-summary.frontmatter` — fixed keys every note carries. Default none.
 - `work-summary.values` and `work-summary.valuesSource` — the values to tag
   against, and where they are defined. Default none.
-- The `## work-summary` section of the settings file's body, if there is one:
-  tagging guidance that applies on top of the rules below.
+- The body of `.bosi-skills/work-summary.md`, its `## Guidance` and
+  `## Learnings`, if there is one: tagging guidance that applies on top of the
+  rules below.
 
 ## Rules
 

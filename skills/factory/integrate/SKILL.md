@@ -50,15 +50,15 @@ The stage leaves `phase` and `phasesCompleted` as they are.
 
 ## Settings
 
-No key. Guidance comes from the settings file's `## open-restaurant` section,
+No key. Guidance comes from the body of `.bosi-skills/open-restaurant.md`, its `## Guidance` and `## Learnings`,
 found as `../../foundations/setup/references/config.md` describes (current folder first, then
 `$HOME`): its QA scope entry names the sub-issue criteria the parent QA proves.
-Read it under `## integrate` once that section exists.
+The body of `.bosi-skills/integrate.md` adds to it once that file exists.
 
 ## 1. Scope
 
 List the criteria the parent QA proves: every criterion of the parent, plus each
-sub-issue criterion the section's QA scope names; with none named, each
+sub-issue criterion the guidance's QA scope names; with none named, each
 sub-issue criterion its card says needs the running, integrated system (on a
 work card, the sub-issue's own text). Write the list to `## Integration` under
 `### QA scope`. If the list is empty, build no branch, write `none` under

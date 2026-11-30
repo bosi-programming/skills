@@ -21,10 +21,10 @@ Before step 1, resolve the mode as _Default mode_ says and state it in one
 line, with where it came from:
 
 ```
-defaultMode: page (from ~/.bosi-skills.md:43)
+defaultMode: page (from ~/.bosi-skills/better-code-review.md)
 ```
 
-The source is the `file:line` the grep printed, `request` when the request or
+The source is the file the `cat` printed the key from, `request` when the request or
 a caller named the mode, or `built-in default` when neither file sets it. A
 headless run skips this line, since _Headless_ allows nothing but findings.
 
@@ -85,9 +85,9 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 
 ### 4. Spawn the three sub-agents in parallel
 
-Run them on the model `better-code-review.reviewerModel` names, read from the settings file as `../../foundations/setup/references/config.md` says. Its default, `''`, keeps the model this review runs on. They read and report, and step 5 checks every finding at its source, so a faster model does the job.
+Run them on the model `better-code-review.reviewerModel` names, read from the settings folder as `../../foundations/setup/references/config.md` says. Its default, `''`, keeps the model this review runs on. They read and report, and step 5 checks every finding at its source, so a faster model does the job.
 
-Read the settings file's `## better-code-review` section, the current folder's file first, then `$HOME`'s: `sed -n '/^## better-code-review$/,/^## /p' <file>`. Paste it word for word under a `Project rules:` line at the end of every sub-agent prompt below, and hold step 5 to it. A rule there beats the catalog and the smell baseline. No section means no rules.
+Read the body of `.bosi-skills/better-code-review.md`, its `## Guidance` and `## Learnings`, the current folder's file first, then `$HOME`'s; the read in _Default mode_ already printed it. Paste it word for word under a `Project rules:` line at the end of every sub-agent prompt below, and hold step 5 to it. A rule there beats the catalog and the smell baseline. No body means no rules.
 
 **Standards sub-agent prompt** — include:
 
@@ -133,7 +133,7 @@ Then read and follow `./references/page.md`, which holds this step and step 7.
 
 ## Default mode
 
-When the request names no output, the settings file decides. Read
+When the request names no output, the settings folder decides. Read
 `../../foundations/setup/references/config.md` and resolve `better-code-review.defaultMode`,
 current folder first, then `$HOME`: `conversation` prints the result in the
 conversation, `page` runs steps 6 and 7, `headless` runs as _Headless_ below.
@@ -144,12 +144,12 @@ or `--slack` runs _Slack_ below, whatever the file says.
 Look the key up with this command, from the repository under review:
 
 ```bash
-grep -n -A3 '^better-code-review:' .bosi-skills.md ~/.bosi-skills.md
+cat .bosi-skills/better-code-review.md ~/.bosi-skills/better-code-review.md 2>/dev/null
 ```
 
-Take the `defaultMode:` line under the first file that has one. Do not read
+Take the `defaultMode:` line from the first file that has one. Do not read
 the files with `head` or `sed -n 1,40p`: those stop at a fixed line, and the
-key can sit below it. A grep for the key cannot be cut off that way.
+key or the guidance can sit below it. `cat` cannot be cut off that way.
 
 ## Headless
 

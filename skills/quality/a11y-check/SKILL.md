@@ -42,9 +42,9 @@ and `phasesCompleted` alone, and never edits code.
 
 ## Settings
 
-Resolve the keys the settings file `../../foundations/setup/references/config.md` describes,
+Resolve the keys the settings folder `../../foundations/setup/references/config.md` describes,
 without opening that file:
-`grep -n -A8 '^a11y-check:' .bosi-skills.md ~/.bosi-skills.md`, the current
+`cat .bosi-skills/a11y-check.md ~/.bosi-skills/a11y-check.md 2>/dev/null`, the current
 folder first, then `$HOME`, then the default:
 
 - `a11y-check.devCommand` — the command that starts the app. Default `''`.

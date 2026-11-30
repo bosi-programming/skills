@@ -11,7 +11,7 @@
         "evals/scenario-03.json",
         "evals/scenario-04.json"
       ],
-      "version": "3a848dfed750"
+      "version": "a1213130b1b4"
     },
     {
       "name": "week-summary",
@@ -32,7 +32,7 @@
         "evals/scenario-12.json",
         "templates/week-review.md"
       ],
-      "version": "14cafebe4e45"
+      "version": "55272bf94b24"
     },
     {
       "name": "work-summary",
@@ -47,7 +47,7 @@
         "evals/scenario-05.json",
         "evals/scenario-06.json"
       ],
-      "version": "b00c39727bb1"
+      "version": "4aa2f65a5bad"
     }
   ]
 }
