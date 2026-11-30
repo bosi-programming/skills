@@ -5,22 +5,29 @@ Thirty-nine Claude Code skills, split into six plugins by context. Two of them c
 - **`recipe-relay`** takes one ticket from the tracker to a reviewed pull request, ready for review, with nobody answering questions on the way. Every phase runs in its own sub-agent, every checkpoint takes its own recommendation and logs it, and the run stops only at a question with no reasonable default.
 - **`open-restaurant`** is an LLM factory. Hand it a parent issue and it runs the parent's line and each sub-issue's line through `assembly-line`, in parallel across repos, then integrates the branches, QAs them as one system, writes proof and stops only at the human gates the lines name.
 
-The other thirty-seven feed those two or stand alone. `assembly-line` runs the stages a ticket's line names, and `plan-assembly-line` suggests each ticket's line and saves it as a comment on the ticket. `plan-work` turns a feature into tickets the two can build. `feature-recipe` is the six-phase workflow the relay runs, and `evaluate-ticket`, `plan-code`, `test`, `code`, `prepare-pr` and `code-docs` are its six stages as skills of their own, and `review-fix` runs the relay's closing review and fix as a skill of its own, and `ui-review` runs its UI review as a skill of its own, and `a11y-check` runs its accessibility check as a skill of its own, and `security-review` runs its security review as a skill of its own, and `judge` runs `open-restaurant`'s readiness gate as a skill of its own, and `contract` runs its contract step as a skill of its own, and `reproduce` runs its bug reproduction step as a skill of its own, and `research` answers a spike ticket's questions as a skill of its own, and `design-gate` stops a plan that changes a schema, a migration or a public contract for a person to read as a skill of its own, and `integrate` runs its integration step as a skill of its own, and `qa` runs its QA and fix step as a skill of its own, and `proof` runs its proof step as a skill of its own, and `review-request` runs its review request as a skill of its own, and `follow-ups` opens a ticket for each item a run left open as a skill of its own, and `merge` runs its merge gate as a skill of its own. `better-code-review` reviews a diff along three axes, and `code-standards` is the catalog it reads from. `ship-pr` commits, pushes and opens a PR from the repo's template. `uml` draws UML diagrams of a codebase or a description, and `non-functional-requirements` writes and reviews NFRs. `summarize-llm-response` and `epistemic-action` check the model's own writing and reasoning before it reaches you. `work-summary` writes up a work session as a dated note, `pause-work` parks half-done work as a task for tomorrow, `weekly-planning` fits the week's tickets around your meetings, `week-summary` turns a week of those notes and your tracker, GitHub and chat activity into a review, and `setup` writes the settings file the others read their defaults from.
+The other thirty-seven feed those two or stand alone. By plugin:
+
+- **`foundations`**: `setup` writes the settings file the other skills read their defaults from. `summarize-llm-response` and `epistemic-action` check the model's own writing and reasoning before it reaches you.
+- **`quality`**: `better-code-review` reviews a diff along three axes, and `code-standards` is the catalog it reads from. `review-fix`, `ui-review`, `a11y-check` and `security-review` run the relay's closing review and fix, UI review, accessibility check and security review on their own.
+- **`planning`**: `plan-work` turns a feature into tickets the two can build. `plan-assembly-line` suggests each ticket's line and saves it as a comment on the ticket. `weekly-planning` fits the week's tickets around your meetings.
+- **`journal`**: `work-summary` writes up a work session as a dated note. `week-summary` turns a week of those notes and your tracker, GitHub and chat activity into a review. `pause-work` parks half-done work as a task for tomorrow.
+- **`architecture`**: `uml` draws UML diagrams of a codebase or a description, and `non-functional-requirements` writes and reviews NFRs.
+- **`factory`**: `assembly-line` runs the stages a ticket's line names. `feature-recipe` is the six-phase workflow the relay runs, and `evaluate-ticket`, `plan-code`, `test`, `code`, `prepare-pr` and `code-docs` are its six stages. `judge`, `contract`, `reproduce`, `integrate`, `qa`, `proof`, `review-request` and `merge` run `open-restaurant`'s readiness gate, contract, bug reproduction, integration, QA and fix, proof, review request and merge gate on their own. `research` answers a spike ticket's questions, `design-gate` stops a plan that changes a schema, a migration or a public contract until a person reads it, `follow-ups` opens a ticket for each item a run left open, and `ship-pr` commits, pushes and opens a PR from the repo's template.
 
 ## Plugins
 
-Each plugin is a folder under `skills/`, and each skill lives in the folder of its plugin.
+Each plugin is a folder under `skills/`, and each skill lives in the folder of its plugin. A plugin that needs another declares it, and Claude Code installs the two together.
 
-| Plugin | What it covers | Skills | Needs |
-|---|---|---|---|
-| `foundations` | What the other plugins lean on | `setup`, `epistemic-action`, `summarize-llm-response` | — |
-| `quality` | Code standards and review | `code-standards`, `better-code-review`, `review-fix`, `security-review`, `ui-review`, `a11y-check` | `foundations` |
-| `planning` | Planning work before it starts | `plan-work`, `plan-assembly-line`, `weekly-planning` | `foundations` |
-| `journal` | Keeping a record of the work | `work-summary`, `week-summary`, `pause-work` | `foundations` |
-| `architecture` | Describing a system | `uml`, `non-functional-requirements` | `foundations` |
-| `factory` | Software from ticket to merge | `feature-recipe`, `recipe-relay`, `assembly-line`, `open-restaurant`, `judge`, `evaluate-ticket`, `research`, `reproduce`, `contract`, `plan-code`, `design-gate`, `test`, `code`, `prepare-pr`, `ship-pr`, `review-request`, `integrate`, `qa`, `proof`, `merge`, `code-docs`, `follow-ups` | `foundations`, `quality` |
+| Plugin | What it covers | Needs |
+|---|---|---|
+| `foundations` | What the other plugins lean on | — |
+| `quality` | Code standards and review | `foundations` |
+| `planning` | Planning work before it starts | `foundations` |
+| `journal` | Keeping a record of the work | `foundations` |
+| `architecture` | Describing a system | `foundations` |
+| `factory` | Software from ticket to merge | `foundations`, `quality` |
 
-A third kind of entry, `bosi-programming-skills`, holds no skills. It depends on all six, so installing it installs everything.
+One more entry, `bosi-programming-skills`, holds no skills. It depends on all six, so installing it installs everything.
 
 The same thirty-nine install into Codex, DeepSeek Harness, Pi and opencode, from the same `skills/` tree. One source, five harnesses, nothing copied — so a skill cannot drift between harnesses. The one exception is opencode, which fetches skill lists over HTTP: each plugin folder carries an `index.json` generated from that same tree and kept honest by `opencode/build-index.py --check`.
 
@@ -43,9 +50,12 @@ That installs all six plugins. To install one, name it instead:
 /plugin install architecture@bosi-programming
 /plugin install factory@bosi-programming
 ```
- Claude Code installs the plugins it needs with it, so `factory` brings `foundations` and `quality`. Then run `/reload-plugins` if the install summary asks for it.
+
+Each install brings the plugins it needs, so `factory` brings `foundations` and `quality`. Then run `/reload-plugins` if the install summary asks for it.
 
 Plugin skills are namespaced by plugin, so the commands are `/foundations:epistemic-action`, `/quality:better-code-review`, `/factory:recipe-relay`, and so on. Claude also loads them on its own when a description matches.
+
+Coming from 2.x, where every skill sat in one `bosi-programming-skills` plugin: the next update installs the six plugins for you, and the commands change from `/bosi-programming-skills:<skill>` to `/<plugin>:<skill>`.
 
 Every plugin's source is the repository root, and `.claude-plugin/marketplace.json` lists the skills each one loads. So each installed plugin carries the whole tree, and a skill's link into another plugin, such as `../../foundations/setup/references/config.md`, still resolves.
 
@@ -119,25 +129,67 @@ For a plain checkout, point opencode at the tree instead and skip the index enti
 }
 ```
 
-## The skills
+## The `foundations` plugin
 
-### assembly-line
+### setup
 
-Runs a ticket's line: the ordered stages its line names. Given several tickets, it reads and validates every line first, then runs them one after another, each with its own card; a ticket that stops does not stop the queue, and one report lists each ticket's end state. It reads the local line file `assembly-line.lineFile` names (`{cardsDir}/{ticket}.line.json`) and the ticket's comments through the tracker; the file wins when both exist, else it takes the line comment created last, the one with `"format": "assembly-line/1"`. A line comment may start from a saved line with `from`, edited by `add` and `drop`, and the run uses the expanded line. It changes no stage's files, and `recipe-relay` stays until BOS-112.
+Writes `.bosi-skills.md`, the settings file the other skills read: where `work-summary` saves notes and which values it tags against, where `week-summary` writes reviews and who it counts as you, where `feature-recipe` keeps recipe cards, which mode `feature-recipe` and `better-code-review` run in when the request names none, which tracker states and models `recipe-relay` uses, how `ship-pr` titles, gates and validates a PR, where `uml` keeps its sources and how it renders them, where `non-functional-requirements` writes its NFR docs, how `open-restaurant` maps sub-issues to repos, names its QA env, moves tracker states and picks its models, where `pause-work` saves the task for tomorrow, where `weekly-planning` saves the week plan, where its tickets come from, the work hours and how many tickets run at once, and which standard, lint, team, labels, repos and flag rules `plan-work` plans with. A skill looks in the current folder first, then in `$HOME`, and each setting falls back on its own, so a project file only holds what it changes. With no file, every skill keeps its old behaviour. The contract is `skills/foundations/setup/references/config.md`.
 
-How the line runs:
+### epistemic-action
 
-1. **Validate.** The line goes through `validate-line.py` before any stage runs. An invalid line, no line file and no line comment or a `{"group": "sub-issues"}` line stops the run and writes nothing; it points to `plan-assembly-line`, or to `open-restaurant`.
-2. **Stages.** Each stage runs in its own sub-agent, and every checkpoint takes its own recommendation, logged to the recipe card as `line:`. `judge`, `ui-review`, `security-review` and `review-fix` run in the session, because their own steps spawn sub-agents.
-3. **Cooking.** `test` and `code` in parallel run as a test writer and a code writer that never see each other's files; once both return, `prove-red.py` puts the code back as it was before the code and runs each test, logging the ones that still pass as weak; the `code` after them is the fix and taste agent.
-4. **Go-backs.** A failing verdict follows the stage's `return` entry in `catalog.json`, back to the stage it names, up to its `limit`. Past it, the run stops at `needs-input` or at a human gate.
-5. **Gates.** A stage with `gate: human` (`merge`, `research`, `design-gate`) stops at `runStatus: gate` with a question in chat and on the card, and runs only on the person's approval. With auto gates on, `--auto` or no argument when run on its own, each takes its own recommendation instead, logged as `line: auto-gate:`, and the sub-agent prompt carries `Auto gates: on`; `--no-auto` turns it off.
-6. **Signals.** After each stage the run reads `## Signals` on the card and applies the rows in `signals.json` to the steps not yet run, through `apply-signals.py`. No approval: a row is the approval. Each change posts a line comment naming the signal, the stage that raised it and the stage added or removed; a change `validate-line.py` rejects leaves the line and is logged.
-7. **Run log.** After every stage run, go-back reruns and each parallel branch included, the run appends one JSON line to `runs.jsonl` (the file `assembly-line.runLog` names) through `run-log.py`: ticket, kind, line, stage, start and end times, verdict, loops, tokens and the signal that changed the line. A failed append is logged and never stops the run.
-8. **Line board.** `board.py` prints every running card in `feature-recipe.cardsDir`: each ticket's stage, how many wait at each stage, and the bottleneck, the stage with the most waiting, ties going to the longest mean time in the run log. When more than one ticket is running, each step's report names the command.
-9. **Close down.** At every stop it stops the sub-agents, background shells and dev servers the line started, and logs `line: closed down` on the card. A sub-agent or shell with no new output for 30 minutes gets stopped and its stage started again once; a second stall stops the run as `blocked`.
+Go find out instead of predicting: read the file, run the command, probe the thing. Use it whenever you catch yourself writing "should", "probably", or "typically" about a codebase you have not opened.
 
-`assembly-line.codingModel`, `assembly-line.uiReviewerModel` and `assembly-line.routineModel` pick the models; `assembly-line.reviewState` (`In Review`) and `assembly-line.doneState` (`Done`) pick the tracker states; `assembly-line.runLog` (`~/.bosi-skills/runs.jsonl`) names the file the run log goes to. The line board reads cards from `feature-recipe.cardsDir` (`./recipes`). A `## assembly-line` section in a project's `.bosi-skills.md` adds rules every sub-agent follows there; the line reads `## recipe-relay` when it has none.
+### summarize-llm-response
+
+The shape of anything a human is going to read: findings as bullets with the evidence inline, action items as a checklist, a TL;DR only when there are enough findings to need one, and the attribution tag each destination expects. It carries a skip list — yes/no answers, commit messages, code-only replies — because it is meant to be wired to a blanket "run this before any communication" rule, and a blanket rule hands it work it has nothing to say about.
+
+It does not self-trigger. Measured on Sonnet, a description alone fires it on 0-21% of the prompts it is written for; the same skill behind a CLAUDE.md line naming it fires on 93%. Wire it to a rule or call it by name. See `skills/foundations/summarize-llm-response/evals/`.
+
+## The `quality` plugin
+
+### better-code-review
+
+Reviews the diff between `HEAD` and a fixed point you name, along three axes at once. Standards asks whether the code follows the repo's documented coding standards. Spec asks whether the code does what the originating issue or PRD asked for. Tests asks whether the tests in the diff are sound, and whether every behaviour the diff changes has a test that would catch it breaking. The three axes run as parallel sub-agents so none pollutes another's context. Before anything reaches you, the review checks each finding the way `epistemic-action` asks: it runs the project's scoped tests, lint and type-check, and proves each missing or tautological test with a probe, breaking the line in a throwaway worktree and watching whether any test turns red. Each finding says whether it was run, read or not verified. Then the findings render as a three-tab dark-theme HTML page that opens in your browser. With `--headless` it asks nothing, takes the merge base with the default branch when no fixed point is given, skips the Spec axis when no spec turns up and the Tests axis when there is nothing to test, and returns each finding as a plain-text block with its axis, kind, `file:line`, fix and whether it was verified, so another skill or agent can act on it. `recipe-relay` and the recipe's headless `code` stage call it this way. With `--slack <link>` it reads the PR links in one Slack message, reviews each PR headless in a fresh clone it deletes afterwards, posts missing or partial requirements, scope creep, defects and hard violations as one GitHub review with inline comments, approves a PR with none of those, and posts a short English comment in the message's thread saying whether it approved or only commented. `better-code-review.reviewMode` decides whether it installs each clone's dependencies first: `fast`, the default, skips that and lists the checks it could not run as not verified; `slow` installs them.
+
+Based on Matt Pocock's code-review skill.
+
+### code-standards
+
+The standards the Standards and Tests axes check against, as five files: `Common/Clean Code.md` for naming, size, structure and immutability in any language; `Typescript/Imports.md` and `Typescript/Exports.md` for how TypeScript reaches other modules and what it publishes; `Frontend/Accessibility.md` for anything that renders in a browser; `Testing/Tests.md` for how tests are written, tautological tests included. Each file is a list of rules and the failures they prevent, closing with the red flags to catch in review.
+
+`better-code-review` reads the catalog as its baseline and only applies the files the diff can violate. The catalog defers to the project: a standard the repo documents itself always wins, and a breach is a hard violation only where the repo documents the same rule — otherwise it is a judgement call, like any smell. It is a reference rather than a workflow, so there is nothing here to run.
+
+### review-fix
+
+The stage after `prepare-pr`. It reads the work card's `task` and `prUrl`, runs `better-code-review --headless` against the branch, fixes each finding by how it was verified (`ran`, `read` or `no`), test first, pushes to the open PR, and logs what it rejects and what stays not verified to `## Decisions` and `## Quality Gate Results`. It leaves `phase` and `phasesCompleted` alone, and stops `blocked` when the card has no open PR. It reads `recipe-relay.routineModel` and `recipe-relay.codingModel`. `recipe-relay` runs its section 5 through this skill, and it also runs alone on a card.
+
+Its `stage.json` has the same shape as `evaluate-ticket`'s.
+
+### ui-review
+
+The stage after `code` when a change reaches a screen. It reads the work card's `task` (the design attached to the ticket), `## Solution` and the screenshots in `{scratch}/ui-review/`, never starts the app or takes screenshots, rates each difference critical, major or minor and writes `## UI Review`. It ends `fail` on a critical or major finding, which sends the line back to `code` at most twice, `pass` otherwise, and `inconclusive` with no screenshots or no design. It logs minor findings to `## Quality Gate Results` and leaves `phase` and `phasesCompleted` alone. It reads `recipe-relay.uiReviewerModel`. `recipe-relay` runs its UI review through this skill, and it also runs alone on a card.
+
+Its `stage.json` has the same shape as `evaluate-ticket`'s.
+
+### a11y-check
+
+The stage after `ui-review` when a change reaches a screen. It reads the work card's `## Solution` for the routes the change touches, starts the app with `a11y-check.devCommand`, reaches each route under `a11y-check.baseUrl`, scans it with axe-core through Playwright and walks it by keyboard against `Accessibility.md`: `keyboard-reach`, `keyboard-trap`, `aria-hidden-focusable`, `focus-indicator`, `modal-focus` and `route-focus`. It writes `## Accessibility` and ends `fail` on a `critical` or `serious` finding, which sends the line back to `code` at most twice, `pass` otherwise, and `inconclusive` when a key is empty, the app never answers, the card names no route or Playwright cannot load. It logs `moderate` and `minor` findings to `## Quality Gate Results` and leaves `phase` and `phasesCompleted` alone. It reads `a11y-check.devCommand` and `a11y-check.baseUrl`. `no-screen-change` from `code` removes it from the line.
+
+Its `stage.json` has the same shape as `evaluate-ticket`'s.
+
+### security-review
+
+The stage after `code` when a change touches security. `code` raises `touches-security` when the diff touches auth, sessions, permissions, secrets, crypto, parsing of outside input, or adds or bumps a dependency, and the line adds this stage after it. It reads the work card's `task` and `## Solution` and the diff from the fixed point to `HEAD`, runs one reviewer sub-agent against `references/checks.md` (OWASP Top 10 2021 and ASVS 4.0.3 level 1, limited to what a diff shows), never edits code, and writes `## Security Review` with findings that name file, line, check id and severity. It ends `fail` on a `critical` or `high` finding, which sends the line back to `code` at most twice, then `needs-input`, and `pass` otherwise, including an empty diff. It logs medium and low findings to `## Quality Gate Results` and leaves `phase` and `phasesCompleted` alone. `assembly-line` runs it in its own session, and it also runs alone on a card.
+
+## The `planning` plugin
+
+### plan-work
+
+Plans a feature into tickets, or reviews tickets already planned, in any tracker. In plan mode it reads the feature, its details and specs, checks the tracker for work that already exists, then decides the shape: one ticket or a project, milestones as vertical slices with clean-up last, and sub-issues only when the work needs more than one PR or repo. It writes each body from a template, puts a `[[gap Qn: …]]` marker and a numbered question where a fact is missing instead of guessing, runs a bundled lint (`scripts/check_plan.py`) on the draft, and shows it. Nothing reaches the tracker before approval; after writing, it reads the tickets back and lints them again. Review mode fills a fixed report, each finding with the exact change it proposes, and writes nothing.
+
+Screen work carries a `## Design` section with the design link and before/after screenshots; a design ticket always names the frontend ticket that builds it, existing or new. The rules live in a standard, bundled at `references/standard.md` or the team's own. The standard, lint, tracker team, labels, repos, whether every new Feature goes behind a feature flag and which flag tool, whether to hand the tickets to `plan-assembly-line`, and whether their lines go on the ticket or in a local file (`assembly-line.lineDestination`) are settings; see `setup`.
+
+Every ticket and sub-issue it saves opens with the line Planned with `plan-work`., which `plan-assembly-line` reads to skip `judge`.
 
 ### plan-assembly-line
 
@@ -156,6 +208,48 @@ How it plans:
 7. **Read back.** It reads each comment back and reports any difference from the approved line, with a link per ticket.
 
 `plan-work` calls it on its new tickets when `plan-work.role` is `engineer`. It reads the run log at `assembly-line.runLog`, and `assembly-line.lineFile` and `assembly-line.lineDestination` for where lines live.
+
+### weekly-planning
+
+Plans the work week around your calendar. It counts the work days, leaving out holidays and days off, reads the meetings you have not declined, takes your open tickets from the tracker plus anything you add when you call it, and fits them into the free time with a bundled script: never more than two tickets in progress at once, nothing on top of a meeting, blocks of at most two hours. Tickets without an estimate get one question. What does not fit goes in its own list. It saves the plan to a folder, one file per week, or to a tool such as Todoist (one task per day) or Notion, then reads it back; with no destination, it prints it.
+
+Where the plan goes, where tickets come from, the work hours, hours per estimate point and the ticket limit are settings; see `setup`.
+
+## The `journal` plugin
+
+### work-summary
+
+Writes up the current session as a dated markdown note: what was done, the decisions, the problems and how they were solved, and what is left. The note opens with frontmatter another tool can read — a theme, a category and the signals the work showed, such as `tdd` or `leadership` — and, if you give it values to tag against, the values the work showed. It redacts secrets and never overwrites an older note. `feature-recipe` runs it as its last step when it is installed.
+
+### week-summary
+
+Writes a review of one week, one file per week: tickets closed, PRs merged and confirmed by their real merge date, reviews of other people's PRs counted by when you submitted them, one line per work-session note, and chat activity by theme. A Signal section reads across all four for patterns, gaps included, and a Summary block rolls up the counts, with sessions per day divided by working days, not calendar days. Your reflection headers and the last Weekly Update question stay yours to fill. It reads the notes `work-summary` writes, and skips any source the session has no tool for.
+
+Needs the `gh` CLI for GitHub.
+
+### pause-work
+
+Parks half-done work for tomorrow. It reads the folder, branch and git state, finds the ticket key on the branch or in the conversation (or writes `none`, never a made-up key), and writes one task: the ticket, the absolute folder, where the work stopped, what is left as a checklist starting with the very next action, and the open questions as a numbered list. It saves the task due tomorrow in the to-do tool the settings name, such as Todoist, or as a comment on the ticket in a ticket tool such as Linear or GitHub, then reads it back to check it landed. With no tool set or found, it prints the task.
+
+The tool, project, due date and labels are settings; see `setup`.
+
+## The `architecture` plugin
+
+### uml
+
+Draws UML diagrams of a repo, a folder or a system you describe, with PlantUML, and serves them on a local dark-theme page. It covers class, sequence, state, profile, composite structure, component, deployment, object, package and activity diagrams, plus entity-relationship diagrams drawn from migrations, SQL or ORM entities; `--diagrams=class,state` picks some. For the sequence, state and activity diagrams it picks the central flow or entity and says which and why, and a type the source gives no basis for gets a note instead of an invented drawing. The LLM writes only the `.puml` sources and a `uml.json` manifest; a Node script with no dependencies themes them, renders them and serves the page, where each diagram has an editor that saves back to its source and redraws. The server listens on `127.0.0.1` only and stops after 30 idle minutes.
+
+`/uml` draws the current repo, `/uml src/orders` draws one path, and `/uml an order service where carts become orders` draws from the text. The sources land in `docs/uml` by default and stay there: a second run with the same types and target only renders them, a run that asks for other types or another target writes them anew and says why, and so does `--regenerate`. Stop the server early with the `kill <pid>` line it prints.
+
+Needs Node, and either Java with the PlantUML jar (the skill offers to download it) or a PlantUML server URL. Graphviz is optional. The output folder, jar path, server and idle time are settings; see `setup`.
+
+### non-functional-requirements
+
+Writes or reviews the non-functional requirements of a project. Each NFR names an ISO/IEC 25010:2023 or 25019:2023 characteristic and subcharacteristic, states a target with a number, a unit and a window or percentile, has acceptance criteria that pass or fail, links to a user story, business rule or issue, and notes its architectural impact and MoSCoW priority. An NFR measured at runtime carries an observability plan in the project's monitoring tool, such as Datadog or Sentry: logs, metrics, a dashboard widget and a monitor. Write mode drafts or updates `<docsDir>/<project>/nfr.md` from docs pages, issues, the codebase and the monitoring tool; a value no source supports becomes `TBD — needs input from <role>`, and the skill asks for all of them in one round. Review mode audits a doc or a draft in four layers (standards, template, observability, coverage) and returns findings by severity, changing nothing unless you name the fixes.
+
+The docs folder is a setting; see `setup`.
+
+## The `factory` plugin
 
 ### recipe-relay
 
@@ -194,17 +288,23 @@ Every stop writes its state to a service card next to the recipe cards; running 
 
 Needs a tracker tool in the session and one repo checkout per repo in the folder it runs from. Team-specific steps (the readiness lint, QA skill, env, review groups) go in the settings file's `## open-restaurant` section; see `setup`.
 
-### better-code-review
+### assembly-line
 
-Reviews the diff between `HEAD` and a fixed point you name, along three axes at once. Standards asks whether the code follows the repo's documented coding standards. Spec asks whether the code does what the originating issue or PRD asked for. Tests asks whether the tests in the diff are sound, and whether every behaviour the diff changes has a test that would catch it breaking. The three axes run as parallel sub-agents so none pollutes another's context. Before anything reaches you, the review checks each finding the way `epistemic-action` asks: it runs the project's scoped tests, lint and type-check, and proves each missing or tautological test with a probe, breaking the line in a throwaway worktree and watching whether any test turns red. Each finding says whether it was run, read or not verified. Then the findings render as a three-tab dark-theme HTML page that opens in your browser. With `--headless` it asks nothing, takes the merge base with the default branch when no fixed point is given, skips the Spec axis when no spec turns up and the Tests axis when there is nothing to test, and returns each finding as a plain-text block with its axis, kind, `file:line`, fix and whether it was verified, so another skill or agent can act on it. `recipe-relay` and the recipe's headless `code` stage call it this way. With `--slack <link>` it reads the PR links in one Slack message, reviews each PR headless in a fresh clone it deletes afterwards, posts missing or partial requirements, scope creep, defects and hard violations as one GitHub review with inline comments, approves a PR with none of those, and posts a short English comment in the message's thread saying whether it approved or only commented. `better-code-review.reviewMode` decides whether it installs each clone's dependencies first: `fast`, the default, skips that and lists the checks it could not run as not verified; `slow` installs them.
+Runs a ticket's line: the ordered stages its line names. Given several tickets, it reads and validates every line first, then runs them one after another, each with its own card; a ticket that stops does not stop the queue, and one report lists each ticket's end state. It reads the local line file `assembly-line.lineFile` names (`{cardsDir}/{ticket}.line.json`) and the ticket's comments through the tracker; the file wins when both exist, else it takes the line comment created last, the one with `"format": "assembly-line/1"`. A line comment may start from a saved line with `from`, edited by `add` and `drop`, and the run uses the expanded line. It changes no stage's files, and `recipe-relay` stays until BOS-112.
 
-Based on Matt Pocock's code-review skill.
+How the line runs:
 
-### code-standards
+1. **Validate.** The line goes through `validate-line.py` before any stage runs. An invalid line, no line file and no line comment or a `{"group": "sub-issues"}` line stops the run and writes nothing; it points to `plan-assembly-line`, or to `open-restaurant`.
+2. **Stages.** Each stage runs in its own sub-agent, and every checkpoint takes its own recommendation, logged to the recipe card as `line:`. `judge`, `ui-review`, `security-review` and `review-fix` run in the session, because their own steps spawn sub-agents.
+3. **Cooking.** `test` and `code` in parallel run as a test writer and a code writer that never see each other's files; once both return, `prove-red.py` puts the code back as it was before the code and runs each test, logging the ones that still pass as weak; the `code` after them is the fix and taste agent.
+4. **Go-backs.** A failing verdict follows the stage's `return` entry in `catalog.json`, back to the stage it names, up to its `limit`. Past it, the run stops at `needs-input` or at a human gate.
+5. **Gates.** A stage with `gate: human` (`merge`, `research`, `design-gate`) stops at `runStatus: gate` with a question in chat and on the card, and runs only on the person's approval. With auto gates on, `--auto` or no argument when run on its own, each takes its own recommendation instead, logged as `line: auto-gate:`, and the sub-agent prompt carries `Auto gates: on`; `--no-auto` turns it off.
+6. **Signals.** After each stage the run reads `## Signals` on the card and applies the rows in `signals.json` to the steps not yet run, through `apply-signals.py`. No approval: a row is the approval. Each change posts a line comment naming the signal, the stage that raised it and the stage added or removed; a change `validate-line.py` rejects leaves the line and is logged.
+7. **Run log.** After every stage run, go-back reruns and each parallel branch included, the run appends one JSON line to `runs.jsonl` (the file `assembly-line.runLog` names) through `run-log.py`: ticket, kind, line, stage, start and end times, verdict, loops, tokens and the signal that changed the line. A failed append is logged and never stops the run.
+8. **Line board.** `board.py` prints every running card in `feature-recipe.cardsDir`: each ticket's stage, how many wait at each stage, and the bottleneck, the stage with the most waiting, ties going to the longest mean time in the run log. When more than one ticket is running, each step's report names the command.
+9. **Close down.** At every stop it stops the sub-agents, background shells and dev servers the line started, and logs `line: closed down` on the card. A sub-agent or shell with no new output for 30 minutes gets stopped and its stage started again once; a second stall stops the run as `blocked`.
 
-The standards the Standards and Tests axes check against, as five files: `Common/Clean Code.md` for naming, size, structure and immutability in any language; `Typescript/Imports.md` and `Typescript/Exports.md` for how TypeScript reaches other modules and what it publishes; `Frontend/Accessibility.md` for anything that renders in a browser; `Testing/Tests.md` for how tests are written, tautological tests included. Each file is a list of rules and the failures they prevent, closing with the red flags to catch in review.
-
-`better-code-review` reads the catalog as its baseline and only applies the files the diff can violate. The catalog defers to the project: a standard the repo documents itself always wins, and a breach is a hard violation only where the repo documents the same rule — otherwise it is a judgement call, like any smell. It is a reference rather than a workflow, so there is nothing here to run.
+`assembly-line.codingModel`, `assembly-line.uiReviewerModel` and `assembly-line.routineModel` pick the models; `assembly-line.reviewState` (`In Review`) and `assembly-line.doneState` (`Done`) pick the tracker states; `assembly-line.runLog` (`~/.bosi-skills/runs.jsonl`) names the file the run log goes to. The line board reads cards from `feature-recipe.cardsDir` (`./recipes`). A `## assembly-line` section in a project's `.bosi-skills.md` adds rules every sub-agent follows there; the line reads `## recipe-relay` when it has none.
 
 ### feature-recipe
 
@@ -250,24 +350,6 @@ The last stage, after `prepare-pr`. It asks whether the change is worth document
 
 Its `stage.json` has the same shape as `evaluate-ticket`'s.
 
-### review-fix
-
-The stage after `prepare-pr`. It reads the work card's `task` and `prUrl`, runs `better-code-review --headless` against the branch, fixes each finding by how it was verified (`ran`, `read` or `no`), test first, pushes to the open PR, and logs what it rejects and what stays not verified to `## Decisions` and `## Quality Gate Results`. It leaves `phase` and `phasesCompleted` alone, and stops `blocked` when the card has no open PR. It reads `recipe-relay.routineModel` and `recipe-relay.codingModel`. `recipe-relay` runs its section 5 through this skill, and it also runs alone on a card.
-
-Its `stage.json` has the same shape as `evaluate-ticket`'s.
-
-### ui-review
-
-The stage after `code` when a change reaches a screen. It reads the work card's `task` (the design attached to the ticket), `## Solution` and the screenshots in `{scratch}/ui-review/`, never starts the app or takes screenshots, rates each difference critical, major or minor and writes `## UI Review`. It ends `fail` on a critical or major finding, which sends the line back to `code` at most twice, `pass` otherwise, and `inconclusive` with no screenshots or no design. It logs minor findings to `## Quality Gate Results` and leaves `phase` and `phasesCompleted` alone. It reads `recipe-relay.uiReviewerModel`. `recipe-relay` runs its UI review through this skill, and it also runs alone on a card.
-
-Its `stage.json` has the same shape as `evaluate-ticket`'s.
-
-### a11y-check
-
-The stage after `ui-review` when a change reaches a screen. It reads the work card's `## Solution` for the routes the change touches, starts the app with `a11y-check.devCommand`, reaches each route under `a11y-check.baseUrl`, scans it with axe-core through Playwright and walks it by keyboard against `Accessibility.md`: `keyboard-reach`, `keyboard-trap`, `aria-hidden-focusable`, `focus-indicator`, `modal-focus` and `route-focus`. It writes `## Accessibility` and ends `fail` on a `critical` or `serious` finding, which sends the line back to `code` at most twice, `pass` otherwise, and `inconclusive` when a key is empty, the app never answers, the card names no route or Playwright cannot load. It logs `moderate` and `minor` findings to `## Quality Gate Results` and leaves `phase` and `phasesCompleted` alone. It reads `a11y-check.devCommand` and `a11y-check.baseUrl`. `no-screen-change` from `code` removes it from the line.
-
-Its `stage.json` has the same shape as `evaluate-ticket`'s.
-
 ### research
 
 The stage that runs a spike. It reads the work card's `task`, then the ticket's `## Questions` and `## Output`, answers each question from the sources the ticket names, the repo and the web, and cites a source for every claim; a claim with no source is left out. A question nothing answers stays `open` with what was tried and goes to `## Open Questions`. Throwaway code lives in `{scratch}/research/` and is never committed. It writes `## Findings`, posts the doc `## Output` names as one new comment on the ticket before the gate, then stops at `runStatus: gate`. Approval ends it `approved`; a request for changes ends it `changes`, which sends the line back to `research` at most twice, then to a person, and the rerun posts a new comment. With no tracker tool the doc stays in `## Findings` and the gate says it was not posted. It opens no tickets, reads no setting and leaves `phase` and `phasesCompleted` alone. It is the one stage of the `spike` saved line, which ends at its human gate instead of `merge`. `assembly-line` runs it, and it also runs alone on a card.
@@ -279,10 +361,6 @@ Its `stage.json` has the same shape as `evaluate-ticket`'s, with `gate: human`.
 The gate between a risky plan and its code. It never sits on a saved line: when `plan-code`'s `## Implementation Plan` changes a database schema, a migration or a public contract, `plan-code` writes `schema-change — plan-code — <plan line>` to `## Signals`, and a row in `signals.json` adds `design-gate` after `plan-code`. It reads the card's `## Solution`, `## Implementation Plan` and `## Interfaces`, posts them as one new comment on the ticket, then stops at `runStatus: gate`. Approval ends it `approved` and the line continues; a request for changes is logged to `## Decisions` in the person's words and ends it `changes`, which sends the line back to the latest `plan-code` at most twice, then to a person, and the rerun posts a new comment. A card missing one of the three sections stops it `runStatus: blocked` with nothing posted. With no tracker tool the plan stays on the card and the gate says it was not posted. It leaves `phase` and `phasesCompleted` alone. `assembly-line` runs it, and it also runs alone on a card.
 
 Its `stage.json` has the same shape as `evaluate-ticket`'s, with `gate: human`.
-
-### security-review
-
-The stage after `code` when a change touches security. `code` raises `touches-security` when the diff touches auth, sessions, permissions, secrets, crypto, parsing of outside input, or adds or bumps a dependency, and the line adds this stage after it. It reads the work card's `task` and `## Solution` and the diff from the fixed point to `HEAD`, runs one reviewer sub-agent against `references/checks.md` (OWASP Top 10 2021 and ASVS 4.0.3 level 1, limited to what a diff shows), never edits code, and writes `## Security Review` with findings that name file, line, check id and severity. It ends `fail` on a `critical` or `high` finding, which sends the line back to `code` at most twice, then `needs-input`, and `pass` otherwise, including an empty diff. It logs medium and low findings to `## Quality Gate Results` and leaves `phase` and `phasesCompleted` alone. `assembly-line` runs it in its own session, and it also runs alone on a card.
 
 ### judge
 
@@ -320,81 +398,23 @@ The proof step for a parent and its sub-issues, run after `qa`. It reads a work 
 
 The review request step for a parent and its sub-issues, or one ticket, once the PRs are ready. It reads a work card's `task` and `prUrl`, or a service card's `parent` and `## Sub-issues`. It waits on each PR's checks, then posts one message naming every PR to `open-restaurant.reviewChannel`, tagging the review groups the settings map from the team, and attaches the message link to the parent or ticket. It ends `requested`, or `skipped` with the reason on a red check, a timeout, no channel or a chat failure. It leaves `phase`, `phasesCompleted` and `gate` alone. `open-restaurant` runs it as a stage on a parent's line, and it also runs alone on a card. Its `stage.json` has the same shape as `evaluate-ticket`'s.
 
-### follow-ups
-
-The step that turns what a run left open into tracker work. It sits between `code-docs` and `merge` on the `feature` and `bug` lines. It reads the card's `## Open Questions` entries with no answer, the `## Quality Gate Results` items logged and not fixed (`Not verified:`, judgement calls, scope creep, and findings rated `medium`, `low`, `moderate` or `minor`), and the `unattended:` lines of `## Decisions`, which make one item for the run. For each item it searches the tracker first: a ticket already related to the run ticket that carries the item's `Source:` line, or a team search result that covers the same thing. With no match it opens a ticket titled `follow-up: <summary>` in the run ticket's team and project, and it links every opened or matched ticket to the run ticket as related. It never edits or closes a ticket that already exists. It writes one line per item to `## Follow-ups`, or `- none — no open items on the card`, and a rerun replaces the section, so nothing opens twice. With no tracker tool it ends `blocked`. It leaves `phase`, `phasesCompleted` and `status` alone. `assembly-line` runs it, and it also runs alone on a card.
-
-Its `stage.json` has the same shape as `evaluate-ticket`'s.
-
 ### merge
 
 The last human gate on a line. It reads a work card's `task`, `prUrl` and `## PR`, or a service card's `parent` and `## Sub-issues`. Unresolved review threads end `threads-open` and send the line back to `review-fix`, at most twice. Otherwise it stops at `runStatus: gate` every time, unless its prompt says `Auto gates: on`: then it approves when every check is green, no thread is open and no change is requested, and falls back to the gate otherwise. On approval it merges in blocks order, retargets stacked PRs and moves the tickets to `open-restaurant.doneState`. A failed merge goes back to the gate. It leaves `phase`, `phasesCompleted` and `status` alone.
 
 Its `stage.json` has the same shape as `evaluate-ticket`'s, with `gate: human`.
 
-### uml
+### follow-ups
 
-Draws UML diagrams of a repo, a folder or a system you describe, with PlantUML, and serves them on a local dark-theme page. It covers class, sequence, state, profile, composite structure, component, deployment, object, package and activity diagrams, plus entity-relationship diagrams drawn from migrations, SQL or ORM entities; `--diagrams=class,state` picks some. For the sequence, state and activity diagrams it picks the central flow or entity and says which and why, and a type the source gives no basis for gets a note instead of an invented drawing. The LLM writes only the `.puml` sources and a `uml.json` manifest; a Node script with no dependencies themes them, renders them and serves the page, where each diagram has an editor that saves back to its source and redraws. The server listens on `127.0.0.1` only and stops after 30 idle minutes.
+The step that turns what a run left open into tracker work. It sits between `code-docs` and `merge` on the `feature` and `bug` lines. It reads the card's `## Open Questions` entries with no answer, the `## Quality Gate Results` items logged and not fixed (`Not verified:`, judgement calls, scope creep, and findings rated `medium`, `low`, `moderate` or `minor`), and the `unattended:` lines of `## Decisions`, which make one item for the run. For each item it searches the tracker first: a ticket already related to the run ticket that carries the item's `Source:` line, or a team search result that covers the same thing. With no match it opens a ticket titled `follow-up: <summary>` in the run ticket's team and project, and it links every opened or matched ticket to the run ticket as related. It never edits or closes a ticket that already exists. It writes one line per item to `## Follow-ups`, or `- none — no open items on the card`, and a rerun replaces the section, so nothing opens twice. With no tracker tool it ends `blocked`. It leaves `phase`, `phasesCompleted` and `status` alone. `assembly-line` runs it, and it also runs alone on a card.
 
-`/uml` draws the current repo, `/uml src/orders` draws one path, and `/uml an order service where carts become orders` draws from the text. The sources land in `docs/uml` by default and stay there: a second run with the same types and target only renders them, a run that asks for other types or another target writes them anew and says why, and so does `--regenerate`. Stop the server early with the `kill <pid>` line it prints.
-
-Needs Node, and either Java with the PlantUML jar (the skill offers to download it) or a PlantUML server URL. Graphviz is optional. The output folder, jar path, server and idle time are settings; see `setup`.
-
-### non-functional-requirements
-
-Writes or reviews the non-functional requirements of a project. Each NFR names an ISO/IEC 25010:2023 or 25019:2023 characteristic and subcharacteristic, states a target with a number, a unit and a window or percentile, has acceptance criteria that pass or fail, links to a user story, business rule or issue, and notes its architectural impact and MoSCoW priority. An NFR measured at runtime carries an observability plan in the project's monitoring tool, such as Datadog or Sentry: logs, metrics, a dashboard widget and a monitor. Write mode drafts or updates `<docsDir>/<project>/nfr.md` from docs pages, issues, the codebase and the monitoring tool; a value no source supports becomes `TBD — needs input from <role>`, and the skill asks for all of them in one round. Review mode audits a doc or a draft in four layers (standards, template, observability, coverage) and returns findings by severity, changing nothing unless you name the fixes.
-
-The docs folder is a setting; see `setup`.
-
-### summarize-llm-response
-
-The shape of anything a human is going to read: findings as bullets with the evidence inline, action items as a checklist, a TL;DR only when there are enough findings to need one, and the attribution tag each destination expects. It carries a skip list — yes/no answers, commit messages, code-only replies — because it is meant to be wired to a blanket "run this before any communication" rule, and a blanket rule hands it work it has nothing to say about.
-
-It does not self-trigger. Measured on Sonnet, a description alone fires it on 0-21% of the prompts it is written for; the same skill behind a CLAUDE.md line naming it fires on 93%. Wire it to a rule or call it by name. See `skills/foundations/summarize-llm-response/evals/`.
-
-### epistemic-action
-
-Go find out instead of predicting: read the file, run the command, probe the thing. Use it whenever you catch yourself writing "should", "probably", or "typically" about a codebase you have not opened.
-
-### work-summary
-
-Writes up the current session as a dated markdown note: what was done, the decisions, the problems and how they were solved, and what is left. The note opens with frontmatter another tool can read — a theme, a category and the signals the work showed, such as `tdd` or `leadership` — and, if you give it values to tag against, the values the work showed. It redacts secrets and never overwrites an older note. `feature-recipe` runs it as its last step when it is installed.
-
-### pause-work
-
-Parks half-done work for tomorrow. It reads the folder, branch and git state, finds the ticket key on the branch or in the conversation (or writes `none`, never a made-up key), and writes one task: the ticket, the absolute folder, where the work stopped, what is left as a checklist starting with the very next action, and the open questions as a numbered list. It saves the task due tomorrow in the to-do tool the settings name, such as Todoist, or as a comment on the ticket in a ticket tool such as Linear or GitHub, then reads it back to check it landed. With no tool set or found, it prints the task.
-
-The tool, project, due date and labels are settings; see `setup`.
-
-### plan-work
-
-Plans a feature into tickets, or reviews tickets already planned, in any tracker. In plan mode it reads the feature, its details and specs, checks the tracker for work that already exists, then decides the shape: one ticket or a project, milestones as vertical slices with clean-up last, and sub-issues only when the work needs more than one PR or repo. It writes each body from a template, puts a `[[gap Qn: …]]` marker and a numbered question where a fact is missing instead of guessing, runs a bundled lint (`scripts/check_plan.py`) on the draft, and shows it. Nothing reaches the tracker before approval; after writing, it reads the tickets back and lints them again. Review mode fills a fixed report, each finding with the exact change it proposes, and writes nothing.
-
-Screen work carries a `## Design` section with the design link and before/after screenshots; a design ticket always names the frontend ticket that builds it, existing or new. The rules live in a standard, bundled at `references/standard.md` or the team's own. The standard, lint, tracker team, labels, repos, whether every new Feature goes behind a feature flag and which flag tool, whether to hand the tickets to `plan-assembly-line`, and whether their lines go on the ticket or in a local file (`assembly-line.lineDestination`) are settings; see `setup`.
-
-Every ticket and sub-issue it saves opens with the line Planned with `plan-work`., which `plan-assembly-line` reads to skip `judge`.
-
-### weekly-planning
-
-Plans the work week around your calendar. It counts the work days, leaving out holidays and days off, reads the meetings you have not declined, takes your open tickets from the tracker plus anything you add when you call it, and fits them into the free time with a bundled script: never more than two tickets in progress at once, nothing on top of a meeting, blocks of at most two hours. Tickets without an estimate get one question. What does not fit goes in its own list. It saves the plan to a folder, one file per week, or to a tool such as Todoist (one task per day) or Notion, then reads it back; with no destination, it prints it.
-
-Where the plan goes, where tickets come from, the work hours, hours per estimate point and the ticket limit are settings; see `setup`.
-
-### week-summary
-
-Writes a review of one week, one file per week: tickets closed, PRs merged and confirmed by their real merge date, reviews of other people's PRs counted by when you submitted them, one line per work-session note, and chat activity by theme. A Signal section reads across all four for patterns, gaps included, and a Summary block rolls up the counts, with sessions per day divided by working days, not calendar days. Your reflection headers and the last Weekly Update question stay yours to fill. It reads the notes `work-summary` writes, and skips any source the session has no tool for.
-
-Needs the `gh` CLI for GitHub.
+Its `stage.json` has the same shape as `evaluate-ticket`'s.
 
 ### ship-pr
 
 Turns working-tree changes into pull requests. It finds every repo in the folder with changes, plans one Conventional Commit per stage with a body that gives context and trade-offs, fills the repo's own PR template from the diff and the ticket, and ticks a checklist box only when the diff proves it. A revert keeps the branch's own ticket key in the header and names the reverted ticket in the body. It commits from a message file, opens one PR per repo, never stacks PRs, and by default pauses for your approval before any push.
 
 Needs the `gh` CLI. The commit header shape, the approval pause, draft PRs, the commands to run before each commit and the MCP server that reads tickets are settings; see `setup`.
-
-### setup
-
-Writes `.bosi-skills.md`, the settings file the other skills read: where `work-summary` saves notes and which values it tags against, where `week-summary` writes reviews and who it counts as you, where `feature-recipe` keeps recipe cards, which mode `feature-recipe` and `better-code-review` run in when the request names none, which tracker states and models `recipe-relay` uses, how `ship-pr` titles, gates and validates a PR, where `uml` keeps its sources and how it renders them, where `non-functional-requirements` writes its NFR docs, how `open-restaurant` maps sub-issues to repos, names its QA env, moves tracker states and picks its models, where `pause-work` saves the task for tomorrow, where `weekly-planning` saves the week plan, where its tickets come from, the work hours and how many tickets run at once, and which standard, lint, team, labels, repos and flag rules `plan-work` plans with. A skill looks in the current folder first, then in `$HOME`, and each setting falls back on its own, so a project file only holds what it changes. With no file, every skill keeps its old behaviour. The contract is `skills/foundations/setup/references/config.md`.
 
 ## Layout
 
