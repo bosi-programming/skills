@@ -897,12 +897,6 @@ number that matters is the gap between the two rather than the score on its own.
 `claude plugin eval` is in early access. `evals/SCHEMA.md` records the
 `case.yaml` format it expects, which is not documented anywhere else.
 
-## Traffic
-
-GitHub keeps clone and visit counts for 14 days only. `.github/workflows/traffic.yml` runs once a day, reads them through the traffic API and adds them to `metrics/traffic.csv`, one row per day, so the history outlasts the 14 days. A clone counts every `git clone` and `git fetch`, so it includes Claude Code updating the marketplace and your own sessions; compare the days with yours to tell other people's use apart.
-
-The traffic API needs a token with access to the repository's traffic, saved as the `TRAFFIC_TOKEN` secret. The workflow's own token only commits the file.
-
 ## License
 
 MIT. See `LICENSE`.
