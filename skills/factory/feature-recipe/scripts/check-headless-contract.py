@@ -39,7 +39,7 @@ HEADLESS = {
 HANDOFF = {
     1: "../plan-code/SKILL.md",
     2: "../test/SKILL.md",
-    3: "../prepare-pr/SKILL.md",
+    3: "../refactor/SKILL.md",
     5: "../code-docs/SKILL.md",
 }
 # Strings that must not come back: the stdout routing line the card replaced,
@@ -64,7 +64,7 @@ NUMBER_WORDS = {
     "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
     "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
     "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16,
-    "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20, "thirty": 30,
+    "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20, "thirty": 30, "forty": 40,
 }
 
 results = []
@@ -264,8 +264,11 @@ check("phase0-row-cooking", "`../../code/SKILL.md`" in cooking_row,
       f"cooking row must route to code: {cooking_row!r}")
 tasting_row = next((r for r in rows if r.startswith("| `tasting`")), "")
 prepare_row = next((r for r in rows if r.startswith("| `prepare-pr`")), "")
-check("phase0-row-tasting", "`../../prepare-pr/SKILL.md`" in tasting_row,
-      f"tasting row must route to prepare-pr: {tasting_row!r}")
+check("phase0-row-tasting", "`../../refactor/SKILL.md`" in tasting_row,
+      f"tasting row must route to refactor: {tasting_row!r}")
+refactor_row = next((r for r in rows if r.startswith("| `refactor`")), "")
+check("phase0-row-refactor", "`../../prepare-pr/SKILL.md`" in refactor_row,
+      f"refactor row must route to prepare-pr: {refactor_row!r}")
 check("phase0-row-prepare-pr", "`../../prepare-pr/SKILL.md`" in prepare_row and "`../../code-docs/SKILL.md`" in prepare_row
       and "any chunk still not `opened`" in prepare_row and "otherwise" in prepare_row,
       f"prepare-pr row must route to prepare-pr and code-docs: {prepare_row!r}")

@@ -15,7 +15,8 @@ LINE_FORMAT = SKILLS / "factory" / "assembly-line" / "references" / "line-format
 LINES = SKILLS / "factory" / "assembly-line" / "references" / "lines"
 
 USAGE = "usage: validate-line.py"
-SHORT = ["judge", "evaluate-ticket", "plan-code", "code", "prepare-pr", "review-fix", "merge"]
+SHORT = ["judge", "evaluate-ticket", "plan-code", "code", "refactor", "prepare-pr", "review-fix", "refactor",
+         "merge"]
 
 
 def run(*args):
@@ -365,11 +366,13 @@ class ValidateLine(unittest.TestCase):
     def test_saved_lines_are_the_five(self):
         expected = {
             "feature": ["judge", "evaluate-ticket", "plan-code", {"parallel": ["test", "code"]}, "code",
-                        "ui-review", "a11y-check", "prepare-pr", "review-fix", "code-docs", "follow-ups", "merge"],
+                        "refactor", "ui-review", "a11y-check", "prepare-pr", "review-fix", "refactor",
+                        "code-docs", "follow-ups", "merge"],
             "bug": ["judge", "reproduce", "evaluate-ticket", "plan-code", {"parallel": ["test", "code"]},
-                    "code", "ui-review", "a11y-check", "prepare-pr", "review-fix", "code-docs", "follow-ups",
-                    "merge"],
-            "small-fix": ["judge", "evaluate-ticket", "plan-code", "code", "prepare-pr", "review-fix", "merge"],
+                    "code", "refactor", "ui-review", "a11y-check", "prepare-pr", "review-fix", "refactor",
+                    "code-docs", "follow-ups", "merge"],
+            "small-fix": ["judge", "evaluate-ticket", "plan-code", "code", "refactor", "prepare-pr",
+                          "review-fix", "refactor", "merge"],
             "parent": ["judge", "contract", {"group": "sub-issues"}, "integrate", "qa", "proof",
                        "review-request", "merge"],
             "spike": ["judge", "research"],
@@ -387,6 +390,56 @@ class ValidateLine(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout)
                 self.assertEqual(json.loads(result.stdout), {"valid": True, "errors": []})
                 self.assertEqual(self.saved(name)["stages"][-3:], ["code-docs", "follow-ups", "merge"])
+
+    def test_code_without_refactor_after_it_is_rejected(self):
+        stages = ["judge", "evaluate-ticket", "plan-code", "code", "prepare-pr", "review-fix", "refactor", "merge"]
+        code, out = self.validate(line_of(stages))
+        self.assertEqual(code, 1)
+        self.assertError(out, "code", "refactor-after-code", "refactor")
+
+    def test_review_fix_without_refactor_after_it_is_rejected(self):
+        stages = ["judge", "evaluate-ticket", "plan-code", "code", "refactor", "prepare-pr", "review-fix", "merge"]
+        code, out = self.validate(line_of(stages))
+        self.assertEqual(code, 1)
+        self.assertError(out, "review-fix", "refactor-after-code")
+
+    def test_a_line_that_ends_on_code_is_rejected(self):
+        stages = ["judge", "evaluate-ticket", "plan-code", "merge", "code"]
+        code, out = self.validate(line_of(stages))
+        self.assertEqual(code, 1)
+        self.assertError(out, "code", "refactor-after-code")
+
+    def test_parallel_code_followed_by_code_then_refactor_is_accepted(self):
+        stages = ["judge", "evaluate-ticket", "plan-code", {"parallel": ["test", "code"]}, "code", "refactor",
+                  "prepare-pr", "review-fix", "refactor", "merge"]
+        code, out = self.validate(line_of(stages))
+        self.assertEqual(code, 0, out)
+
+    def test_parallel_code_without_refactor_after_it_is_rejected(self):
+        stages = ["judge", "evaluate-ticket", "plan-code", {"parallel": ["test", "code"]}, "prepare-pr",
+                  "review-fix", "refactor", "merge"]
+        code, out = self.validate(line_of(stages))
+        self.assertEqual(code, 1)
+        self.assertError(out, "code", "refactor-after-code")
+
+    def test_a_line_with_no_code_needs_no_refactor(self):
+        code, out = self.validate(line_of(["judge", "research"]))
+        self.assertNoRule(out, "refactor-after-code")
+
+    def test_drop_refactor_is_rejected(self):
+        code, out = self.validate(self.from_line("small-fix", drop=["refactor"]))
+        self.assertEqual(code, 1)
+        self.assertError(out, "refactor", "line-edit")
+
+    def test_every_saved_line_with_code_runs_refactor_after_it(self):
+        for name in ("feature", "bug", "small-fix"):
+            with self.subTest(line=name):
+                result = run(LINES / f"{name}.json")
+                self.assertEqual(result.returncode, 0, result.stdout)
+                stages = self.saved(name)["stages"]
+                for index, item in enumerate(stages):
+                    if item in ("code", "review-fix") and stages[index + 1] != "code":
+                        self.assertEqual(stages[index + 1], "refactor")
 
     def test_a_saved_line_has_no_line_key(self):
         result = run(LINES / "feature.json")
@@ -435,10 +488,10 @@ class ValidateLine(unittest.TestCase):
                          ["judge", "evaluate-ticket", "plan-code", "prepare-pr", "review-fix", "merge"])
 
     def test_add_after_the_last_top_level_stage(self):
-        code, out = self.validate(self.from_line("small-fix", add=[{"after": "code", "item": "ui-review"}]))
+        code, out = self.validate(self.from_line("small-fix", add=[{"after": "prepare-pr", "item": "ui-review"}]))
         self.assertEqual(code, 0, out)
         stages = out["line"]["stages"]
-        self.assertEqual(stages[stages.index("code") + 1], "ui-review")
+        self.assertEqual(stages[stages.index("prepare-pr") + 1], "ui-review")
         self.assertEqual(stages.count("ui-review"), 1)
 
     def test_add_lands_after_the_last_of_a_repeated_anchor(self):

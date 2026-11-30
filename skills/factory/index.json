@@ -33,7 +33,7 @@
         "scripts/test_validate_line.py",
         "scripts/validate-line.py"
       ],
-      "version": "6c3e0164edce"
+      "version": "97b2d46cac4f"
     },
     {
       "name": "code",
@@ -42,7 +42,7 @@
         "scripts/check-code.py",
         "stage.json"
       ],
-      "version": "e09f92182047"
+      "version": "1daeb43448e4"
     },
     {
       "name": "code-docs",
@@ -94,7 +94,7 @@
         "scripts/check-pr-screenshots.py",
         "scripts/check-tasting-evidence.py"
       ],
-      "version": "0ac3845f9027"
+      "version": "f6b94c30c6cf"
     },
     {
       "name": "follow-ups",
@@ -185,7 +185,16 @@
         "scripts/check-split-cooking.py",
         "scripts/check-ui-review.py"
       ],
-      "version": "3c20e2f6d1c5"
+      "version": "b3ffedd76f31"
+    },
+    {
+      "name": "refactor",
+      "files": [
+        "SKILL.md",
+        "scripts/check-refactor.py",
+        "stage.json"
+      ],
+      "version": "23482b26a609"
     },
     {
       "name": "reproduce",

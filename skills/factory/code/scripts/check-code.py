@@ -85,11 +85,11 @@ check_all("review-gate", review, "`better-code-review`", "**Tests**", "`Reviewed
 check_all("hard-gate", skill, "hard gate")
 
 check_all("stage-done-menu", block(skill, "## 12. Stage done", r"^## "),
-          "New session (recommended)", "`../prepare-pr/SKILL.md`")
+          "New session (recommended)", "`../refactor/SKILL.md`")
 
 headless = block(skill, "## Headless", r"^## ")
 check_all("keeps-headless", headless, "`runNext: code`", "unattended:", "--headless",
-          "`../prepare-pr/SKILL.md`", "### Ending a run")
+          "`../refactor/SKILL.md`", "### Ending a run")
 check_all("links-contract", skill, "`../feature-recipe/references/headless.md`",
           "`../feature-recipe/references/recipe-card-template.md`")
 

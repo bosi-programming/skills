@@ -119,7 +119,7 @@ class ApplySignals(unittest.TestCase):
         self.assertEqual([entry["reason"] for entry in report["skipped"]], ["no-row"])
 
     def test_stage_already_run_is_not_removed(self):
-        report = self.apply(CODE_LINE, line_of(FEATURE), 7)
+        report = self.apply(CODE_LINE, line_of(FEATURE), 8)
         self.assertFalse(report["changed"])
         self.assertEqual(report["line"]["stages"], FEATURE)
         self.assertEqual([entry["reason"] for entry in report["skipped"]], ["not-on-line", "not-on-line"])
@@ -167,32 +167,33 @@ class ApplySignals(unittest.TestCase):
         self.assertEqual(report["line"]["stages"][3], {"parallel": ["code"]})
 
     def test_add_after_and_before(self):
-        for where in ("after review-fix", "before merge"):
+        for where, expected in (("after prepare-pr", SMALL_FIX[:6] + ["code-docs"] + SMALL_FIX[6:]),
+                                ("before merge", SMALL_FIX[:-1] + ["code-docs", "merge"])):
             with self.subTest(where=where):
                 rows = [{"signal": "s", "raisedBy": "plan-code", "add": "code-docs", "where": where}]
                 catalog = self.catalog_with(rows)
                 report = self.apply("s — plan-code — x", line_of(SMALL_FIX), 3, catalog)
                 self.assertTrue(report["changed"], report)
-                self.assertEqual(report["line"]["stages"], SMALL_FIX[:6] + ["code-docs", "merge"])
+                self.assertEqual(report["line"]["stages"], expected)
                 self.assertEqual(report["applied"][0]["change"], "add")
                 self.assertEqual(report["applied"][0]["stage"], "code-docs")
                 self.assertEqual(report["applied"][0]["where"], where)
 
-    def test_touches_security_adds_security_review_after_code(self):
+    def test_touches_security_adds_security_review_after_refactor(self):
         report = self.apply(SECURITY_LINE, line_of(FEATURE), 5)
         self.assertTrue(report["changed"], report)
         index = FEATURE.index("ui-review")
         self.assertEqual(report["line"]["stages"], FEATURE[:index] + ["security-review"] + FEATURE[index:])
         self.assertEqual(report["applied"][0]["change"], "add")
         self.assertEqual(report["applied"][0]["stage"], "security-review")
-        self.assertEqual(report["applied"][0]["where"], "after code")
+        self.assertEqual(report["applied"][0]["where"], "after refactor")
         self.assertEqual(report["rejected"], [])
         self.assertEqual(report["skipped"], [])
 
     def test_touches_security_on_small_fix(self):
         report = self.apply(SECURITY_LINE, line_of(SMALL_FIX), 4)
         self.assertTrue(report["changed"], report)
-        self.assertEqual(report["line"]["stages"], SMALL_FIX[:4] + ["security-review"] + SMALL_FIX[4:])
+        self.assertEqual(report["line"]["stages"], SMALL_FIX[:5] + ["security-review"] + SMALL_FIX[5:])
         self.assertEqual(report["rejected"], [])
 
     def test_touches_security_twice_is_skipped(self):
@@ -240,10 +241,10 @@ class ApplySignals(unittest.TestCase):
         self.assertEqual([entry["reason"] for entry in report["skipped"]], ["anchor-missing"])
 
     def test_after_anchor_already_run_goes_first_in_the_rest(self):
-        rows = [{"signal": "s", "raisedBy": "code", "add": "ui-review", "where": "after code"}]
-        report = self.apply("s — code — x", line_of(SMALL_FIX), 4, self.catalog_with(rows))
+        rows = [{"signal": "s", "raisedBy": "code", "add": "ui-review", "where": "after prepare-pr"}]
+        report = self.apply("s — code — x", line_of(SMALL_FIX), 6, self.catalog_with(rows))
         self.assertTrue(report["changed"], report)
-        self.assertEqual(report["line"]["stages"], SMALL_FIX[:4] + ["ui-review"] + SMALL_FIX[4:])
+        self.assertEqual(report["line"]["stages"], SMALL_FIX[:6] + ["ui-review"] + SMALL_FIX[6:])
 
     def test_add_already_on_line_is_skipped(self):
         rows = [{"signal": "s", "raisedBy": "plan-code", "add": "code", "where": "after plan-code"}]

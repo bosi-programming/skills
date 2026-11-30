@@ -7,7 +7,7 @@ from pathlib import Path
 USAGE = "usage: build-catalog.py [--check] [--skills <dir>]"
 FORMAT = "assembly-line-catalog/1"
 GENERATED_BY = "skills/factory/assembly-line/scripts/build-catalog.py"
-KEPT = ("judge", "merge")
+KEPT = ("judge", "merge", "refactor")
 STAGE_KEYS = ("raisedBy", "add", "remove")
 WHERE = re.compile(r"^(after|before) (\S+)$")
 
@@ -113,7 +113,7 @@ def check_kept(number, row, stages, failures):
     human = removed in stages and stages[removed].get("gate") == "human"
     if removed in KEPT or human:
         failures.append(
-            f"FAIL signals-kept-stage {removed}: row {number} removes {removed}; judge, merge and human gates stay"
+            f"FAIL signals-kept-stage {removed}: row {number} removes {removed}; judge, merge, refactor and human gates stay"
         )
 
 

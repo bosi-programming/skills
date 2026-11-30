@@ -10,7 +10,7 @@ from pathlib import Path
 USAGE = "usage: apply-signals.py <card> <line file> --done <n> [--catalog <path>]"
 DEFAULT_CATALOG = Path(__file__).resolve().parents[1] / "references" / "catalog.json"
 VALIDATOR = Path(__file__).resolve().parent / "validate-line.py"
-KEPT = ("judge", "merge")
+KEPT = ("judge", "merge", "refactor")
 WHERE = re.compile(r"^(after|before) (\S+)$")
 SEPARATOR = " — "
 

@@ -38,7 +38,8 @@ Small fix with no screen change, so no `test` or `ui-review`.
 {
   "format": "assembly-line/1",
   "ticket": "BOS-1",
-  "stages": ["judge", "evaluate-ticket", "plan-code", "code", "prepare-pr", "review-fix", "merge"]
+  "stages": ["judge", "evaluate-ticket", "plan-code", "code", "refactor", "prepare-pr", "review-fix",
+             "refactor", "merge"]
 }
 ```
 ~~~
@@ -108,7 +109,7 @@ of `{"after": "<stage>", "item": <item>}`). Expansion goes in this order:
 
 1. Copy the saved line's stages.
 2. Remove every dropped stage, at the top level and from parallel branches. A
-   parallel group left with no branch goes. `merge` cannot be dropped, and
+   parallel group left with no branch goes. `merge` and `refactor` cannot be dropped, and
    `judge` cannot be dropped unless the line holds `"planned": "plan-work"`.
 3. Apply each add in list order, right after the last top-level stage named in
    `"after"`.
@@ -131,6 +132,9 @@ the expanded line. A rejected edit gives `saved-line` or `line-edit`.
 - The first stage is `judge`, unless the line holds `"planned": "plan-work"`.
 - `merge` is on the line, at the top level, unless the line ends at a human gate: its last item is a top-level stage with `gate: human` and no stage on the line, parallel branches included, delivers `## PR`. A `spike` line ends at `research` this way.
 - After `merge`, only stages with `gate: auto` in their `stage.json`.
+- `code` and `review-fix` write code, so `refactor` comes right after each, or
+  after the last of a run of stages that write code, a parallel group holding
+  `code` included.
 - Every stage name is a skill under `skills/`.
 - `ticket` matches the ticket the comment is on.
 
@@ -139,7 +143,7 @@ the expanded line. A rejected edit gives `saved-line` or `line-edit`.
 - `line-parses`: the line file exists and holds JSON.
 - `line-shape`: `format`, `ticket` or `name`, `stages` or `from`, `drop`, `add`, `planned` and every item have the shapes above.
 - `saved-line`: `from` names a saved line in `lines/` that parses and has the saved-line shape.
-- `line-edit`: no `drop` of `merge`, of `judge` on a line without `planned`, or of a stage not on the saved line; every `add` anchors on a top-level stage.
+- `line-edit`: no `drop` of `merge`, of `refactor`, of `judge` on a line without `planned`, or of a stage not on the saved line; every `add` anchors on a top-level stage.
 - `catalog-parses`: the catalog file exists and holds a `stages` object.
 - `known-stage`: every stage name is in the catalog.
 - `first-judge`: the first item is `judge`; a line with `"planned": "plan-work"` is exempt.
@@ -148,6 +152,7 @@ the expanded line. A rejected edit gives `saved-line` or `line-edit`.
 - `takes-met`: each `takes` is delivered by an earlier stage, by the stage itself, or at the start.
 - `return-target`: every `return` target is a stage on the line.
 - `parallel-group`: the branches of a group share no `delivers`.
+- `refactor-after-code`: every item holding `code` or `review-fix` is followed by `refactor`, or by another such item.
 
 `## Decisions`, `## Open Questions`, `## TDD Test Mapping` and the fields
 `phase`, `phasesCompleted` and `lastTouched` may be shared by parallel
@@ -167,8 +172,10 @@ A feature with tests written beside the code, review fixes and docs:
     "plan-code",
     { "parallel": ["test", "code"] },
     "code",
+    "refactor",
     "prepare-pr",
     "review-fix",
+    "refactor",
     "code-docs",
     "merge"
   ]
@@ -176,7 +183,8 @@ A feature with tests written beside the code, review fixes and docs:
 ```
 
 `test` and `code` start together; `code` runs again once both end, to make the
-new tests pass. `merge` is the only `gate: human` stage, so the run stops there
+new tests pass. `refactor` follows each stage that writes code, `code` and
+`review-fix`, as the rules require. `merge` is the only `gate: human` stage, so the run stops there
 with a PR ready for review, unless auto gates are on and `merge` takes its own
 recommendation.
 
@@ -188,7 +196,8 @@ A small fix with no new tests of its own:
 {
   "format": "assembly-line/1",
   "ticket": "BOS-2",
-  "stages": ["judge", "evaluate-ticket", "plan-code", "code", "prepare-pr", "review-fix", "merge"]
+  "stages": ["judge", "evaluate-ticket", "plan-code", "code", "refactor", "prepare-pr", "review-fix",
+             "refactor", "merge"]
 }
 ```
 

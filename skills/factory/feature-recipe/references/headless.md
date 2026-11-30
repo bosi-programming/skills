@@ -9,7 +9,8 @@ finished by morning.
 Phases 1 to 6 support it — `evaluate-ticket` (`../../evaluate-ticket/SKILL.md`,
 once Reading the Recipe), `plan-code` (`../../plan-code/SKILL.md`, once
 Mise en Place), `test` (`../../test/SKILL.md`, once the test half of Cooking),
-`code` (`../../code/SKILL.md`, once the rest of Cooking and Tasting), `prepare-pr` (`../../prepare-pr/SKILL.md`, once
+`code` (`../../code/SKILL.md`, once the rest of Cooking and Tasting), `refactor`
+(`../../refactor/SKILL.md`, required after `code`), `prepare-pr` (`../../prepare-pr/SKILL.md`, once
 Plating) and `code-docs` (`../../code-docs/SKILL.md`, once
 Documentation). Only Phase 0 is exempt, and only because it is pure
 routing with nothing in it worth a recommendation.
@@ -42,7 +43,7 @@ state in which the recipe turns a person away.
    phase that ends the run writes the run record; a phase that hands the baton
    on leaves it alone.
 
-So a run from `code` goes `code` → `prepare-pr` → `code-docs` in one turn, and ends with the recipe
+So a run from `code` goes `code` → `refactor` → `prepare-pr` → `code-docs` in one turn, and ends with the recipe
 delivered rather than with a baton in the air.
 
 ## Checkpoints
@@ -125,7 +126,8 @@ otherwise read as "that phase was finished" and resume one phase too late. Phase
 
 ## What a headless run does not do
 
-- It does not stop at a phase boundary. Finishing `code` means loading `prepare-pr`.
+- It does not stop at a phase boundary. Finishing `code` means loading `refactor`,
+  and finishing `refactor` means loading `prepare-pr`.
 - It does not route through what it prints. The handoff is the frontmatter.
 - It does not write a New session / Continue menu, or wait for one.
 - It does not promote a draft, merge or delete. Those wait for the morning.

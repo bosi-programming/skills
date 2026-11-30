@@ -1,18 +1,18 @@
 # Bosi Programming Skills
 
-Thirty-nine Claude Code skills, split into six plugins by context. Two of them carry the rest:
+Forty Claude Code skills, split into six plugins by context. Two of them carry the rest:
 
 - **`recipe-relay`** takes one ticket from the tracker to a reviewed pull request, ready for review, with nobody answering questions on the way. Every phase runs in its own sub-agent, every checkpoint takes its own recommendation and logs it, and the run stops only at a question with no reasonable default.
 - **`open-restaurant`** is an LLM factory. Hand it a parent issue and it runs the parent's line and each sub-issue's line through `assembly-line`, in parallel across repos, then integrates the branches, QAs them as one system, writes proof and stops only at the human gates the lines name.
 
-The other thirty-seven feed those two or stand alone. By plugin:
+The other thirty-eight feed those two or stand alone. By plugin:
 
 - **`foundations`**: `setup` writes the settings file the other skills read their defaults from. `summarize-llm-response` and `epistemic-action` check the model's own writing and reasoning before it reaches you.
 - **`quality`**: `better-code-review` reviews a diff along three axes, and `code-standards` is the catalog it reads from. `review-fix`, `ui-review`, `a11y-check` and `security-review` run the relay's closing review and fix, UI review, accessibility check and security review on their own.
 - **`planning`**: `plan-work` turns a feature into tickets the two can build. `plan-assembly-line` suggests each ticket's line and saves it as a comment on the ticket. `weekly-planning` fits the week's tickets around your meetings.
 - **`journal`**: `work-summary` writes up a work session as a dated note. `week-summary` turns a week of those notes and your tracker, GitHub and chat activity into a review. `pause-work` parks half-done work as a task for tomorrow.
 - **`architecture`**: `uml` draws UML diagrams of a codebase or a description, and `non-functional-requirements` writes and reviews NFRs.
-- **`factory`**: `assembly-line` runs the stages a ticket's line names. `feature-recipe` is the six-phase workflow the relay runs, and `evaluate-ticket`, `plan-code`, `test`, `code`, `prepare-pr` and `code-docs` are its six stages. `judge`, `contract`, `reproduce`, `integrate`, `qa`, `proof`, `review-request` and `merge` run `open-restaurant`'s readiness gate, contract, bug reproduction, integration, QA and fix, proof, review request and merge gate on their own. `research` answers a spike ticket's questions, `design-gate` stops a plan that changes a schema, a migration or a public contract until a person reads it, `follow-ups` opens a ticket for each item a run left open, and `ship-pr` commits, pushes and opens a PR from the repo's template.
+- **`factory`**: `assembly-line` runs the stages a ticket's line names. `feature-recipe` is the seven-phase workflow the relay runs, and `evaluate-ticket`, `plan-code`, `test`, `code`, `refactor`, `prepare-pr` and `code-docs` are its seven stages. `refactor` cleans the code each stage that writes code leaves behind, never touching a test, and every line must run it after `code` and `review-fix`. `judge`, `contract`, `reproduce`, `integrate`, `qa`, `proof`, `review-request` and `merge` run `open-restaurant`'s readiness gate, contract, bug reproduction, integration, QA and fix, proof, review request and merge gate on their own. `research` answers a spike ticket's questions, `design-gate` stops a plan that changes a schema, a migration or a public contract until a person reads it, `follow-ups` opens a ticket for each item a run left open, and `ship-pr` commits, pushes and opens a PR from the repo's template.
 
 ## Plugins
 
@@ -29,7 +29,7 @@ Each plugin is a folder under `skills/`, and each skill lives in the folder of i
 
 One more entry, `bosi-programming-skills`, holds no skills. It depends on all six, so installing it installs everything.
 
-The same thirty-nine install into Codex, DeepSeek Harness, Pi and opencode, from the same `skills/` tree. One source, five harnesses, nothing copied — so a skill cannot drift between harnesses. The one exception is opencode, which fetches skill lists over HTTP: each plugin folder carries an `index.json` generated from that same tree and kept honest by `opencode/build-index.py --check`.
+The same forty install into Codex, DeepSeek Harness, Pi and opencode, from the same `skills/` tree. One source, five harnesses, nothing copied — so a skill cannot drift between harnesses. The one exception is opencode, which fetches skill lists over HTTP: each plugin folder carries an `index.json` generated from that same tree and kept honest by `opencode/build-index.py --check`.
 
 ## Install
 
@@ -308,7 +308,7 @@ How the line runs:
 
 ### feature-recipe
 
-Takes a task from a rough idea to a merged PR, cooked in six named stages — `evaluate-ticket`, `plan-code`, `test`, `code`, `prepare-pr`, `code-docs` — most defaulting to a fresh context and handing the next one its work through a **recipe card**, a markdown file at `./recipes/{task-slug}.md` in the project being worked on (`evaluate-ticket` and `test` continue straight through instead, without a session break). `evaluate-ticket` and `plan-code` are where you and the skill agree on what is being built and why; `evaluate-ticket` runs `grill-me` only when the work is complex or leaves something undefined, and skips it for simple, fully stated work; `test` writes every mapped test and sees it fail before any code, and `code` makes them pass, commits as it goes, then holds a hard gate that runs `better-code-review` plus the project's own scoped tests and lint before anything opens; `prepare-pr` opens at most one PR per run and never stacks them unless a driver names a base branch; `code-docs` closes the task out.
+Takes a task from a rough idea to a merged PR, cooked in seven named stages — `evaluate-ticket`, `plan-code`, `test`, `code`, `refactor`, `prepare-pr`, `code-docs` — most defaulting to a fresh context and handing the next one its work through a **recipe card**, a markdown file at `./recipes/{task-slug}.md` in the project being worked on (`evaluate-ticket` and `test` continue straight through instead, without a session break). `evaluate-ticket` and `plan-code` are where you and the skill agree on what is being built and why; `evaluate-ticket` runs `grill-me` only when the work is complex or leaves something undefined, and skips it for simple, fully stated work; `test` writes every mapped test and sees it fail before any code, and `code` makes them pass, commits as it goes, then holds a hard gate that runs `better-code-review` plus the project's own scoped tests and lint before anything opens; `prepare-pr` opens at most one PR per run and never stacks them unless a driver names a base branch; `code-docs` closes the task out.
 
 It carries no opinion about which tracker, chat or docs tool a project uses — it speaks in outcomes and leans on whatever the session already has.
 
@@ -337,6 +337,12 @@ Its `stage.json` has the same shape as `evaluate-ticket`'s.
 The build stage after `test`, once the rest of `feature-recipe`'s Cooking and all of its Tasting. It reads the work card's `## Solution`, `## Implementation Plan` and `## Interfaces`, writes the code to the tests `test` wrote, runs them and fixes the code until they pass, then holds a hard gate: `better-code-review` plus the project's own scoped tests, lint and type-check, fixed until each passes or is honestly deferred to CI, all written to `## Quality Gate Results`. It takes the path to a work card; with no card it runs `feature-recipe`'s Phase 0 to find or make one. It writes `code` to the card's `phase` and `phasesCompleted`, so `feature-recipe`, `recipe-relay` or a person can run it alone, for instance to redo this stage on a card. In `recipe-relay` it is both the code writer of Cooking in parallel, which stops once the code is written and never opens a test file, and the fix and taste step after it. Cards from before the split, with `test` or `cooking` as the last phase, or `phase-4-tasting.md` in `runNext`, route here.
 
 Its `stage.json` has the same shape as `evaluate-ticket`'s, and raises `no-screen-change` when the change touches no surface a person sees.
+
+### refactor
+
+The step after every stage that writes code. Its goal is code that is easier to read, easier to understand and cleaner, with the same behaviour. It takes the code changed since the last refactor, or since the merge-base, reads the repo's standards and `code-standards`, and makes one small change at a time: clearer names, shorter functions, less nesting, no duplication or dead code. After each change it runs the mapped tests, unchanged, and commits on green or reverts on red. It never touches a test: it does not edit, add, delete or rename one, and a change that would need a test to change, or that no test covers, is left alone. It keeps every name in `## Interfaces`, reruns the scoped tests, lint and type-check, confirms no test file changed, pushes to an open PR, and writes `## Refactor` on the card.
+
+It is required. `validate-line.py` rejects a line where `code` or `review-fix` is not followed by `refactor` (rule `refactor-after-code`), and no line can drop it. The `feature`, `bug` and `small-fix` lines run it after `code` and after `review-fix`; `feature-recipe` runs it between `code` and `prepare-pr`; `recipe-relay` runs it after the fix and taste agent and after its review and fix. The `touches-security` signal now adds `security-review` after `refactor`.
 
 ### prepare-pr
 
@@ -473,6 +479,7 @@ skills/
     evaluate-ticket/            SKILL.md + dependencies/ (grill-me) + scripts/
     feature-recipe/             SKILL.md + phases/ + references/ + scripts/
     follow-ups/                 SKILL.md + stage.json + scripts/
+    refactor/                   SKILL.md + stage.json + scripts/
     integrate/                  SKILL.md + stage.json + scripts/
     judge/                      SKILL.md + stage.json + scripts/
     merge/                      SKILL.md + stage.json + scripts/
@@ -524,6 +531,7 @@ python3 skills/factory/research/scripts/check-research.py
 python3 skills/factory/design-gate/scripts/check-design-gate.py
 python3 skills/factory/design-gate/scripts/test_check_design_gate.py
 python3 skills/factory/follow-ups/scripts/check-follow-ups.py
+python3 skills/factory/refactor/scripts/check-refactor.py
 python3 skills/factory/integrate/scripts/check-integrate.py
 python3 skills/factory/qa/scripts/check-qa.py
 python3 skills/factory/proof/scripts/check-proof.py
@@ -545,6 +553,7 @@ python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/factory/
 python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/factory/research
 python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/factory/design-gate
 python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/factory/follow-ups
+python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/factory/refactor
 python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/factory/integrate
 python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/factory/qa
 python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/factory/proof
@@ -733,6 +742,8 @@ or if this README loses its section or its Validate lines. Offline, stdlib only
 `check-design-gate.py` is `design-gate`'s own check: it fails if the skill loses its frontmatter or its section order, stops reading `## Solution`, `## Implementation Plan` and `## Interfaces` or stopping `runStatus: blocked` with nothing posted when one is missing, stops posting one new comment or starts editing an old one, drops the no-tracker case or the gate with its `approved` and `changes` verdicts and its return to `plan-code`, drops the plan comment link from its gate question, drops its `## Headless` section or its log prefixes, links a file that does not exist, names private content, if `stage.json` drifts from its exact shape, or if this README loses its section or its Validate lines or the manifest versions differ. Offline, stdlib only — run it after editing `design-gate`.
 
 `check-follow-ups.py` is `follow-ups`' own check: it fails if the skill loses its frontmatter or its section order, stops reading the three sources and their markers or folding every `unattended:` line but its own into one ticket, stops searching the tracker before opening, drops the `Source:` line, the run ticket's team and project, the related link or the rule never to edit or close a ticket that already exists, drops the `## Follow-ups` line formats or the empty case, drops the `blocked` stop with no tracker tool, its `## Headless` section or its log prefixes, links a file that does not exist, names private content, if `stage.json` drifts from its exact shape, if the card template loses `## Follow-ups`, its line formats or its place after `## PR`, or if this README loses its section, its intro and layout lines or its Validate lines or the manifests stop naming follow-up tickets or their versions differ. Offline, stdlib only — run it after editing `follow-ups`.
+
+`check-refactor.py` is `refactor`'s own check: it fails if the skill loses its frontmatter, its section order, its goal of code easier to read and to understand, the rule never to touch a test, the check that no test file changed, the `## Refactor` line formats or its `## Headless` section; if `stage.json` drifts from its exact shape; if `code` stops handing on to `refactor`, Phase 0 stops routing `code` to `refactor` and `refactor` to `prepare-pr`, `recipe-relay` stops running the refactor unit, `touches-security` stops landing after `refactor`, or `refactor` leaves the kept stages in `validate-line.py`, `build-catalog.py` and `apply-signals.py`; or if this README, the card template, `dsh` or the marketplace stop naming it, or the versions differ. Offline, stdlib only — run it after editing `refactor`.
 
 `check-reproduce.py` is `reproduce`'s own check: it fails if the skill loses its
 frontmatter, stops naming the work card, `task` and the bug ticket as its input,

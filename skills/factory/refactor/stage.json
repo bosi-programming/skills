@@ -1,0 +1,14 @@
+{
+  "spec": "../assembly-line/references/stage-spec.md",
+  "takes": ["## Interfaces", "## TDD Test Mapping", "## Quality Gate Results"],
+  "delivers": {
+    "sections": ["## Refactor", "## Quality Gate Results", "## Decisions", "## Open Questions"],
+    "fields": ["phase", "phasesCompleted", "lastTouched"],
+    "verdicts": ["done", "blocked"]
+  },
+  "return": {
+    "blocked": { "to": "refactor", "limit": 0, "past": "needs-input" }
+  },
+  "signals": [],
+  "gate": "auto"
+}

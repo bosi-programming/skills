@@ -214,7 +214,7 @@ class BuildCatalog(unittest.TestCase):
         path = SKILLS / "factory" / "assembly-line" / "references" / "signals.json"
         self.assertEqual(json.loads(path.read_text()), {"signals": [
             {"signal": "no-screen-change", "raisedBy": "code", "remove": "ui-review"},
-            {"signal": "touches-security", "raisedBy": "code", "add": "security-review", "where": "after code"},
+            {"signal": "touches-security", "raisedBy": "code", "add": "security-review", "where": "after refactor"},
             {"signal": "no-screen-change", "raisedBy": "code", "remove": "a11y-check"},
             {"signal": "schema-change", "raisedBy": "plan-code", "add": "design-gate", "where": "after plan-code"}]})
 

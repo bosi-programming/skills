@@ -13,7 +13,9 @@ SHARED_FIELDS = ("phase", "phasesCompleted", "lastTouched")
 DEFAULT_CATALOG = Path(__file__).resolve().parents[1] / "references" / "catalog.json"
 DEFAULT_LINES = Path(__file__).resolve().parents[1] / "references" / "lines"
 SAVED_NAME = re.compile(r"^[a-z0-9][a-z0-9-]*$")
-KEPT = ("judge", "merge")
+KEPT = ("judge", "merge", "refactor")
+CODE_STAGES = ("code", "review-fix")
+REFACTOR = "refactor"
 PLANNED = "plan-work"
 PR_SECTION = "## PR"
 
@@ -424,6 +426,30 @@ def expand(line, lines_dir):
     return expanded, []
 
 
+def code_stages_in(item):
+    if is_group(item):
+        return []
+    return [stage_name(branch) for branch in branches_of(item) if stage_name(branch) in CODE_STAGES]
+
+
+def check_refactor_after_code(items):
+    errors = []
+    for index, item in enumerate(items):
+        names = code_stages_in(item)
+        if not names:
+            continue
+        following = items[index + 1] if index + 1 < len(items) else None
+        if following is not None and (
+            (is_stage_item(following) and stage_name(following) == REFACTOR) or code_stages_in(following)
+        ):
+            continue
+        for name in names:
+            errors.append(
+                error(name, "refactor-after-code", f"{name} writes code, so {REFACTOR} must come right after it")
+            )
+    return errors
+
+
 def check_line(line, catalog_path):
     stages, errors = load_catalog(catalog_path)
     if errors:
@@ -438,6 +464,7 @@ def check_line(line, catalog_path):
         + check_takes(items, stages)
         + check_returns(items, stages)
         + check_parallel(items, stages)
+        + check_refactor_after_code(items)
     )
 
 

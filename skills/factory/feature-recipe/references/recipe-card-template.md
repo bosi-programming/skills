@@ -78,7 +78,13 @@ lastTouched: '<date>'
 
 ## Quality Gate Results
 
-<!-- written by code -->
+<!-- written by code; appended to by refactor -->
+
+## Refactor
+
+<!-- written by refactor after each stage that writes code: a refactor-base: <sha> line,
+     then one line per change, <file> — <what> — <commit | reverted | skipped>, or
+     none — <reason>. Rewritten whole on a rerun. -->
 
 ## Signals
 
@@ -99,7 +105,7 @@ lastTouched: '<date>'
 The `phase` and `phasesCompleted` fields are the only things Phase 0 reads to
 route a resumed task to the right phase file — keep them accurate on every
 write. Valid phase tokens, in order: `evaluate-ticket`, `plan-code`,
-`test`, `code`, `prepare-pr`, `code-docs`. Older cards may hold
+`test`, `code`, `refactor`, `prepare-pr`, `code-docs`. Older cards may hold
 `reading-the-recipe`, `mise-en-place`, `cooking`, `tasting`, `plating` and
 `documentation`; Phase 0 reads them as `evaluate-ticket`, `plan-code`, a
 `code` still to run, a `code` done, `prepare-pr` and `code-docs`.

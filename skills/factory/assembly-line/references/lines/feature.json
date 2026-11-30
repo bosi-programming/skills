@@ -12,10 +12,12 @@
       ]
     },
     "code",
+    "refactor",
     "ui-review",
     "a11y-check",
     "prepare-pr",
     "review-fix",
+    "refactor",
     "code-docs",
     "follow-ups",
     "merge"

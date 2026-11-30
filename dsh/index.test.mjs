@@ -39,6 +39,7 @@ const SKILLS = [
   'proof',
   'qa',
   'recipe-relay',
+  'refactor',
   'reproduce',
   'research',
   'review-fix',

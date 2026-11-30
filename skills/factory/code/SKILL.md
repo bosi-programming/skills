@@ -186,7 +186,8 @@ deferred — not before.
 **N:** confirm the card is saved, tell the user to resume with the same
 trigger phrase in a new session. End the session.
 
-**C:** load, read completely, and execute `../prepare-pr/SKILL.md`.
+**C:** load, read completely, and execute `../refactor/SKILL.md`. The
+`refactor` stage is required after this one; it hands on to `prepare-pr`.
 
 ## Headless
 
@@ -206,8 +207,8 @@ Read it. In a headless run:
   to the change, fix what fails, write `## Quality Gate Results` — including
   what was deferred to CI and why — and update the frontmatter.
 - Section 12 does not apply. This stage does not stop at its own boundary: it
-  loads, reads completely and executes `../prepare-pr/SKILL.md`, and the run
-  continues through `prepare-pr` and Documentation. A run stops at the
+  loads, reads completely and executes `../refactor/SKILL.md`, and the run
+  continues through `refactor`, `prepare-pr` and Documentation. A run stops at the
   recipe's end or at a one-way door, never at a stage boundary.
 
 ### Ending a run

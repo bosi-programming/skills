@@ -6,8 +6,10 @@
     "evaluate-ticket",
     "plan-code",
     "code",
+    "refactor",
     "prepare-pr",
     "review-fix",
+    "refactor",
     "merge"
   ]
 }
