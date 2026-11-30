@@ -3,7 +3,7 @@
  * directory instead of from a scanned root.
  *
  * `cordis.patch.yml` mounts this module as one row. `apply` registers a single
- * skill provider on `ctx.skills`, so the skills in `../skills/` reach the session
+ * skill provider on `ctx.skills`, so the skills in `../skills/<plugin>/` reach the session
  * catalog without being copied into `~/.dsh/skills`, `~/.agents/skills`, or a
  * project's `.dsh/skills`.
  *
@@ -139,15 +139,18 @@ export function parseSkill(contents) {
  * @returns the provider candidates, sorted by name.
  */
 async function listSkills() {
-  const entries = await readdir(SKILLS_DIR, { withFileTypes: true })
-  const directories = entries
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name)
-    .sort()
+  const plugins = (await readdir(SKILLS_DIR, { withFileTypes: true })).filter((entry) => entry.isDirectory())
+  const directories = []
+  for (const plugin of plugins) {
+    const entries = await readdir(join(SKILLS_DIR, plugin.name), { withFileTypes: true })
+    for (const entry of entries) {
+      if (entry.isDirectory()) directories.push({ skillName: entry.name, directory: join(SKILLS_DIR, plugin.name, entry.name) })
+    }
+  }
+  directories.sort((a, b) => (a.skillName < b.skillName ? -1 : a.skillName > b.skillName ? 1 : 0))
 
   const candidates = []
-  for (const skillName of directories) {
-    const directory = join(SKILLS_DIR, skillName)
+  for (const { skillName, directory } of directories) {
     const path = join(directory, 'SKILL.md')
     const info = await stat(path).catch(() => undefined)
     if (info?.isFile() !== true) continue

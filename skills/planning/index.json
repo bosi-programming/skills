@@ -1,0 +1,49 @@
+{
+  "skills": [
+    {
+      "name": "plan-assembly-line",
+      "files": [
+        "SKILL.md",
+        "scripts/check-plan-assembly-line.py",
+        "scripts/stats.py",
+        "scripts/test_stats.py"
+      ],
+      "version": "344f0a694fb1"
+    },
+    {
+      "name": "plan-work",
+      "files": [
+        "SKILL.md",
+        "evals/README.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
+        "evals/scenario-03.json",
+        "evals/scenario-04.json",
+        "evals/scenario-05.json",
+        "evals/scenario-06.json",
+        "evals/scenario-07.json",
+        "references/review-report.md",
+        "references/standard.md",
+        "scripts/check_plan.py",
+        "scripts/test_check_plan.py"
+      ],
+      "version": "a058bad3d399"
+    },
+    {
+      "name": "weekly-planning",
+      "files": [
+        "SKILL.md",
+        "evals/.gitignore",
+        "evals/README.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
+        "evals/scenario-03.json",
+        "evals/scenario-04.json",
+        "evals/scenario-05.json",
+        "scripts/plan_week.py",
+        "scripts/test_plan_week.py"
+      ],
+      "version": "a091e7a1b431"
+    }
+  ]
+}

@@ -1,13 +1,28 @@
 # Bosi Programming Skills
 
-Thirty-nine Claude Code skills, packaged as an installable plugin. Two of them carry the rest:
+Thirty-nine Claude Code skills, split into six plugins by context. Two of them carry the rest:
 
 - **`recipe-relay`** takes one ticket from the tracker to a reviewed pull request, ready for review, with nobody answering questions on the way. Every phase runs in its own sub-agent, every checkpoint takes its own recommendation and logs it, and the run stops only at a question with no reasonable default.
 - **`open-restaurant`** is an LLM factory. Hand it a parent issue and it runs the parent's line and each sub-issue's line through `assembly-line`, in parallel across repos, then integrates the branches, QAs them as one system, writes proof and stops only at the human gates the lines name.
 
 The other thirty-seven feed those two or stand alone. `assembly-line` runs the stages a ticket's line names, and `plan-assembly-line` suggests each ticket's line and saves it as a comment on the ticket. `plan-work` turns a feature into tickets the two can build. `feature-recipe` is the six-phase workflow the relay runs, and `evaluate-ticket`, `plan-code`, `test`, `code`, `prepare-pr` and `code-docs` are its six stages as skills of their own, and `review-fix` runs the relay's closing review and fix as a skill of its own, and `ui-review` runs its UI review as a skill of its own, and `a11y-check` runs its accessibility check as a skill of its own, and `security-review` runs its security review as a skill of its own, and `judge` runs `open-restaurant`'s readiness gate as a skill of its own, and `contract` runs its contract step as a skill of its own, and `reproduce` runs its bug reproduction step as a skill of its own, and `research` answers a spike ticket's questions as a skill of its own, and `design-gate` stops a plan that changes a schema, a migration or a public contract for a person to read as a skill of its own, and `integrate` runs its integration step as a skill of its own, and `qa` runs its QA and fix step as a skill of its own, and `proof` runs its proof step as a skill of its own, and `review-request` runs its review request as a skill of its own, and `follow-ups` opens a ticket for each item a run left open as a skill of its own, and `merge` runs its merge gate as a skill of its own. `better-code-review` reviews a diff along three axes, and `code-standards` is the catalog it reads from. `ship-pr` commits, pushes and opens a PR from the repo's template. `uml` draws UML diagrams of a codebase or a description, and `non-functional-requirements` writes and reviews NFRs. `summarize-llm-response` and `epistemic-action` check the model's own writing and reasoning before it reaches you. `work-summary` writes up a work session as a dated note, `pause-work` parks half-done work as a task for tomorrow, `weekly-planning` fits the week's tickets around your meetings, `week-summary` turns a week of those notes and your tracker, GitHub and chat activity into a review, and `setup` writes the settings file the others read their defaults from.
 
-The same thirty-nine install into Codex, DeepSeek Harness, Pi and opencode, from the same `skills/` directory. One plugin source, five harnesses, nothing copied — so a skill cannot drift between harnesses. The one exception is opencode, which fetches a skill list over HTTP: `skills/index.json` is generated from that same tree and kept honest by `opencode/build-index.py --check`.
+## Plugins
+
+Each plugin is a folder under `skills/`, and each skill lives in the folder of its plugin.
+
+| Plugin | What it covers | Skills | Needs |
+|---|---|---|---|
+| `foundations` | What the other plugins lean on | `setup`, `epistemic-action`, `summarize-llm-response` | — |
+| `quality` | Code standards and review | `code-standards`, `better-code-review`, `review-fix`, `security-review`, `ui-review`, `a11y-check` | `foundations` |
+| `planning` | Planning work before it starts | `plan-work`, `plan-assembly-line`, `weekly-planning` | `foundations` |
+| `journal` | Keeping a record of the work | `work-summary`, `week-summary`, `pause-work` | `foundations` |
+| `architecture` | Describing a system | `uml`, `non-functional-requirements` | `foundations` |
+| `factory` | Software from ticket to merge | `feature-recipe`, `recipe-relay`, `assembly-line`, `open-restaurant`, `judge`, `evaluate-ticket`, `research`, `reproduce`, `contract`, `plan-code`, `design-gate`, `test`, `code`, `prepare-pr`, `ship-pr`, `review-request`, `integrate`, `qa`, `proof`, `merge`, `code-docs`, `follow-ups` | `foundations`, `quality` |
+
+A third kind of entry, `bosi-programming-skills`, holds no skills. It depends on all six, so installing it installs everything.
+
+The same thirty-nine install into Codex, DeepSeek Harness, Pi and opencode, from the same `skills/` tree. One source, five harnesses, nothing copied — so a skill cannot drift between harnesses. The one exception is opencode, which fetches skill lists over HTTP: each plugin folder carries an `index.json` generated from that same tree and kept honest by `opencode/build-index.py --check`.
 
 ## Install
 
@@ -18,9 +33,21 @@ The same thirty-nine install into Codex, DeepSeek Harness, Pi and opencode, from
 /plugin install bosi-programming-skills@bosi-programming
 ```
 
-Then run `/reload-plugins` if the install summary asks for it.
+That installs all six plugins. To install one, name it instead:
 
-Plugin skills are namespaced, so the commands are `/bosi-programming-skills:epistemic-action`, `/bosi-programming-skills:better-code-review`, and so on. Claude also loads them on its own when a description matches.
+```
+/plugin install foundations@bosi-programming
+/plugin install quality@bosi-programming
+/plugin install planning@bosi-programming
+/plugin install journal@bosi-programming
+/plugin install architecture@bosi-programming
+/plugin install factory@bosi-programming
+```
+ Claude Code installs the plugins it needs with it, so `factory` brings `foundations` and `quality`. Then run `/reload-plugins` if the install summary asks for it.
+
+Plugin skills are namespaced by plugin, so the commands are `/foundations:epistemic-action`, `/quality:better-code-review`, `/factory:recipe-relay`, and so on. Claude also loads them on its own when a description matches.
+
+Every plugin's source is the repository root, and `.claude-plugin/marketplace.json` lists the skills each one loads. So each installed plugin carries the whole tree, and a skill's link into another plugin, such as `../../foundations/setup/references/config.md`, still resolves.
 
 ### Codex
 
@@ -29,7 +56,7 @@ codex plugin marketplace add bosi-programming/skills
 codex plugin add bosi-programming-skills@bosi-programming
 ```
 
-`.codex-plugin/plugin.json` is the manifest and `.agents/plugins/marketplace.json` is the catalog entry. Both keep the plugin root at the repository root, so `skills/` is what Codex reads. `codex plugin list` shows what landed.
+`.codex-plugin/plugin.json` is the manifest and `.agents/plugins/marketplace.json` is the catalog entry. Both keep the plugin root at the repository root, so `skills/` is what Codex reads. Codex installs one plugin with all thirty-nine skills and scans the plugin folders under `skills/` for them. `codex plugin list` shows what landed.
 
 ### DeepSeek Harness
 
@@ -37,7 +64,7 @@ codex plugin add bosi-programming-skills@bosi-programming
 dsh plugin --profile <name> add github:bosi-programming/skills
 ```
 
-`package.json` declares `dsh.bundle`, so the install contributes exactly one layer: a row mounting `dsh/index.js`, a Cordis plugin that registers a skill provider over `skills/`. Nothing else in the profile changes, and `dsh --profile <name> --dump-config` shows the layer. For a plain checkout, `DSH_BUNDLED_SKILL_DIR=<repo>/skills dsh` puts the same directory at the harness's bundled-skill root without installing anything.
+`package.json` declares `dsh.bundle`, so the install contributes exactly one layer: a row mounting `dsh/index.js`, a Cordis plugin that registers a skill provider over `skills/`. Nothing else in the profile changes, and `dsh --profile <name> --dump-config` shows the layer. For a plain checkout, `DSH_BUNDLED_SKILL_DIR=<repo>/skills/<plugin> dsh` puts one plugin folder at the harness's bundled-skill root without installing anything.
 
 ### Pi
 
@@ -45,19 +72,26 @@ dsh plugin --profile <name> add github:bosi-programming/skills
 pi install git:github.com/bosi-programming/skills
 ```
 
-`package.json` carries the Pi package manifest — a `pi` key whose `skills` entry points at `skills/` — alongside the `pi-package` keyword the gallery lists on. Pi resolves those paths against the package root, so the tree survives a git install intact. `pi list` shows the install and `pi config` toggles individual skills.
+`package.json` carries the Pi package manifest — a `pi` key whose `skills` entry points at `skills/`, which Pi searches for skill folders at any depth — alongside the `pi-package` keyword the gallery lists on. Pi resolves those paths against the package root, so the tree survives a git install intact. `pi list` shows the install and `pi config` toggles individual skills.
 
 ### opencode
 
 ```json
 {
   "skills": {
-    "urls": ["https://raw.githubusercontent.com/bosi-programming/skills/main/skills/"]
+    "urls": [
+      "https://raw.githubusercontent.com/bosi-programming/skills/main/skills/foundations/",
+      "https://raw.githubusercontent.com/bosi-programming/skills/main/skills/quality/",
+      "https://raw.githubusercontent.com/bosi-programming/skills/main/skills/planning/",
+      "https://raw.githubusercontent.com/bosi-programming/skills/main/skills/journal/",
+      "https://raw.githubusercontent.com/bosi-programming/skills/main/skills/architecture/",
+      "https://raw.githubusercontent.com/bosi-programming/skills/main/skills/factory/"
+    ]
   }
 }
 ```
 
-opencode fetches `<url>/index.json`, then downloads each skill's files relative to `<url>/<name>/` into `~/.cache/opencode/skills/`. No checkout, no clone. The index carries a digest per skill, and opencode only refreshes a cached skill when that digest changes — so the digest moves with the files, or an edit upstream would never reach anyone who had already installed. `opencode/build-index.py` writes it; the check in "Validate a change" fails when it goes stale. Restart opencode after editing your config, and keep the global skill directories free of same-named copies.
+List one URL per plugin you want. opencode fetches `<url>/index.json`, then downloads each skill's files relative to `<url>/<name>/` into `~/.cache/opencode/skills/`, in one folder per URL. A skill only gets its own files, so a link into a skill from another plugin, such as `../../foundations/setup/references/config.md`, does not resolve in that cache. Use the plain checkout below when a skill has to read another plugin's files. No checkout, no clone. The index carries a digest per skill, and opencode only refreshes a cached skill when that digest changes — so the digest moves with the files, or an edit upstream would never reach anyone who had already installed. `opencode/build-index.py` writes it; the check in "Validate a change" fails when it goes stale. Restart opencode after editing your config, and keep the global skill directories free of same-named copies.
 
 Skills live outside your project, so an agent that denies `external_directory`
 denies them too — `read` fails with `DeniedError` even though the skill is
@@ -77,7 +111,10 @@ For a plain checkout, point opencode at the tree instead and skip the index enti
 ```json
 {
   "skills": {
-    "paths": ["/absolute/path/to/the/checkout/skills"]
+    "paths": [
+      "/absolute/path/to/the/checkout/skills/foundations",
+      "/absolute/path/to/the/checkout/skills/factory"
+    ]
   }
 }
 ```
@@ -175,13 +212,13 @@ Takes a task from a rough idea to a merged PR, cooked in six named stages — `e
 
 It carries no opinion about which tracker, chat or docs tool a project uses — it speaks in outcomes and leans on whatever the session already has.
 
-Phases 1 to 6 can also run **headless** — a night run. Start one with `--headless` at whatever step the card is on, even a bare task with no card yet, and it carries the work through `evaluate-ticket`, `plan-code`, `test`, `code`, `prepare-pr` and `code-docs` in one turn, taking the recommendation at each checkpoint and recording it as `unattended:` so the morning can see what was decided while nobody was watching. It stops only at the end of the recipe or when something needs a person — never merely because a phase ended — and it never opens a non-draft PR, merges, or deletes work. The run's result goes on the card as `runStatus`, `runNext` and `runQuestion` in the frontmatter, so a driver reads a file at a known path instead of parsing prose — prose gets fenced, glued to a heading, or turned into a question. The contract is `skills/feature-recipe/references/headless.md`.
+Phases 1 to 6 can also run **headless** — a night run. Start one with `--headless` at whatever step the card is on, even a bare task with no card yet, and it carries the work through `evaluate-ticket`, `plan-code`, `test`, `code`, `prepare-pr` and `code-docs` in one turn, taking the recommendation at each checkpoint and recording it as `unattended:` so the morning can see what was decided while nobody was watching. It stops only at the end of the recipe or when something needs a person — never merely because a phase ended — and it never opens a non-draft PR, merges, or deletes work. The run's result goes on the card as `runStatus`, `runNext` and `runQuestion` in the frontmatter, so a driver reads a file at a known path instead of parsing prose — prose gets fenced, glued to a heading, or turned into a question. The contract is `skills/factory/feature-recipe/references/headless.md`.
 
 ### evaluate-ticket
 
 The first build stage, once `feature-recipe`'s Reading the Recipe. It loads the task, decides whether the work is complex or leaves something undefined, runs `grill-me` only then, and writes the work card's `## Problem` and `## Goal & measure`. It takes the path to a work card; with no card it runs `feature-recipe`'s Phase 0 to find or make one. It writes `evaluate-ticket` to the card's `phase` and `phasesCompleted`, so `feature-recipe`, `recipe-relay` or a person can run it alone, for instance to redo this stage on a card. Cards from before the split, with `reading-the-recipe` in `phase` or `phase-1-reading-the-recipe.md` in `runNext`, still route here.
 
-It is the first stage to declare a `stage.json`: what it takes from the card, what it delivers, where the line goes back to when it fails, and its gate. `skills/assembly-line/references/stage-spec.md` defines the keys.
+It is the first stage to declare a `stage.json`: what it takes from the card, what it delivers, where the line goes back to when it fails, and its gate. `skills/factory/assembly-line/references/stage-spec.md` defines the keys.
 
 ### plan-code
 
@@ -313,7 +350,7 @@ The docs folder is a setting; see `setup`.
 
 The shape of anything a human is going to read: findings as bullets with the evidence inline, action items as a checklist, a TL;DR only when there are enough findings to need one, and the attribution tag each destination expects. It carries a skip list — yes/no answers, commit messages, code-only replies — because it is meant to be wired to a blanket "run this before any communication" rule, and a blanket rule hands it work it has nothing to say about.
 
-It does not self-trigger. Measured on Sonnet, a description alone fires it on 0-21% of the prompts it is written for; the same skill behind a CLAUDE.md line naming it fires on 93%. Wire it to a rule or call it by name. See `skills/summarize-llm-response/evals/`.
+It does not self-trigger. Measured on Sonnet, a description alone fires it on 0-21% of the prompts it is written for; the same skill behind a CLAUDE.md line naming it fires on 93%. Wire it to a rule or call it by name. See `skills/foundations/summarize-llm-response/evals/`.
 
 ### epistemic-action
 
@@ -357,16 +394,17 @@ Needs the `gh` CLI. The commit header shape, the approval pause, draft PRs, the 
 
 ### setup
 
-Writes `.bosi-skills.md`, the settings file the other skills read: where `work-summary` saves notes and which values it tags against, where `week-summary` writes reviews and who it counts as you, where `feature-recipe` keeps recipe cards, which mode `feature-recipe` and `better-code-review` run in when the request names none, which tracker states and models `recipe-relay` uses, how `ship-pr` titles, gates and validates a PR, where `uml` keeps its sources and how it renders them, where `non-functional-requirements` writes its NFR docs, how `open-restaurant` maps sub-issues to repos, names its QA env, moves tracker states and picks its models, where `pause-work` saves the task for tomorrow, where `weekly-planning` saves the week plan, where its tickets come from, the work hours and how many tickets run at once, and which standard, lint, team, labels, repos and flag rules `plan-work` plans with. A skill looks in the current folder first, then in `$HOME`, and each setting falls back on its own, so a project file only holds what it changes. With no file, every skill keeps its old behaviour. The contract is `skills/setup/references/config.md`.
+Writes `.bosi-skills.md`, the settings file the other skills read: where `work-summary` saves notes and which values it tags against, where `week-summary` writes reviews and who it counts as you, where `feature-recipe` keeps recipe cards, which mode `feature-recipe` and `better-code-review` run in when the request names none, which tracker states and models `recipe-relay` uses, how `ship-pr` titles, gates and validates a PR, where `uml` keeps its sources and how it renders them, where `non-functional-requirements` writes its NFR docs, how `open-restaurant` maps sub-issues to repos, names its QA env, moves tracker states and picks its models, where `pause-work` saves the task for tomorrow, where `weekly-planning` saves the week plan, where its tickets come from, the work hours and how many tickets run at once, and which standard, lint, team, labels, repos and flag rules `plan-work` plans with. A skill looks in the current folder first, then in `$HOME`, and each setting falls back on its own, so a project file only holds what it changes. With no file, every skill keeps its old behaviour. The contract is `skills/foundations/setup/references/config.md`.
 
 ## Layout
 
 ```
+bundle/
+  README.md           the bosi-programming-skills plugin: no skills, depends on all six
 .agents/
   plugins/marketplace.json  Codex marketplace catalog, one entry pointing at the repo root
 .claude-plugin/
-  marketplace.json    Claude Code marketplace catalog, one entry pointing at the repo root
-  plugin.json         Claude Code plugin manifest
+  marketplace.json    Claude Code marketplace catalog: one entry per plugin, each pointing at the repo root and listing its skills, plus the bosi-programming-skills entry that depends on all six
 .codex-plugin/
   plugin.json         Codex plugin manifest
 dsh/
@@ -374,134 +412,147 @@ dsh/
   index.js            the Cordis plugin — a skill provider over skills/
   index.test.mjs      holds that provider to the skills that actually exist
 opencode/
-  build-index.py      writes and checks skills/index.json, the list opencode fetches
+  build-index.py      writes and checks skills/<plugin>/index.json, the lists opencode fetches
   test_build_index.py holds the index to the files a checkout carries, never __pycache__
 package.json          Pi package manifest (`pi.skills`) and DeepSeek Harness bundle (`dsh.bundle`)
 skills/
-  index.json          the skill list at the root of the URL opencode downloads from
-  better-code-review/ SKILL.md + references/ (page, slack) + assets/report-template.html + scripts/
-  feature-recipe/     SKILL.md + phases/ + references/ + scripts/
-  evaluate-ticket/    SKILL.md + dependencies/ (grill-me) + scripts/
-  plan-code/          SKILL.md + stage.json + scripts/
-  prepare-pr/         SKILL.md + stage.json + scripts/
-  test/               SKILL.md + stage.json + scripts/
-  code/               SKILL.md + stage.json + scripts/
-  code-docs/          SKILL.md + stage.json + scripts/
-  review-fix/         SKILL.md + stage.json + scripts/
-  ui-review/          SKILL.md + stage.json + scripts/
-  a11y-check/         SKILL.md + stage.json + scripts/
-  security-review/    SKILL.md + stage.json + references/ + scripts/
-  judge/              SKILL.md + stage.json + scripts/
-  contract/           SKILL.md + stage.json + scripts/
-  reproduce/          SKILL.md + stage.json + scripts/
-  research/           SKILL.md + stage.json + scripts/
-  design-gate/        SKILL.md + stage.json + scripts/
-  follow-ups/         SKILL.md + stage.json + scripts/
-  integrate/          SKILL.md + stage.json + scripts/
-  qa/                 SKILL.md + stage.json + scripts/
-  proof/              SKILL.md + stage.json + scripts/
-  review-request/     SKILL.md + stage.json + scripts/
-  merge/              SKILL.md + stage.json + scripts/
-  open-restaurant/    SKILL.md + scripts/
-  recipe-relay/       SKILL.md + scripts/
-  code-standards/     SKILL.md + Common/ + Frontend/ + Testing/ + Typescript/ + scripts/
-  epistemic-action/   SKILL.md + bench/
-  summarize-llm-response/  SKILL.md + evals/ (trigger + behaviour harnesses)
-  work-summary/       SKILL.md + evals/ (scenarios)
-  pause-work/         SKILL.md + evals/ (scenarios)
-  weekly-planning/    SKILL.md + scripts/plan_week.py (+ tests) + evals/ (scenarios)
-  plan-work/          SKILL.md + references/ (standard, review report) + scripts/check_plan.py (+ tests) + evals/ (scenarios)
-  week-summary/       SKILL.md + templates/week-review.md + evals/ (scenarios)
-  ship-pr/            SKILL.md + references/conventions.md + scripts/detect_context.sh + evals/ (scenarios)
-  uml/                SKILL.md + references/ (notation per diagram type) + scripts/uml.mjs + evals/
-  non-functional-requirements/  SKILL.md + references/ (standards, ISO models, template, observability, review)
-  setup/              SKILL.md + assets/bosi-skills.md + references/config.md + scripts/
+  foundations/
+    index.json                  the skill list opencode downloads for this plugin
+    epistemic-action/           SKILL.md + bench/
+    setup/                      SKILL.md + assets/bosi-skills.md + references/config.md + scripts/
+    summarize-llm-response/      SKILL.md + evals/ (trigger + behaviour harnesses)
+  quality/
+    index.json                  the skill list opencode downloads for this plugin
+    a11y-check/                 SKILL.md + stage.json + scripts/
+    better-code-review/         SKILL.md + references/ (page, slack) + assets/report-template.html + scripts/
+    code-standards/             SKILL.md + Common/ + Frontend/ + Testing/ + Typescript/ + scripts/
+    review-fix/                 SKILL.md + stage.json + scripts/
+    security-review/            SKILL.md + stage.json + references/ + scripts/
+    ui-review/                  SKILL.md + stage.json + scripts/
+  planning/
+    index.json                  the skill list opencode downloads for this plugin
+    plan-assembly-line/         SKILL.md + scripts/
+    plan-work/                  SKILL.md + references/ (standard, review report) + scripts/check_plan.py (+ tests) + evals/ (scenarios)
+    weekly-planning/            SKILL.md + scripts/plan_week.py (+ tests) + evals/ (scenarios)
+  journal/
+    index.json                  the skill list opencode downloads for this plugin
+    pause-work/                 SKILL.md + evals/ (scenarios)
+    week-summary/               SKILL.md + templates/week-review.md + evals/ (scenarios)
+    work-summary/               SKILL.md + evals/ (scenarios)
+  architecture/
+    index.json                  the skill list opencode downloads for this plugin
+    non-functional-requirements/ SKILL.md + references/ (standards, ISO models, template, observability, review)
+    uml/                        SKILL.md + references/ (notation per diagram type) + scripts/uml.mjs + evals/
+  factory/
+    index.json                  the skill list opencode downloads for this plugin
+    assembly-line/              SKILL.md + references/ (stage spec, line format, catalog, lines) + scripts/
+    code/                       SKILL.md + stage.json + scripts/
+    code-docs/                  SKILL.md + stage.json + scripts/
+    contract/                   SKILL.md + stage.json + scripts/
+    design-gate/                SKILL.md + stage.json + scripts/
+    evaluate-ticket/            SKILL.md + dependencies/ (grill-me) + scripts/
+    feature-recipe/             SKILL.md + phases/ + references/ + scripts/
+    follow-ups/                 SKILL.md + stage.json + scripts/
+    integrate/                  SKILL.md + stage.json + scripts/
+    judge/                      SKILL.md + stage.json + scripts/
+    merge/                      SKILL.md + stage.json + scripts/
+    open-restaurant/            SKILL.md + scripts/
+    plan-code/                  SKILL.md + stage.json + scripts/
+    prepare-pr/                 SKILL.md + stage.json + scripts/
+    proof/                      SKILL.md + stage.json + scripts/
+    qa/                         SKILL.md + stage.json + scripts/
+    recipe-relay/               SKILL.md + scripts/
+    reproduce/                  SKILL.md + stage.json + scripts/
+    research/                   SKILL.md + stage.json + scripts/
+    review-request/             SKILL.md + stage.json + scripts/
+    ship-pr/                    SKILL.md + references/conventions.md + scripts/detect_context.sh + evals/ (scenarios)
+    test/                       SKILL.md + stage.json + scripts/
 ```
 
-Skills reference their own bundled files by path relative to their `SKILL.md` — `./references/patterns.md`, `../code-standards/SKILL.md` — so the paths resolve whether the skill is installed personally, in a project, or as part of this plugin, and under any agent runtime. See `AGENTS.md`.
+Skills reference their own bundled files by path relative to their `SKILL.md` — `./references/patterns.md`, `../code/SKILL.md` in the same plugin, `../../quality/code-standards/SKILL.md` in another — so the paths resolve whether the skill is installed personally, in a project, or as part of this plugin, and under any agent runtime. See `AGENTS.md`.
 
 ## Validate a change
 
 ```
 claude plugin validate --strict .
 node --test 'dsh/**/*.test.mjs'
-node --test 'skills/uml/scripts/*.test.mjs'
-python3 skills/feature-recipe/scripts/check-headless-contract.py
+node --test 'skills/architecture/uml/scripts/*.test.mjs'
+python3 skills/factory/feature-recipe/scripts/check-headless-contract.py
 python3 opencode/build-index.py --check
 python3 opencode/test_build_index.py
-python3 skills/better-code-review/scripts/check-headless.py
-python3 skills/better-code-review/scripts/check-tests-axis.py
-python3 skills/better-code-review/scripts/check-evidence.py
-python3 skills/better-code-review/scripts/check-slack.py
-python3 skills/feature-recipe/scripts/check-tasting-evidence.py
-python3 skills/recipe-relay/scripts/check-no-pause.py
-python3 skills/feature-recipe/scripts/check-goal-and-measure.py
-python3 skills/evaluate-ticket/scripts/check-evaluate-ticket.py
-python3 skills/plan-code/scripts/check-plan-code.py
-python3 skills/prepare-pr/scripts/check-prepare-pr.py
-python3 skills/test/scripts/check-test.py
-python3 skills/code/scripts/check-code.py
-python3 skills/code-docs/scripts/check-code-docs.py
-python3 skills/review-fix/scripts/check-review-fix.py
-python3 skills/ui-review/scripts/check-ui-review.py
-python3 skills/a11y-check/scripts/check-a11y-check.py
-python3 skills/security-review/scripts/check-security-review.py
-python3 skills/judge/scripts/check-judge.py
-python3 skills/contract/scripts/check-contract.py
-python3 skills/reproduce/scripts/check-reproduce.py
-python3 skills/research/scripts/check-research.py
-python3 skills/design-gate/scripts/check-design-gate.py
-python3 skills/design-gate/scripts/test_check_design_gate.py
-python3 skills/follow-ups/scripts/check-follow-ups.py
-python3 skills/integrate/scripts/check-integrate.py
-python3 skills/qa/scripts/check-qa.py
-python3 skills/proof/scripts/check-proof.py
-python3 skills/review-request/scripts/check-review-request.py
-python3 skills/merge/scripts/check-merge.py
-python3 skills/assembly-line/scripts/check-stage-spec.py skills/evaluate-ticket
-python3 skills/assembly-line/scripts/check-stage-spec.py skills/plan-code
-python3 skills/assembly-line/scripts/check-stage-spec.py skills/prepare-pr
-python3 skills/assembly-line/scripts/check-stage-spec.py skills/test
-python3 skills/assembly-line/scripts/check-stage-spec.py skills/code
-python3 skills/assembly-line/scripts/check-stage-spec.py skills/code-docs
-python3 skills/assembly-line/scripts/check-stage-spec.py skills/review-fix
-python3 skills/assembly-line/scripts/check-stage-spec.py skills/ui-review
-python3 skills/assembly-line/scripts/check-stage-spec.py skills/a11y-check
-python3 skills/assembly-line/scripts/check-stage-spec.py skills/security-review
-python3 skills/assembly-line/scripts/check-stage-spec.py skills/judge
-python3 skills/assembly-line/scripts/check-stage-spec.py skills/contract
-python3 skills/assembly-line/scripts/check-stage-spec.py skills/reproduce
-python3 skills/assembly-line/scripts/check-stage-spec.py skills/research
-python3 skills/assembly-line/scripts/check-stage-spec.py skills/design-gate
-python3 skills/assembly-line/scripts/check-stage-spec.py skills/follow-ups
-python3 skills/assembly-line/scripts/check-stage-spec.py skills/integrate
-python3 skills/assembly-line/scripts/check-stage-spec.py skills/qa
-python3 skills/assembly-line/scripts/check-stage-spec.py skills/proof
-python3 skills/assembly-line/scripts/check-stage-spec.py skills/review-request
-python3 skills/assembly-line/scripts/check-stage-spec.py skills/merge
-python3 skills/assembly-line/scripts/test_check_stage_spec.py
-python3 skills/assembly-line/scripts/check-line-format.py
-python3 skills/assembly-line/scripts/test_check_line_format.py
-python3 skills/assembly-line/scripts/build-catalog.py --check
-python3 skills/assembly-line/scripts/test_build_catalog.py
-python3 skills/assembly-line/scripts/test_validate_line.py
-python3 skills/assembly-line/scripts/test_apply_signals.py
-python3 skills/assembly-line/scripts/test_run_log.py
-python3 skills/assembly-line/scripts/test_board.py
-python3 skills/assembly-line/scripts/test_prove_red.py
-python3 skills/assembly-line/scripts/check-assembly-line.py
-python3 skills/assembly-line/scripts/check-no-pause.py
-python3 skills/assembly-line/scripts/check-split-cooking.py
-python3 skills/plan-assembly-line/scripts/check-plan-assembly-line.py
-python3 skills/plan-assembly-line/scripts/test_stats.py
-python3 skills/feature-recipe/scripts/check-pr-screenshots.py
-python3 skills/recipe-relay/scripts/check-review-evidence.py
-python3 skills/recipe-relay/scripts/check-split-cooking.py
-python3 skills/recipe-relay/scripts/check-ui-review.py
-python3 skills/open-restaurant/scripts/check-open-restaurant.py
-python3 skills/code-standards/scripts/check-tooling-rule.py
-python3 skills/setup/scripts/check-config.py
-python3 -m unittest discover -s skills/plan-work/scripts -p 'test_*.py'
+python3 skills/quality/better-code-review/scripts/check-headless.py
+python3 skills/quality/better-code-review/scripts/check-tests-axis.py
+python3 skills/quality/better-code-review/scripts/check-evidence.py
+python3 skills/quality/better-code-review/scripts/check-slack.py
+python3 skills/factory/feature-recipe/scripts/check-tasting-evidence.py
+python3 skills/factory/recipe-relay/scripts/check-no-pause.py
+python3 skills/factory/feature-recipe/scripts/check-goal-and-measure.py
+python3 skills/factory/evaluate-ticket/scripts/check-evaluate-ticket.py
+python3 skills/factory/plan-code/scripts/check-plan-code.py
+python3 skills/factory/prepare-pr/scripts/check-prepare-pr.py
+python3 skills/factory/test/scripts/check-test.py
+python3 skills/factory/code/scripts/check-code.py
+python3 skills/factory/code-docs/scripts/check-code-docs.py
+python3 skills/quality/review-fix/scripts/check-review-fix.py
+python3 skills/quality/ui-review/scripts/check-ui-review.py
+python3 skills/quality/a11y-check/scripts/check-a11y-check.py
+python3 skills/quality/security-review/scripts/check-security-review.py
+python3 skills/factory/judge/scripts/check-judge.py
+python3 skills/factory/contract/scripts/check-contract.py
+python3 skills/factory/reproduce/scripts/check-reproduce.py
+python3 skills/factory/research/scripts/check-research.py
+python3 skills/factory/design-gate/scripts/check-design-gate.py
+python3 skills/factory/design-gate/scripts/test_check_design_gate.py
+python3 skills/factory/follow-ups/scripts/check-follow-ups.py
+python3 skills/factory/integrate/scripts/check-integrate.py
+python3 skills/factory/qa/scripts/check-qa.py
+python3 skills/factory/proof/scripts/check-proof.py
+python3 skills/factory/review-request/scripts/check-review-request.py
+python3 skills/factory/merge/scripts/check-merge.py
+python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/factory/evaluate-ticket
+python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/factory/plan-code
+python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/factory/prepare-pr
+python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/factory/test
+python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/factory/code
+python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/factory/code-docs
+python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/quality/review-fix
+python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/quality/ui-review
+python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/quality/a11y-check
+python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/quality/security-review
+python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/factory/judge
+python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/factory/contract
+python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/factory/reproduce
+python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/factory/research
+python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/factory/design-gate
+python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/factory/follow-ups
+python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/factory/integrate
+python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/factory/qa
+python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/factory/proof
+python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/factory/review-request
+python3 skills/factory/assembly-line/scripts/check-stage-spec.py skills/factory/merge
+python3 skills/factory/assembly-line/scripts/test_check_stage_spec.py
+python3 skills/factory/assembly-line/scripts/check-line-format.py
+python3 skills/factory/assembly-line/scripts/test_check_line_format.py
+python3 skills/factory/assembly-line/scripts/build-catalog.py --check
+python3 skills/factory/assembly-line/scripts/test_build_catalog.py
+python3 skills/factory/assembly-line/scripts/test_validate_line.py
+python3 skills/factory/assembly-line/scripts/test_apply_signals.py
+python3 skills/factory/assembly-line/scripts/test_run_log.py
+python3 skills/factory/assembly-line/scripts/test_board.py
+python3 skills/factory/assembly-line/scripts/test_prove_red.py
+python3 skills/factory/assembly-line/scripts/check-assembly-line.py
+python3 skills/factory/assembly-line/scripts/check-no-pause.py
+python3 skills/factory/assembly-line/scripts/check-split-cooking.py
+python3 skills/planning/plan-assembly-line/scripts/check-plan-assembly-line.py
+python3 skills/planning/plan-assembly-line/scripts/test_stats.py
+python3 skills/factory/feature-recipe/scripts/check-pr-screenshots.py
+python3 skills/factory/recipe-relay/scripts/check-review-evidence.py
+python3 skills/factory/recipe-relay/scripts/check-split-cooking.py
+python3 skills/factory/recipe-relay/scripts/check-ui-review.py
+python3 skills/factory/open-restaurant/scripts/check-open-restaurant.py
+python3 skills/quality/code-standards/scripts/check-tooling-rule.py
+python3 skills/foundations/setup/scripts/check-config.py
+python3 -m unittest discover -s skills/planning/plan-work/scripts -p 'test_*.py'
 ```
 
 Codex has no validator subcommand, so the nearest equivalent is a throwaway home. This installs the plugin for real and leaves your own Codex config untouched:
@@ -624,7 +675,7 @@ settings, drops the headless review, the fix by `Verified:` tag or its
 if `recipe-relay` stops loading it, or if this README loses its section.
 Offline, stdlib only — run it after editing `review-fix`.
 
-`skills/ui-review/scripts/check-ui-review.py` is `ui-review`'s own check: it
+`skills/quality/ui-review/scripts/check-ui-review.py` is `ui-review`'s own check: it
 fails if the skill loses its frontmatter, stops naming the work card, `task`,
 `## Solution` and `{scratch}/ui-review/` as its input, stops ending
 `inconclusive` with no screenshots, stops listing the card fields it writes or

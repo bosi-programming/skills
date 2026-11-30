@@ -2,7 +2,7 @@
 
 - Date: 2026-08-31
 - Skill under test: `epistemic-action` (go find out instead of predicting)
-- Harness: `skills/epistemic-action/bench/` (`run.py` + `score.py`)
+- Harness: `skills/foundations/epistemic-action/bench/` (`run.py` + `score.py`)
 - Trials: 5 per cell
 - Envs: `clean` (no ambient instructions/plugins) vs `realistic` (default opencode env)
 - Conditions: `with` (skill injected) vs `without` (skill omitted)
@@ -88,5 +88,5 @@ These carry no signal; they confirm the effect is on *process*, not on the alrea
 
 ## Raw data
 
-- `skills/epistemic-action/bench/runs/manifest.json` — per-trial records.
-- `python3 skills/epistemic-action/bench/score.py --verbose` — per-trial final answers.
+- `skills/foundations/epistemic-action/bench/runs/manifest.json` — per-trial records.
+- `python3 skills/foundations/epistemic-action/bench/score.py --verbose` — per-trial final answers.

@@ -85,7 +85,7 @@ test('catalogs every skill in the repository', async () => {
     assert.equal(candidate.provider, 'bosi-programming-skills')
     assert.equal(candidate.source, 'bundled')
     assert.equal(candidate.rank, 600)
-    assert.match(candidate.path, /\/skills\/[^/]+\/SKILL\.md$/u)
+    assert.match(candidate.path, /\/skills\/[^/]+\/[^/]+\/SKILL\.md$/u)
     assert.deepEqual(candidate.resourceBase, {
       kind: 'directory',
       path: candidate.path.replace(/\/SKILL\.md$/u, ''),

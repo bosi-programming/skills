@@ -1,0 +1,738 @@
+{
+  "format": "assembly-line-catalog/1",
+  "generatedBy": "skills/factory/assembly-line/scripts/build-catalog.py",
+  "stages": {
+    "a11y-check": {
+      "spec": "../../factory/assembly-line/references/stage-spec.md",
+      "takes": [
+        "task",
+        "## Solution"
+      ],
+      "delivers": {
+        "sections": [
+          "## Accessibility",
+          "## Quality Gate Results",
+          "## Decisions",
+          "## Open Questions"
+        ],
+        "fields": [
+          "lastTouched"
+        ],
+        "verdicts": [
+          "pass",
+          "fail",
+          "inconclusive"
+        ]
+      },
+      "return": {
+        "fail": {
+          "to": "code",
+          "limit": 2,
+          "past": "needs-input"
+        }
+      },
+      "signals": [],
+      "gate": "auto"
+    },
+    "code": {
+      "spec": "../assembly-line/references/stage-spec.md",
+      "takes": [
+        "## Solution",
+        "## Implementation Plan",
+        "## Interfaces"
+      ],
+      "delivers": {
+        "sections": [
+          "## TDD Test Mapping",
+          "## Quality Gate Results",
+          "## Signals",
+          "## Decisions",
+          "## Open Questions"
+        ],
+        "fields": [
+          "phase",
+          "phasesCompleted",
+          "lastTouched"
+        ],
+        "verdicts": [
+          "done",
+          "blocked"
+        ]
+      },
+      "return": {
+        "blocked": {
+          "to": "code",
+          "limit": 0,
+          "past": "needs-input"
+        }
+      },
+      "signals": [
+        "no-screen-change",
+        "touches-security"
+      ],
+      "gate": "auto"
+    },
+    "code-docs": {
+      "spec": "../assembly-line/references/stage-spec.md",
+      "takes": [
+        "## Problem",
+        "## Solution",
+        "## PR"
+      ],
+      "delivers": {
+        "sections": [
+          "## Decisions"
+        ],
+        "fields": [
+          "phase",
+          "phasesCompleted",
+          "status",
+          "lastTouched"
+        ],
+        "verdicts": [
+          "done",
+          "blocked"
+        ]
+      },
+      "return": {
+        "blocked": {
+          "to": "code-docs",
+          "limit": 0,
+          "past": "needs-input"
+        }
+      },
+      "signals": [],
+      "gate": "auto"
+    },
+    "contract": {
+      "spec": "../assembly-line/references/stage-spec.md",
+      "takes": [
+        "task",
+        "parent"
+      ],
+      "delivers": {
+        "sections": [
+          "## Contract",
+          "## Decisions",
+          "## Open Questions"
+        ],
+        "fields": [
+          "runStatus",
+          "runQuestion",
+          "lastTouched"
+        ],
+        "verdicts": [
+          "done",
+          "gaps"
+        ]
+      },
+      "return": {
+        "gaps": {
+          "to": "contract",
+          "limit": 0,
+          "past": "needs-input"
+        }
+      },
+      "signals": [],
+      "gate": "auto"
+    },
+    "design-gate": {
+      "spec": "../assembly-line/references/stage-spec.md",
+      "takes": [
+        "task",
+        "## Solution",
+        "## Implementation Plan",
+        "## Interfaces"
+      ],
+      "delivers": {
+        "sections": [
+          "## Decisions"
+        ],
+        "fields": [
+          "runStatus",
+          "lastTouched"
+        ],
+        "verdicts": [
+          "approved",
+          "changes"
+        ]
+      },
+      "return": {
+        "changes": {
+          "to": "plan-code",
+          "limit": 2,
+          "past": "human"
+        }
+      },
+      "signals": [],
+      "gate": "human"
+    },
+    "evaluate-ticket": {
+      "spec": "../assembly-line/references/stage-spec.md",
+      "takes": [
+        "task"
+      ],
+      "delivers": {
+        "sections": [
+          "## Problem",
+          "## Goal & measure",
+          "## Decisions",
+          "## Open Questions"
+        ],
+        "fields": [
+          "phase",
+          "phasesCompleted",
+          "lastTouched"
+        ],
+        "verdicts": [
+          "done",
+          "blocked"
+        ]
+      },
+      "return": {
+        "blocked": {
+          "to": "evaluate-ticket",
+          "limit": 0,
+          "past": "needs-input"
+        }
+      },
+      "signals": [],
+      "gate": "auto"
+    },
+    "follow-ups": {
+      "spec": "../assembly-line/references/stage-spec.md",
+      "takes": [
+        "task",
+        "## Open Questions",
+        "## Quality Gate Results",
+        "## Decisions"
+      ],
+      "delivers": {
+        "sections": [
+          "## Follow-ups",
+          "## Decisions"
+        ],
+        "fields": [
+          "lastTouched"
+        ],
+        "verdicts": [
+          "done",
+          "blocked"
+        ]
+      },
+      "return": {
+        "blocked": {
+          "to": "follow-ups",
+          "limit": 0,
+          "past": "needs-input"
+        }
+      },
+      "signals": [],
+      "gate": "auto"
+    },
+    "integrate": {
+      "spec": "../assembly-line/references/stage-spec.md",
+      "takes": [
+        "task",
+        "parent",
+        "## Sub-issues"
+      ],
+      "delivers": {
+        "sections": [
+          "## Integration",
+          "## Decisions",
+          "## Open Questions"
+        ],
+        "fields": [
+          "runStatus",
+          "runQuestion",
+          "lastTouched"
+        ],
+        "verdicts": [
+          "integrated",
+          "no-scope",
+          "conflict"
+        ]
+      },
+      "return": {
+        "conflict": {
+          "to": "integrate",
+          "limit": 0,
+          "past": "needs-input"
+        }
+      },
+      "signals": [],
+      "gate": "auto"
+    },
+    "judge": {
+      "spec": "../assembly-line/references/stage-spec.md",
+      "takes": [
+        "task",
+        "parent"
+      ],
+      "delivers": {
+        "sections": [
+          "## Decisions",
+          "## Open Questions"
+        ],
+        "fields": [
+          "runStatus",
+          "runQuestion",
+          "lastTouched"
+        ],
+        "verdicts": [
+          "ready",
+          "not-ready"
+        ]
+      },
+      "return": {
+        "not-ready": {
+          "to": "judge",
+          "limit": 0,
+          "past": "human"
+        }
+      },
+      "signals": [],
+      "gate": "auto"
+    },
+    "merge": {
+      "spec": "../assembly-line/references/stage-spec.md",
+      "takes": [
+        "task",
+        "prUrl",
+        "## PR",
+        "parent",
+        "## Sub-issues"
+      ],
+      "delivers": {
+        "sections": [
+          "## Merge",
+          "## Decisions"
+        ],
+        "fields": [
+          "runStatus",
+          "gate",
+          "lastTouched"
+        ],
+        "verdicts": [
+          "merged",
+          "threads-open"
+        ]
+      },
+      "return": {
+        "threads-open": {
+          "to": "review-fix",
+          "limit": 2,
+          "past": "human"
+        }
+      },
+      "signals": [],
+      "gate": "human"
+    },
+    "plan-code": {
+      "spec": "../assembly-line/references/stage-spec.md",
+      "takes": [
+        "## Problem",
+        "## Goal & measure"
+      ],
+      "delivers": {
+        "sections": [
+          "## Solution",
+          "## Implementation Plan",
+          "## Acceptance Criteria",
+          "## Testing Strategy",
+          "## TDD Test Mapping",
+          "## Interfaces",
+          "## Signals",
+          "## Decisions",
+          "## Open Questions"
+        ],
+        "fields": [
+          "phase",
+          "phasesCompleted",
+          "lastTouched"
+        ],
+        "verdicts": [
+          "done",
+          "blocked"
+        ]
+      },
+      "return": {
+        "blocked": {
+          "to": "plan-code",
+          "limit": 0,
+          "past": "needs-input"
+        }
+      },
+      "signals": [
+        "schema-change"
+      ],
+      "gate": "auto"
+    },
+    "prepare-pr": {
+      "spec": "../assembly-line/references/stage-spec.md",
+      "takes": [
+        "## Goal & measure",
+        "## Acceptance Criteria",
+        "## Testing Strategy",
+        "## Quality Gate Results",
+        "## PR Delivery Strategy"
+      ],
+      "delivers": {
+        "sections": [
+          "## PR Delivery Strategy",
+          "## PR",
+          "## Decisions",
+          "## Open Questions"
+        ],
+        "fields": [
+          "phase",
+          "phasesCompleted",
+          "status",
+          "prUrl",
+          "lastTouched"
+        ],
+        "verdicts": [
+          "done",
+          "blocked"
+        ]
+      },
+      "return": {
+        "blocked": {
+          "to": "prepare-pr",
+          "limit": 0,
+          "past": "needs-input"
+        }
+      },
+      "signals": [],
+      "gate": "auto"
+    },
+    "proof": {
+      "spec": "../assembly-line/references/stage-spec.md",
+      "takes": [
+        "task",
+        "parent",
+        "## Sub-issues",
+        "prUrl",
+        "## QA"
+      ],
+      "delivers": {
+        "sections": [
+          "## Proof",
+          "## Decisions",
+          "## Open Questions"
+        ],
+        "fields": [
+          "runStatus",
+          "runQuestion",
+          "lastTouched"
+        ],
+        "verdicts": [
+          "done",
+          "blocked"
+        ]
+      },
+      "return": {
+        "blocked": {
+          "to": "proof",
+          "limit": 0,
+          "past": "human"
+        }
+      },
+      "signals": [],
+      "gate": "auto"
+    },
+    "qa": {
+      "spec": "../assembly-line/references/stage-spec.md",
+      "takes": [
+        "task",
+        "parent",
+        "## Sub-issues",
+        "## Integration"
+      ],
+      "delivers": {
+        "sections": [
+          "## QA",
+          "## Decisions",
+          "## Open Questions"
+        ],
+        "fields": [
+          "runStatus",
+          "runQuestion",
+          "gate",
+          "qaRounds",
+          "fixChecks",
+          "lastTouched"
+        ],
+        "verdicts": [
+          "pass",
+          "fail",
+          "inconclusive",
+          "blocked"
+        ]
+      },
+      "return": {
+        "fail": {
+          "to": "code",
+          "limit": 2,
+          "past": "human"
+        },
+        "inconclusive": {
+          "to": "qa",
+          "limit": 0,
+          "past": "human"
+        },
+        "blocked": {
+          "to": "qa",
+          "limit": 0,
+          "past": "human"
+        }
+      },
+      "signals": [],
+      "gate": "auto"
+    },
+    "reproduce": {
+      "spec": "../assembly-line/references/stage-spec.md",
+      "takes": [
+        "task"
+      ],
+      "delivers": {
+        "sections": [
+          "## Reproduction",
+          "## Decisions",
+          "## Open Questions"
+        ],
+        "fields": [
+          "runStatus",
+          "runQuestion",
+          "lastTouched"
+        ],
+        "verdicts": [
+          "reproduced",
+          "not-reproduced"
+        ]
+      },
+      "return": {
+        "not-reproduced": {
+          "to": "reproduce",
+          "limit": 0,
+          "past": "human"
+        }
+      },
+      "signals": [],
+      "gate": "auto"
+    },
+    "research": {
+      "spec": "../assembly-line/references/stage-spec.md",
+      "takes": [
+        "task"
+      ],
+      "delivers": {
+        "sections": [
+          "## Findings",
+          "## Decisions",
+          "## Open Questions"
+        ],
+        "fields": [
+          "lastTouched"
+        ],
+        "verdicts": [
+          "approved",
+          "changes"
+        ]
+      },
+      "return": {
+        "changes": {
+          "to": "research",
+          "limit": 2,
+          "past": "human"
+        }
+      },
+      "signals": [],
+      "gate": "human"
+    },
+    "review-fix": {
+      "spec": "../../factory/assembly-line/references/stage-spec.md",
+      "takes": [
+        "task",
+        "prUrl"
+      ],
+      "delivers": {
+        "sections": [
+          "## Quality Gate Results",
+          "## Decisions",
+          "## Open Questions"
+        ],
+        "fields": [
+          "lastTouched"
+        ],
+        "verdicts": [
+          "done",
+          "blocked"
+        ]
+      },
+      "return": {
+        "blocked": {
+          "to": "review-fix",
+          "limit": 0,
+          "past": "needs-input"
+        }
+      },
+      "signals": [],
+      "gate": "auto"
+    },
+    "review-request": {
+      "spec": "../assembly-line/references/stage-spec.md",
+      "takes": [
+        "task",
+        "parent",
+        "## Sub-issues",
+        "prUrl"
+      ],
+      "delivers": {
+        "sections": [
+          "## Review Request",
+          "## Decisions"
+        ],
+        "fields": [
+          "runStatus",
+          "lastTouched"
+        ],
+        "verdicts": [
+          "requested",
+          "skipped"
+        ]
+      },
+      "return": {
+        "skipped": {
+          "to": "review-request",
+          "limit": 0,
+          "past": "human"
+        }
+      },
+      "signals": [],
+      "gate": "auto"
+    },
+    "security-review": {
+      "spec": "../../factory/assembly-line/references/stage-spec.md",
+      "takes": [
+        "task",
+        "## Solution"
+      ],
+      "delivers": {
+        "sections": [
+          "## Security Review",
+          "## Quality Gate Results",
+          "## Decisions",
+          "## Open Questions"
+        ],
+        "fields": [
+          "lastTouched"
+        ],
+        "verdicts": [
+          "pass",
+          "fail"
+        ]
+      },
+      "return": {
+        "fail": {
+          "to": "code",
+          "limit": 2,
+          "past": "needs-input"
+        }
+      },
+      "signals": [],
+      "gate": "auto"
+    },
+    "test": {
+      "spec": "../assembly-line/references/stage-spec.md",
+      "takes": [
+        "## Acceptance Criteria",
+        "## Testing Strategy",
+        "## TDD Test Mapping",
+        "## Interfaces"
+      ],
+      "delivers": {
+        "sections": [
+          "## TDD Test Mapping",
+          "## Decisions",
+          "## Open Questions"
+        ],
+        "fields": [
+          "phase",
+          "phasesCompleted",
+          "lastTouched"
+        ],
+        "verdicts": [
+          "done",
+          "blocked"
+        ]
+      },
+      "return": {
+        "blocked": {
+          "to": "test",
+          "limit": 0,
+          "past": "needs-input"
+        }
+      },
+      "signals": [],
+      "gate": "auto"
+    },
+    "ui-review": {
+      "spec": "../../factory/assembly-line/references/stage-spec.md",
+      "takes": [
+        "task",
+        "## Solution"
+      ],
+      "delivers": {
+        "sections": [
+          "## UI Review",
+          "## Quality Gate Results",
+          "## Decisions",
+          "## Open Questions"
+        ],
+        "fields": [
+          "lastTouched"
+        ],
+        "verdicts": [
+          "pass",
+          "fail",
+          "inconclusive"
+        ]
+      },
+      "return": {
+        "fail": {
+          "to": "code",
+          "limit": 2,
+          "past": "needs-input"
+        }
+      },
+      "signals": [],
+      "gate": "auto"
+    }
+  },
+  "signals": [
+    {
+      "signal": "no-screen-change",
+      "raisedBy": "code",
+      "remove": "ui-review"
+    },
+    {
+      "signal": "touches-security",
+      "raisedBy": "code",
+      "add": "security-review",
+      "where": "after code"
+    },
+    {
+      "signal": "no-screen-change",
+      "raisedBy": "code",
+      "remove": "a11y-check"
+    },
+    {
+      "signal": "schema-change",
+      "raisedBy": "plan-code",
+      "add": "design-gate",
+      "where": "after plan-code"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "skills": [
+    {
+      "name": "non-functional-requirements",
+      "files": [
+        "SKILL.md",
+        "references/iso-quality-models.md",
+        "references/nfr-template.md",
+        "references/observability.md",
+        "references/review-workflow.md",
+        "references/standards.md"
+      ],
+      "version": "608e06fa3d76"
+    },
+    {
+      "name": "uml",
+      "files": [
+        "SKILL.md",
+        "evals/evals.json",
+        "references/activity.md",
+        "references/class.md",
+        "references/component.md",
+        "references/composite.md",
+        "references/deployment.md",
+        "references/er.md",
+        "references/manifest.md",
+        "references/object.md",
+        "references/package.md",
+        "references/profile.md",
+        "references/sequence.md",
+        "references/state.md",
+        "scripts/args.mjs",
+        "scripts/args.test.mjs",
+        "scripts/arrows.mjs",
+        "scripts/arrows.test.mjs",
+        "scripts/density.mjs",
+        "scripts/density.test.mjs",
+        "scripts/encode.mjs",
+        "scripts/encode.test.mjs",
+        "scripts/guard.mjs",
+        "scripts/guard.test.mjs",
+        "scripts/idle.mjs",
+        "scripts/idle.test.mjs",
+        "scripts/jar.mjs",
+        "scripts/jar.test.mjs",
+        "scripts/layout.mjs",
+        "scripts/layout.test.mjs",
+        "scripts/manifest.mjs",
+        "scripts/manifest.test.mjs",
+        "scripts/page-client.js",
+        "scripts/page.mjs",
+        "scripts/page.test.mjs",
+        "scripts/plan.mjs",
+        "scripts/plan.test.mjs",
+        "scripts/render.mjs",
+        "scripts/render.test.mjs",
+        "scripts/server.mjs",
+        "scripts/server.test.mjs",
+        "scripts/structure.test.mjs",
+        "scripts/test-helpers.mjs",
+        "scripts/theme.mjs",
+        "scripts/theme.test.mjs",
+        "scripts/uml.mjs",
+        "scripts/uml.test.mjs"
+      ],
+      "version": "18bf4cc2cdfa"
+    }
+  ]
+}

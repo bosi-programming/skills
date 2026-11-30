@@ -38,5 +38,21 @@ class FilesOf(unittest.TestCase):
             self.assertEqual(build_index.version_of(skill), before)
 
 
+class IndexPerPlugin(unittest.TestCase):
+    def test_one_index_per_plugin_folder(self):
+        with tempfile.TemporaryDirectory() as root:
+            make_skill(Path(root) / "journal")
+            make_skill(Path(root) / "factory")
+            indexes = build_index.build(Path(root))
+            self.assertEqual(sorted(indexes), ["factory", "journal"])
+            self.assertEqual([entry["name"] for entry in indexes["journal"]["skills"]], ["sample"])
+
+    def test_folder_without_skills_is_not_a_plugin(self):
+        with tempfile.TemporaryDirectory() as root:
+            make_skill(Path(root) / "journal")
+            (Path(root) / "empty").mkdir()
+            self.assertEqual(sorted(build_index.build(Path(root))), ["journal"])
+
+
 if __name__ == "__main__":
     unittest.main()

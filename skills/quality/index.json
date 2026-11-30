@@ -1,0 +1,69 @@
+{
+  "skills": [
+    {
+      "name": "a11y-check",
+      "files": [
+        "SKILL.md",
+        "scripts/check-a11y-check.py",
+        "stage.json"
+      ],
+      "version": "2ac5dce5bdbe"
+    },
+    {
+      "name": "better-code-review",
+      "files": [
+        "SKILL.md",
+        "assets/refs-template.html",
+        "assets/report-template.html",
+        "references/page.md",
+        "references/slack.md",
+        "scripts/check-evidence.py",
+        "scripts/check-headless.py",
+        "scripts/check-slack.py",
+        "scripts/check-tests-axis.py"
+      ],
+      "version": "c68453de9a09"
+    },
+    {
+      "name": "code-standards",
+      "files": [
+        "SKILL.md",
+        "Common/Clean Code.md",
+        "Frontend/Accessibility.md",
+        "Testing/Tests.md",
+        "Typescript/Exports.md",
+        "Typescript/Imports.md",
+        "scripts/check-tooling-rule.py"
+      ],
+      "version": "76e1b4237de2"
+    },
+    {
+      "name": "review-fix",
+      "files": [
+        "SKILL.md",
+        "scripts/check-review-fix.py",
+        "stage.json"
+      ],
+      "version": "552e77a2af2b"
+    },
+    {
+      "name": "security-review",
+      "files": [
+        "SKILL.md",
+        "references/checks.md",
+        "scripts/check-security-review.py",
+        "stage.json"
+      ],
+      "version": "ac2842a2062e"
+    },
+    {
+      "name": "ui-review",
+      "files": [
+        "SKILL.md",
+        "scripts/check-ui-review.py",
+        "stage.json"
+      ],
+      "version": "aa00f81cdb5a"
+    }
+  ]
+}

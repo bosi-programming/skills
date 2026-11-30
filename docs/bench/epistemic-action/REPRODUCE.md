@@ -6,7 +6,7 @@ This is a runbook for an LLM agent. It explains how the `epistemic-action` bench
 
 A/B harness that runs the same prompt with the skill injected vs not, across two environments, and auto-scores the observable behavior (tool calls + final text + files). No LLM judge.
 
-Components (under `skills/epistemic-action/bench/`):
+Components (under `skills/foundations/epistemic-action/bench/`):
 
 - `run.py` — orchestrator. Builds trial dirs, invokes `opencode run` headless, records `runs/manifest.json`.
 - `score.py` — auto-scorer. Reads the manifest, computes per-metric rates, prints a headline (process metric, with vs without) + full tables.
@@ -72,7 +72,7 @@ Accuracy is scored as correct: answering the *right* fact without the epistemic 
 ## 6. Reproduce the study
 
 ```
-cd skills/epistemic-action/bench
+cd skills/foundations/epistemic-action/bench
 
 python3 run.py --trials 5 --model opencode-go/deepseek-v4-pro    # full: 3 tasks x 2 envs x 2 conditions x 5
 python3 run.py --trials 5 --model opencode-go/deepseek-v4-flash

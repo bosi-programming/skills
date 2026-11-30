@@ -2,7 +2,7 @@
 
 - Date: 2026-09-01
 - Skill under test: `summarize-llm-response` (output shape gate)
-- Harness: `skills/summarize-llm-response/evals/` (`trigger.py`, `run.py` + `score.py`)
+- Harness: `skills/foundations/summarize-llm-response/evals/` (`trigger.py`, `run.py` + `score.py`)
 - Model: `claude-sonnet-5`
 - Isolation: `--safe-mode` (behaviour) and `--setting-sources project --strict-mcp-config` (trigger), so the operator's own CLAUDE.md, skills, plugins and MCP servers are out of the picture
 
@@ -98,7 +98,7 @@ Each of these was a measured failure, not a review opinion.
 ## Reproduce
 
 ```bash
-cd skills/summarize-llm-response/evals
+cd skills/foundations/summarize-llm-response/evals
 python3 trigger.py --trials 3 --model claude-sonnet-5
 python3 trigger.py --trials 3 --model claude-sonnet-5 --memory
 python3 run.py --trials 3 --model claude-sonnet-5

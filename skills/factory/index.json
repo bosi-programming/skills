@@ -1,0 +1,239 @@
+{
+  "skills": [
+    {
+      "name": "assembly-line",
+      "files": [
+        "SKILL.md",
+        "references/catalog.json",
+        "references/line-format.md",
+        "references/lines/bug.json",
+        "references/lines/feature.json",
+        "references/lines/parent.json",
+        "references/lines/small-fix.json",
+        "references/lines/spike.json",
+        "references/signals.json",
+        "references/stage-spec.md",
+        "scripts/apply-signals.py",
+        "scripts/board.py",
+        "scripts/build-catalog.py",
+        "scripts/check-assembly-line.py",
+        "scripts/check-line-format.py",
+        "scripts/check-no-pause.py",
+        "scripts/check-split-cooking.py",
+        "scripts/check-stage-spec.py",
+        "scripts/prove-red.py",
+        "scripts/run-log.py",
+        "scripts/test_apply_signals.py",
+        "scripts/test_board.py",
+        "scripts/test_build_catalog.py",
+        "scripts/test_check_line_format.py",
+        "scripts/test_check_stage_spec.py",
+        "scripts/test_prove_red.py",
+        "scripts/test_run_log.py",
+        "scripts/test_validate_line.py",
+        "scripts/validate-line.py"
+      ],
+      "version": "6c3e0164edce"
+    },
+    {
+      "name": "code",
+      "files": [
+        "SKILL.md",
+        "scripts/check-code.py",
+        "stage.json"
+      ],
+      "version": "e09f92182047"
+    },
+    {
+      "name": "code-docs",
+      "files": [
+        "SKILL.md",
+        "scripts/check-code-docs.py",
+        "stage.json"
+      ],
+      "version": "cd3b8544e1c0"
+    },
+    {
+      "name": "contract",
+      "files": [
+        "SKILL.md",
+        "scripts/check-contract.py",
+        "stage.json"
+      ],
+      "version": "dd3abaf38efe"
+    },
+    {
+      "name": "design-gate",
+      "files": [
+        "SKILL.md",
+        "scripts/check-design-gate.py",
+        "scripts/test_check_design_gate.py",
+        "stage.json"
+      ],
+      "version": "78fb41e39afd"
+    },
+    {
+      "name": "evaluate-ticket",
+      "files": [
+        "SKILL.md",
+        "dependencies/grill-me.md",
+        "scripts/check-evaluate-ticket.py",
+        "stage.json"
+      ],
+      "version": "4b4044aecc7f"
+    },
+    {
+      "name": "feature-recipe",
+      "files": [
+        "SKILL.md",
+        "phases/phase-0-start.md",
+        "references/headless.md",
+        "references/recipe-card-template.md",
+        "scripts/check-goal-and-measure.py",
+        "scripts/check-headless-contract.py",
+        "scripts/check-pr-screenshots.py",
+        "scripts/check-tasting-evidence.py"
+      ],
+      "version": "0ac3845f9027"
+    },
+    {
+      "name": "follow-ups",
+      "files": [
+        "SKILL.md",
+        "scripts/check-follow-ups.py",
+        "stage.json"
+      ],
+      "version": "14f553daf3ac"
+    },
+    {
+      "name": "integrate",
+      "files": [
+        "SKILL.md",
+        "scripts/check-integrate.py",
+        "stage.json"
+      ],
+      "version": "ad860d5357dc"
+    },
+    {
+      "name": "judge",
+      "files": [
+        "SKILL.md",
+        "scripts/check-judge.py",
+        "stage.json"
+      ],
+      "version": "36a2f4d7d0a9"
+    },
+    {
+      "name": "merge",
+      "files": [
+        "SKILL.md",
+        "scripts/check-merge.py",
+        "stage.json"
+      ],
+      "version": "0f44e833c9ce"
+    },
+    {
+      "name": "open-restaurant",
+      "files": [
+        "SKILL.md",
+        "scripts/check-open-restaurant.py"
+      ],
+      "version": "f33264c16874"
+    },
+    {
+      "name": "plan-code",
+      "files": [
+        "SKILL.md",
+        "scripts/check-plan-code.py",
+        "stage.json"
+      ],
+      "version": "b558f0397031"
+    },
+    {
+      "name": "prepare-pr",
+      "files": [
+        "SKILL.md",
+        "scripts/check-prepare-pr.py",
+        "stage.json"
+      ],
+      "version": "fad7c64fb6a8"
+    },
+    {
+      "name": "proof",
+      "files": [
+        "SKILL.md",
+        "scripts/check-proof.py",
+        "stage.json"
+      ],
+      "version": "ec8baf60d88b"
+    },
+    {
+      "name": "qa",
+      "files": [
+        "SKILL.md",
+        "scripts/check-qa.py",
+        "stage.json"
+      ],
+      "version": "a920ffd89f61"
+    },
+    {
+      "name": "recipe-relay",
+      "files": [
+        "SKILL.md",
+        "scripts/check-no-pause.py",
+        "scripts/check-review-evidence.py",
+        "scripts/check-split-cooking.py",
+        "scripts/check-ui-review.py"
+      ],
+      "version": "3c20e2f6d1c5"
+    },
+    {
+      "name": "reproduce",
+      "files": [
+        "SKILL.md",
+        "scripts/check-reproduce.py",
+        "stage.json"
+      ],
+      "version": "9e9c7838ac5d"
+    },
+    {
+      "name": "research",
+      "files": [
+        "SKILL.md",
+        "scripts/check-research.py",
+        "stage.json"
+      ],
+      "version": "80ff332adfb1"
+    },
+    {
+      "name": "review-request",
+      "files": [
+        "SKILL.md",
+        "scripts/check-review-request.py",
+        "stage.json"
+      ],
+      "version": "296a3a5a0831"
+    },
+    {
+      "name": "ship-pr",
+      "files": [
+        "SKILL.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
+        "evals/scenario-03.json",
+        "references/conventions.md",
+        "scripts/detect_context.sh"
+      ],
+      "version": "1a9f3521ddfe"
+    },
+    {
+      "name": "test",
+      "files": [
+        "SKILL.md",
+        "scripts/check-test.py",
+        "stage.json"
+      ],
+      "version": "7fde4cf69539"
+    }
+  ]
+}
