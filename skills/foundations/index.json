@@ -31,6 +31,7 @@
       "files": [
         "SKILL.md",
         "assets/bosi-skills/a11y-check.md",
+        "assets/bosi-skills/architecture-rules.md",
         "assets/bosi-skills/assembly-line.md",
         "assets/bosi-skills/better-code-review.md",
         "assets/bosi-skills/feature-recipe.md",
@@ -50,7 +51,7 @@
         "scripts/split-config.py",
         "scripts/test_split_config.py"
       ],
-      "version": "e2243d671676"
+      "version": "c1e07a69b813"
     },
     {
       "name": "summarize-llm-response",

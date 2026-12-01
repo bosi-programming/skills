@@ -125,6 +125,7 @@ becomes that file's `## Guidance`, and prose above the first section goes to
 | `uml.plantumlServer` | `local` | `local` renders through the jar and Java; a URL, such as `https://www.plantuml.com/plantuml`, renders through that PlantUML server instead. |
 | `uml.idleMinutes` | `30` | Minutes with no request before the `uml` page server stops itself. |
 | `non-functional-requirements.docsDir` | `docs/projects` | Folder, relative to the docs repo root, that holds one folder per project; the NFR doc is `<docsDir>/<project>/nfr.md`. |
+| `architecture-rules.rulesFile` | `ARCHITECTURE.md` | File name, relative to the root of the repo, app or library the rules cover, where `architecture-rules` writes them. |
 | `open-restaurant.repoByLabel` | `{}` | Map from a sub-issue label to the folder of the repo it works in. Empty means take the repo from the sub-issue's text. |
 | `open-restaurant.implementedState` | `In Review` | Tracker state a sub-issue moves to once its PR is open. Empty means no move. |
 | `open-restaurant.doneState` | `Done` | State a merged sub-issue, and a parent with no open criterion, moves to (in `merge`). |

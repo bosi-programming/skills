@@ -1,6 +1,19 @@
 {
   "skills": [
     {
+      "name": "architecture-rules",
+      "files": [
+        "SKILL.md",
+        "references/areas.md",
+        "references/enforcement.md",
+        "references/rules-template.md",
+        "scripts/check-architecture-rules.py",
+        "scripts/import-graph.py",
+        "scripts/test_import_graph.py"
+      ],
+      "version": "d0d3ddf7f4e0"
+    },
+    {
       "name": "non-functional-requirements",
       "files": [
         "SKILL.md",

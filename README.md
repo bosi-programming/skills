@@ -1,17 +1,17 @@
 # Bosi Programming Skills
 
-Forty Claude Code skills, split into six plugins by context. Two of them carry the rest:
+Forty-one Claude Code skills, split into six plugins by context. Two of them carry the rest:
 
 - **`recipe-relay`** takes one ticket from the tracker to a reviewed pull request, ready for review, with nobody answering questions on the way. Every phase runs in its own sub-agent, every checkpoint takes its own recommendation and logs it, and the run stops only at a question with no reasonable default.
 - **`open-restaurant`** is an LLM factory. Hand it a parent issue and it runs the parent's line and each sub-issue's line through `assembly-line`, in parallel across repos, then integrates the branches, QAs them as one system, writes proof and stops only at the human gates the lines name.
 
-The other thirty-eight feed those two or stand alone. By plugin:
+The other thirty-nine feed those two or stand alone. By plugin:
 
 - **`foundations`**: `setup` writes the settings file the other skills read their defaults from. `summarize-llm-response` and `epistemic-action` check the model's own writing and reasoning before it reaches you.
 - **`quality`**: `better-code-review` reviews a diff along three axes, and `code-standards` is the catalog it reads from. `review-fix`, `ui-review`, `a11y-check` and `security-review` run the relay's closing review and fix, UI review, accessibility check and security review on their own.
 - **`planning`**: `plan-work` turns a feature into tickets the two can build. `plan-assembly-line` suggests each ticket's line and saves it as a comment on the ticket. `weekly-planning` fits the week's tickets around your meetings.
 - **`journal`**: `work-summary` writes up a work session as a dated note. `week-summary` turns a week of those notes and your tracker, GitHub and chat activity into a review. `pause-work` parks half-done work as a task for tomorrow.
-- **`architecture`**: `uml` draws UML diagrams of a codebase or a description, and `non-functional-requirements` writes and reviews NFRs.
+- **`architecture`**: `uml` draws UML diagrams of a codebase or a description, `non-functional-requirements` writes and reviews NFRs, and `architecture-rules` helps a person set the architecture and design rules of a repo, app or library.
 - **`factory`**: `assembly-line` runs the stages a ticket's line names. `feature-recipe` is the seven-phase workflow the relay runs, and `evaluate-ticket`, `plan-code`, `test`, `code`, `refactor`, `prepare-pr` and `code-docs` are its seven stages. `refactor` cleans the code each stage that writes code leaves behind, never touching a test, and every line must run it after `code` and `review-fix`. `judge`, `contract`, `reproduce`, `integrate`, `qa`, `proof`, `review-request` and `merge` run `open-restaurant`'s readiness gate, contract, bug reproduction, integration, QA and fix, proof, review request and merge gate on their own. `research` answers a spike ticket's questions, `design-gate` stops a plan that changes a schema, a migration or a public contract until a person reads it, `follow-ups` opens a ticket for each item a run left open, and `ship-pr` commits, pushes and opens a PR from the repo's template.
 
 ## Plugins
@@ -29,7 +29,7 @@ Each plugin is a folder under `skills/`, and each skill lives in the folder of i
 
 One more entry, `bosi-programming-skills`, holds no skills. It depends on all six, so installing it installs everything.
 
-The same forty install into Codex, DeepSeek Harness, Pi and opencode, from the same `skills/` tree. One source, five harnesses, nothing copied — so a skill cannot drift between harnesses. The one exception is opencode, which fetches skill lists over HTTP: each plugin folder carries an `index.json` generated from that same tree and kept honest by `opencode/build-index.py --check`.
+The same forty-one install into Codex, DeepSeek Harness, Pi and opencode, from the same `skills/` tree. One source, five harnesses, nothing copied — so a skill cannot drift between harnesses. The one exception is opencode, which fetches skill lists over HTTP: each plugin folder carries an `index.json` generated from that same tree and kept honest by `opencode/build-index.py --check`.
 
 ## Install
 
@@ -248,6 +248,12 @@ Needs Node, and either Java with the PlantUML jar (the skill offers to download 
 Writes or reviews the non-functional requirements of a project. Each NFR names an ISO/IEC 25010:2023 or 25019:2023 characteristic and subcharacteristic, states a target with a number, a unit and a window or percentile, has acceptance criteria that pass or fail, links to a user story, business rule or issue, and notes its architectural impact and MoSCoW priority. An NFR measured at runtime carries an observability plan in the project's monitoring tool, such as Datadog or Sentry: logs, metrics, a dashboard widget and a monitor. Write mode drafts or updates `<docsDir>/<project>/nfr.md` from docs pages, issues, the codebase and the monitoring tool; a value no source supports becomes `TBD — needs input from <role>`, and the skill asks for all of them in one round. Review mode audits a doc or a draft in four layers (standards, template, observability, coverage) and returns findings by severity, changing nothing unless you name the fixes.
 
 The docs folder is a setting; see `setup`.
+
+### architecture-rules
+
+Helps a person set the architecture and design rules of a repository, or of one app or library in it, and writes them to `ARCHITECTURE.md` at the root of what they cover. It reads what the team already wrote (ADRs, `AGENTS.md`, lint config with boundary rules), then measures the code: `scripts/import-graph.py` counts the imports between folders of a JavaScript, TypeScript or Python codebase and lists the cycles. It shows that map, then asks, one area at a time (boundaries, dependency direction, public surface, data, errors, patterns, naming, tests, and the design system when there is a UI), each question with the counts it rests on, the options and a recommendation. A rule the code does not meet yet is allowed, with its breaches listed as exceptions. The skill writes only the rules the person confirms, with an ID, a reason, evidence, exceptions and how each one is enforced: a tool the project has, such as dependency-cruiser, import-linter or ArchUnit, configured only on approval, or `review`, since `better-code-review` holds a rule the repo documents as a hard one. A second run updates the file and keeps every ID. In a monorepo, a library's file may narrow the repo's rules but never contradict them.
+
+The file name is a setting; see `setup`.
 
 ## The `factory` plugin
 
@@ -508,6 +514,8 @@ node --test 'skills/architecture/uml/scripts/*.test.mjs'
 python3 skills/factory/feature-recipe/scripts/check-headless-contract.py
 python3 opencode/build-index.py --check
 python3 opencode/test_build_index.py
+python3 skills/architecture/architecture-rules/scripts/check-architecture-rules.py
+python3 skills/architecture/architecture-rules/scripts/test_import_graph.py
 python3 skills/quality/better-code-review/scripts/check-headless.py
 python3 skills/quality/better-code-review/scripts/check-tests-axis.py
 python3 skills/quality/better-code-review/scripts/check-evidence.py

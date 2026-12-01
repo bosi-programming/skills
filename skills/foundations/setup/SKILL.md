@@ -146,6 +146,8 @@ the ones in `./references/config.md`:
 16. `a11y-check`:
     a. The command that starts the app, or none.
     b. The URL the app answers on, or none.
+17. File name, relative to the folder a rule set covers, where
+    `architecture-rules` writes the architecture and design rules.
 
 An answer of "keep" or no answer leaves that key as it is.
 
