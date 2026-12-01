@@ -157,3 +157,16 @@ or a fact no tool in this session can find:
    wrote in `## Open Questions`. Leave `runNext` as `evaluate-ticket`: that
    is what a resume re-runs.
 2. Log the stop to `## Decisions`.
+
+## Stage rules
+
+When this skill's prompt carries a `Stage rules:` line, a driver such as
+`assembly-line` or `recipe-relay` already read them: follow those and read
+nothing more. Run on its own, read them before step one, as
+`../../foundations/setup/references/config.md` says:
+`cat .bosi-skills/evaluate-ticket.md ~/.bosi-skills/evaluate-ticket.md 2>/dev/null`, the current
+folder first, then `$HOME`, and take the body, its `## Guidance` and
+`## Learnings`. A rule there beats this skill's default, never a stop
+condition, and the current folder's file wins over `$HOME`'s. Paste the rules
+under a `Stage rules:` line at the end of every sub-agent prompt this skill
+writes. No body means no rules.

@@ -212,6 +212,14 @@ check("config-learnings-rule", all(phrase in config for phrase in ["`## Guidance
       "config.md must name ## Guidance and ## Learnings and give the rule for writing a learning")
 check("assembly-line-writes-learnings", "`## Learnings`" in read(SKILLS / "factory" / "assembly-line" / "SKILL.md"),
       "assembly-line must write learnings to ## Learnings")
+CATALOG = SKILLS / "factory" / "assembly-line" / "references" / "catalog.json"
+for stage in sorted(json.loads(read(CATALOG) or "{}").get("stages", {})):
+    found = sorted(SKILLS.glob(f"*/{stage}/SKILL.md"))
+    text = read(found[0]) if found else ""
+    rules = text[text.find("\n## Stage rules\n"):] if "\n## Stage rules\n" in text else ""
+    check(f"stage-reads-own-rules:{stage}",
+          all(phrase in " ".join(rules.split()) for phrase in [f"`cat .bosi-skills/{stage}.md ~/.bosi-skills/{stage}.md 2>/dev/null`", "`Stage rules:`", "`## Learnings`", "`../../foundations/setup/references/config.md`", "read nothing more"]),
+          f"{stage} SKILL.md needs a ## Stage rules section that reads .bosi-skills/{stage}.md on its own")
 check("split-script-ships", SPLIT.exists() and "`$SKILL_DIR/scripts/split-config.py`" in skill, "setup must run $SKILL_DIR/scripts/split-config.py")
 LEGACY_OK = {SKILL_MD, CONFIG_MD, SPLIT, SKILL / "scripts" / "test_split_config.py", SKILL / "scripts" / "check-config.py"}
 legacy = sorted(path.relative_to(REPO).as_posix() for path in [*SKILLS.rglob("*.md"), *SKILLS.rglob("*.py"), *SKILLS.rglob("*.json"), AGENTS]

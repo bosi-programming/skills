@@ -21,6 +21,7 @@ SECTIONS = [
     "## 3. Gate",
     "## Auto gates",
     "## Headless",
+    "## Stage rules",
 ]
 
 results = []

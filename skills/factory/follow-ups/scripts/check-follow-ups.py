@@ -23,6 +23,7 @@ SECTIONS = [
     "## 3. Open and link",
     "## 4. Write the follow-ups",
     "## Headless",
+    "## Stage rules",
 ]
 
 results = []

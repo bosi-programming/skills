@@ -170,7 +170,8 @@ the first that sets it. Read only the groups the skill uses, not the whole
 folder. The same read gives the body: the skill's `## Guidance` and
 `## Learnings`. A driver that runs a stage in a sub-agent reads that stage's file for it and
 pastes the body under a `Stage rules:` line in the stage's prompt, after
-`Project rules:`, so a stage's learnings reach it under the driver. A skill
+`Project rules:`, so a stage's learnings reach it under the driver. A stage run
+on its own reads its file itself, as its `## Stage rules` section says. A skill
 that already names its keys, the order and the defaults need not open this
 contract either. Expand a leading `~` to `$HOME`.
 Log nothing when a default is used; log the file a value came from only when

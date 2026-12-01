@@ -22,6 +22,7 @@ SECTIONS = [
     "## 3. Keyboard walk",
     "## 4. Verdict",
     "## Headless",
+    "## Stage rules",
 ]
 
 RULES = ["keyboard-reach", "keyboard-trap", "aria-hidden-focusable", "focus-indicator", "modal-focus", "route-focus"]

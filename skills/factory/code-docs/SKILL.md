@@ -118,3 +118,16 @@ Otherwise this stage ends the run and writes the record:
 1. Set `runStatus: terminal`, `runNext: none`, `runQuestion: ''` in the
    frontmatter, only when the prompt holds no `Next stage:` line.
 2. Log the delivery to `## Decisions`.
+
+## Stage rules
+
+When this skill's prompt carries a `Stage rules:` line, a driver such as
+`assembly-line` or `recipe-relay` already read them: follow those and read
+nothing more. Run on its own, read them before step one, as
+`../../foundations/setup/references/config.md` says:
+`cat .bosi-skills/code-docs.md ~/.bosi-skills/code-docs.md 2>/dev/null`, the current
+folder first, then `$HOME`, and take the body, its `## Guidance` and
+`## Learnings`. A rule there beats this skill's default, never a stop
+condition, and the current folder's file wins over `$HOME`'s. Paste the rules
+under a `Stage rules:` line at the end of every sub-agent prompt this skill
+writes. No body means no rules.

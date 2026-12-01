@@ -7,7 +7,7 @@
         "scripts/check-a11y-check.py",
         "stage.json"
       ],
-      "version": "8f07df41db02"
+      "version": "5989afb6216f"
     },
     {
       "name": "better-code-review",
@@ -44,7 +44,7 @@
         "scripts/check-review-fix.py",
         "stage.json"
       ],
-      "version": "9859eb5b27e4"
+      "version": "e80005acdaa2"
     },
     {
       "name": "security-review",
@@ -54,7 +54,7 @@
         "scripts/check-security-review.py",
         "stage.json"
       ],
-      "version": "ac2842a2062e"
+      "version": "5661d5b6ba77"
     },
     {
       "name": "ui-review",
@@ -63,7 +63,7 @@
         "scripts/check-ui-review.py",
         "stage.json"
       ],
-      "version": "df6b4231b6de"
+      "version": "67e63813b833"
     }
   ]
 }

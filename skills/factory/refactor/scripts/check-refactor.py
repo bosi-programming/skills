@@ -37,6 +37,7 @@ SECTIONS = [
     "## 5. Close the stage",
     "## 6. Stage done",
     "## Headless",
+    "## Stage rules",
 ]
 
 STAGE_JSON = {
