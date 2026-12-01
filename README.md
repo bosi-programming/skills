@@ -922,4 +922,4 @@ number that matters is the gap between the two rather than the score on its own.
 
 ## License
 
-PolyForm Strict 1.0.0. See `LICENSE`. You may use these skills for personal, noncommercial purposes. You may not change them, share copies, or use them for commercial work without a paid license. Versions published before 5.0.0 remain under MIT.
+PolyForm Strict 1.0.0. See `LICENSE`. You may use these skills for personal, noncommercial purposes. You may not change them, share copies, or use them for commercial work without a paid license; ask for one at contato@felipebosi.com. Versions published before 5.0.0 remain under MIT.
