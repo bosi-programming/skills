@@ -266,7 +266,7 @@ How the ticket moves:
 
 It stops only at the end, or when a sub-agent reports `blocked` or `needs-input`: a one-way door or a question with no reasonable default. Then it asks you in chat, and running it again picks the card back up where it stopped. It never merges; the PR waits for a person. It is always automatic: every unit and review prompt ends with `Auto gates: on`, so any gate stage a unit reaches takes its own recommendation. At every stop it first stops the sub-agents, background shells and dev servers it started, so no shell stays open after the run. A sub-agent or shell with no new output for 30 minutes gets stopped and its unit started again once; a second stall stops the run as `blocked`.
 
-`recipe-relay.codingModel`, `recipe-relay.uiReviewerModel` and `recipe-relay.routineModel` pick the models for the writers, the UI reviewer, and the Plating (`prepare-pr`), Documentation (`code-docs`) and review sub-agents. A project's `.bosi-skills/recipe-relay.md` adds rules every sub-agent follows in that project; delete the file when the project ends.
+`recipe-relay.codingModel`, `recipe-relay.uiReviewerModel` and `recipe-relay.routineModel` pick the models for the writers, the UI reviewer, and the Plating (`prepare-pr`), Documentation (`code-docs`) and review sub-agents. A project's `.bosi-skills/recipe-relay.md` adds rules every sub-agent follows in that project; delete the file when the project ends. Each unit also gets its stages' own `.bosi-skills/<stage>.md` body under `Stage rules:`, and when the run ends the relay writes what it learned from stops, answers and `review-fix` findings to `## Learnings`, as `config.md` says.
 
 ### open-restaurant
 
@@ -303,7 +303,7 @@ How the line runs:
 7. **Run log.** After every stage run, go-back reruns and each parallel branch included, the run appends one JSON line to `runs.jsonl` (the file `assembly-line.runLog` names) through `run-log.py`: ticket, kind, line, stage, start and end times, verdict, loops, tokens and the signal that changed the line. A failed append is logged and never stops the run.
 8. **Line board.** `board.py` prints every running card in `feature-recipe.cardsDir`: each ticket's stage, how many wait at each stage, and the bottleneck, the stage with the most waiting, ties going to the longest mean time in the run log. When more than one ticket is running, each step's report names the command.
 9. **Close down.** At every stop it stops the sub-agents, background shells and dev servers the line started, and logs `line: closed down` on the card. A sub-agent or shell with no new output for 30 minutes gets stopped and its stage started again once; a second stall stops the run as `blocked`.
-10. **Learnings.** After close down, a stage that failed, went back or was corrected at a gate may leave one line in `## Learnings` of the `.bosi-skills/` file of the skill it should change, as `config.md`'s `## Writing a learning` says. The report names each one, so a person can keep, move or delete it.
+10. **Learnings.** Each go-back is logged with its reason, and a person's answer after a gate as `line: gate answer`. After close down, the run reads those lines since its last `line: learnings checked`, and a stage that went back, stopped or was corrected may leave one line in `## Learnings` of the `.bosi-skills/` file of the skill it should change, as `config.md`'s `## Writing a learning` says. The report names each one, so a person can keep, move or delete it. Before each stage, the run pastes that stage's own `.bosi-skills/<stage>.md` body into its prompt under `Stage rules:`, so the next run follows what this one learned.
 
 `assembly-line.codingModel`, `assembly-line.uiReviewerModel` and `assembly-line.routineModel` pick the models; `assembly-line.reviewState` (`In Review`) and `assembly-line.doneState` (`Done`) pick the tracker states; `assembly-line.runLog` (`~/.bosi-skills/runs.jsonl`) names the file the run log goes to. The line board reads cards from `feature-recipe.cardsDir` (`./recipes`). A `## assembly-line` section in a project's `.bosi-skills.md` adds rules every sub-agent follows there; the line reads `## recipe-relay` when it has none.
 
@@ -514,6 +514,7 @@ python3 skills/quality/better-code-review/scripts/check-evidence.py
 python3 skills/quality/better-code-review/scripts/check-slack.py
 python3 skills/factory/feature-recipe/scripts/check-tasting-evidence.py
 python3 skills/factory/recipe-relay/scripts/check-no-pause.py
+python3 skills/factory/recipe-relay/scripts/check-learnings.py
 python3 skills/factory/feature-recipe/scripts/check-goal-and-measure.py
 python3 skills/factory/evaluate-ticket/scripts/check-evaluate-ticket.py
 python3 skills/factory/plan-code/scripts/check-plan-code.py

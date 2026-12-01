@@ -163,8 +163,14 @@ check_all("readme-line-board", block(readme, "### assembly-line", r"^### "),
 check_all("readme-validate-board", block(readme, "## Validate a change", r"^## "),
           "skills/factory/assembly-line/scripts/test_board.py")
 check_all("config-names-section", read(CONFIG_MD), "`.bosi-skills/assembly-line.md`")
-check_all("writes-learnings", block(skill, "## 8. Learnings", r"^## "), "`## Learnings`", "`../../foundations/setup/references/config.md`",
-          "## Writing a learning", "failed", "went back", "corrected", "every stage", "report")
+learnings = block(skill, "## 8. Learnings", r"^## ")
+check_all("writes-learnings", learnings, "`## Learnings`", "`../../foundations/setup/references/config.md`",
+          "## Writing a learning", "`line: return`", "`line: gate answer`", "report")
+check_all("learnings-checked-mark", learnings, "`line: learnings checked`", "after the last", "even when it writes nothing")
+check_all("stage-rules", block(skill, "### Stage prompt", r"^##"), "`.bosi-skills/<stage>.md`", "`Stage rules:`", "after `Project rules:`", "No body means no stage rules")
+check_all("stage-rules-in-session", run, "`judge`, `ui-review`, `security-review` and `review-fix`", "their own `Stage rules:`")
+check_all("return-reason", block(skill, "## 4. Go back on a failing verdict", r"^## "), "`line: return <stage> <verdict> -> <to> (<k>/<limit>): <reason>`", "one line")
+check_all("gate-answer", gates, "`line: gate answer <stage>: <answer>`", "word for word", "before the stage resumes")
 
 auto_input = block(skill, "## Input", r"^## ")
 check_all("auto-input", auto_input, "`--auto`", "`--no-auto`", "standalone")

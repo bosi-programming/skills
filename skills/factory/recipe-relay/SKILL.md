@@ -28,6 +28,10 @@ conversation, and don't write `runMode: headless` to the card. A person is
 running this, just not being asked every checkpoint. To route, this session
 reads only the card's frontmatter; the units read the rest.
 
+When the run resumes with a person's answer to an open question, log it word
+for word as `relay: answer <id>: <answer>` to `## Decisions` before the next
+unit starts. Section 7 reads it.
+
 ## 2. Run one unit per sub-agent
 
 Determine the next unit from the card's `phase` / `runNext`:
@@ -82,6 +86,17 @@ this effect:
 > on the card.
 >
 > Auto gates: on
+
+Before each unit, read each phase file's own settings file,
+`.bosi-skills/<stage>.md`: `cat .bosi-skills/<stage>.md ~/.bosi-skills/<stage>.md 2>/dev/null`,
+the current folder first, then `$HOME`, and take the body, its `## Guidance`
+and `## Learnings`. Paste it word for word under a `Stage rules:` line at the
+end of the unit's prompt, after `Project rules:`, one `<stage>:` heading per
+stage when a unit runs more than one. In _Cooking in parallel_, the test
+writer gets the rules of `test`, and the code writer and the fix agent those
+of `code`. A stage rule beats the phase file's default, never a stop condition
+in section 4; when it contradicts a project rule, the project rule wins. No
+body means no stage rules.
 
 Every unit prompt this skill writes ends with the line `Auto gates: on`, as
 the block above shows, and so does the review prompt of section 5. This skill
@@ -197,7 +212,7 @@ Same as feature-recipe's own contract: stop only when `code-docs` has returned
 and section 5 is done, or a sub-agent reports `runStatus: blocked` / `needs-input` — a
 real one-way door or an ambiguity with no reasonable default — never merely
 because a unit finished. On a stop, report the open question to the user
-directly in this chat, after section 6. Resuming the conversation with an answer and
+directly in this chat, after section 6 and section 7. Resuming the conversation with an answer and
 re-invoking this skill picks the card back up through Phase 0's own resume
 logic.
 
@@ -209,7 +224,7 @@ with a chunked delivery, for each chunk's PR as it opens. Do not wait for
 `code-docs` or for `runStatus: terminal`. If the run stopped on `blocked` /
 `needs-input` instead, skip this section.
 
-Load, read completely and execute `../../quality/review-fix/SKILL.md` on the card, handing it the project rules above and the line `Auto gates: on`, which goes at the end of each sub-agent prompt it writes.
+Load, read completely and execute `../../quality/review-fix/SKILL.md` on the card, handing it the project rules above, the body of `.bosi-skills/review-fix.md` as its `Stage rules:`, and the line `Auto gates: on`, which goes at the end of each sub-agent prompt it writes.
 
 Once `review-fix` returns, run the refactor unit on the PR's branch before
 `code-docs` starts: `review-fix` writes code, so `refactor` follows it. It
@@ -237,3 +252,24 @@ unit stops the run with `runStatus: blocked`, and this section runs.
 4. **Log.** Log `relay: closed down <n> agents, <n> shells` to
    `## Decisions`. Anything that would not stop goes on that line with its id,
    and into the chat report.
+
+## 7. Learnings
+
+After section 6, before the report in chat, look for learnings in
+`## Decisions`, only after the last `relay: learnings checked` line, or from
+the top when there is none:
+
+- a unit that stopped `blocked` or `needs-input` for a reason a rule would
+  have prevented;
+- each `relay: answer` line: a person who corrected or redirected the run;
+- each finding `review-fix` fixed: code a stage wrote that a rule would have
+  got right the first time.
+
+A learning is a rule that would have prevented one of these. Write each one
+to `## Learnings` of the `.bosi-skills/` file of the skill whose behaviour it
+changes, as `## Writing a learning` in
+`../../foundations/setup/references/config.md` says: read the file first, one
+line per learning, never the frontmatter or `## Guidance`. Log
+`relay: learning <file> <rule>` to `## Decisions` for each, and name each in
+the report. Then log `relay: learnings checked`, even when it writes nothing,
+so a resumed run does not read the same lines again.

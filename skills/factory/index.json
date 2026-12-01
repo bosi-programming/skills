@@ -33,7 +33,7 @@
         "scripts/test_validate_line.py",
         "scripts/validate-line.py"
       ],
-      "version": "e7c183d7e011"
+      "version": "4921c826fe91"
     },
     {
       "name": "code",
@@ -180,12 +180,13 @@
       "name": "recipe-relay",
       "files": [
         "SKILL.md",
+        "scripts/check-learnings.py",
         "scripts/check-no-pause.py",
         "scripts/check-review-evidence.py",
         "scripts/check-split-cooking.py",
         "scripts/check-ui-review.py"
       ],
-      "version": "35fda157c90f"
+      "version": "859eeb029ec5"
     },
     {
       "name": "refactor",

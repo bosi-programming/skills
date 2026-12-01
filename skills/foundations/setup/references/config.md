@@ -168,14 +168,20 @@ To read a key: read the group's file in both places,
 `cat .bosi-skills/<group>.md ~/.bosi-skills/<group>.md 2>/dev/null`, and take
 the first that sets it. Read only the groups the skill uses, not the whole
 folder. The same read gives the body: the skill's `## Guidance` and
-`## Learnings`. A skill that already names its keys, the order and the
-defaults need not open this contract either. Expand a leading `~` to `$HOME`.
+`## Learnings`. A driver that runs a stage in a sub-agent reads that stage's file for it and
+pastes the body under a `Stage rules:` line in the stage's prompt, after
+`Project rules:`, so a stage's learnings reach it under the driver. A skill
+that already names its keys, the order and the defaults need not open this
+contract either. Expand a leading `~` to `$HOME`.
 Log nothing when a default is used; log the file a value came from only when
 the skill already keeps a decision log, such as a recipe card's `## Decisions`.
 
 ## Writing a learning
 
-A learning is a rule a skill should follow next time, found by running it. The
+A learning is a rule a skill should follow next time, found by running it.
+A driver (`assembly-line`, `recipe-relay`) reads the run's decision log only
+after its last `learnings checked` line, and writes that line when it is done,
+so a resumed run does not weigh the same events twice. The
 factory skills write one when a run shows it: a stage that failed or went back
 for a reason a rule would have prevented, or a person at a gate who corrected
 what a stage did. A guess about what might help is not a learning.

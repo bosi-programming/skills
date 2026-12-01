@@ -39,7 +39,7 @@ Read the keys below as `../../foundations/setup/references/config.md` says: look
 
 An empty model keeps the model this session runs on.
 
-Project rules come from the body of `.bosi-skills/assembly-line.md`, its `## Guidance` and `## Learnings`, else from the body of `.bosi-skills/recipe-relay.md`. Paste them word for word under a `Project rules:` line at the end of every sub-agent prompt this skill writes. A rule there beats a stage's default, never a stop condition in section 6. No body means no rules.
+Project rules come from the body of `.bosi-skills/assembly-line.md`, its `## Guidance` and `## Learnings`, else from the body of `.bosi-skills/recipe-relay.md`. Paste them word for word under a `Project rules:` line at the end of every sub-agent prompt this skill writes, before any `Stage rules:`. A rule there beats a stage's default, never a stop condition in section 6. No body means no rules.
 
 ## 1. Read the line
 
@@ -71,7 +71,7 @@ Read and follow `../feature-recipe/phases/phase-0-start.md` in this session, onl
 
 A step is one top-level item of the line: a stage name, a stage object (its `with` keys go into the prompt), or a parallel group. Run the steps one at a time. Note `startedAt` before each stage starts, as _Run log_ in section 5 says.
 
-Each stage runs in its own sub-agent, a `general-purpose` one with full tool access, given the prompt in _Stage prompt_ below with the stage's `SKILL.md` as the file to load. `judge`, `ui-review`, `security-review` and `review-fix` run in this session instead, because their own steps spawn the sub-agents.
+Each stage runs in its own sub-agent, a `general-purpose` one with full tool access, given the prompt in _Stage prompt_ below with the stage's `SKILL.md` as the file to load. `judge`, `ui-review`, `security-review` and `review-fix` run in this session instead, because their own steps spawn the sub-agents. Hand each of them their own `Stage rules:`, as _Stage prompt_ below says, to paste into every sub-agent prompt they write.
 
 Models: `assembly-line.codingModel` for test writers, code writers and the fix agent; `assembly-line.routineModel` for `prepare-pr` and `code-docs`. Hand both to `review-fix`, in place of the `recipe-relay` model keys, and `assembly-line.uiReviewerModel` to `ui-review`.
 
@@ -85,6 +85,8 @@ A `{"parallel": ["test", "code"]}` group follows _Cooking in parallel_ below. An
 > When auto gates are on, add the line `Auto gates: on` as its own line at the end of this prompt, before `Project rules:`. With it, a gate stage takes its own recommendation as its `## Auto gates` section says. Without it the stage never approves for a person.
 > When a step follows this one, add the line `Next stage: <stage>` as its own line at the end of this prompt, after `Auto gates: on` and before `Project rules:`, naming the next step's stage (a parallel group's stages joined by `, `). `code-docs` reads it to leave `status` and `runStatus` to the stage that ends the line. The last step gets no such line.
 > Do not read `../feature-recipe/references/headless.md`: this prompt holds what you need from it. Stop and return control once the stage's closing section is written. Do not set `runMode` on the card. Never merge, delete work written on purpose, force-push, rewrite history, run an irreversible migration, or change credentials or production. At one of those, or at a question with no reasonable default, stop: write an entry to `## Open Questions` with an id, the question, the options and your recommendation; set `runStatus` to `needs-input` for a one-way door or `blocked` when something external must change; set `runQuestion` to the id; leave `runNext`, `phase` and `phasesCompleted` alone; and log the stop to `## Decisions`. Return at most 100 words on what got decided, and end the reply with `Verdict:` and the stage's verdict. The rest stays on the card.
+
+Before each stage, read its own file, `.bosi-skills/<stage>.md`: `cat .bosi-skills/<stage>.md ~/.bosi-skills/<stage>.md 2>/dev/null`, the current folder first, then `$HOME`, and take the body, its `## Guidance` and `## Learnings`. Paste it word for word under a `Stage rules:` line at the end of the stage's prompt, after `Project rules:`. In _Cooking in parallel_, the test writer gets the rules of `test`, and the code writer and the fix agent those of `code`. A stage rule beats the stage's default, never a stop condition in section 6; when it contradicts a project rule, the project rule wins. No body means no stage rules.
 
 ### Cooking in parallel
 
@@ -123,6 +125,8 @@ Load, read completely and execute `../../quality/review-fix/SKILL.md` on the car
 
 With auto gates on, follow _Auto gates_ below instead of stopping. With them off, a stage with `gate: human` in the catalog (`merge`, `research` and `design-gate`) runs its steps up to its gate in a sub-agent, which stops at `runStatus: gate`. The run then writes the question to `## Open Questions`, posts it in chat, and stops. Resumed with the person's approval, the gate stage runs in this session, with `assembly-line.doneState` in place of `open-restaurant.doneState`: it moves the ticket there once the merge lands. An empty value skips the move. `assembly-line.doneState` applies only to `merge`. Approval of the `research` gate resumes that stage with verdict `approved`, and the line ends there. Approval of the `design-gate` gate resumes that stage with verdict `approved`, and the line continues with the next step. A request for changes resumes it with verdict `changes`, and the line goes back to the latest `plan-code`.
 
+When a run resumes after a gate, or after a `needs-input` stop, log the person's answer word for word as `line: gate answer <stage>: <answer>` to `## Decisions` before the stage resumes. Section 8 reads it.
+
 ### Auto gates
 
 With auto gates on, each gate takes its own recommendation and the line goes on; under `open-restaurant` the caller's choice wins. Log each one as `line: auto-gate: <stage> <gate> took <choice>`.
@@ -134,7 +138,7 @@ With auto gates on, each gate takes its own recommendation and the line goes on;
 
 ## 4. Go back on a failing verdict
 
-A verdict with an entry in the stage's `return` in `./references/catalog.json` is failing. The run goes back to the latest step at or before this one that is, or holds, the entry's `to` stage, and runs forward again from there. Log each go-back as `line: return <stage> <verdict> -> <to> (<k>/<limit>)`.
+A verdict with an entry in the stage's `return` in `./references/catalog.json` is failing. The run goes back to the latest step at or before this one that is, or holds, the entry's `to` stage, and runs forward again from there. Log each go-back as `line: return <stage> <verdict> -> <to> (<k>/<limit>): <reason>`, the reason in one line from the stage's reply and the finding or check that failed, so section 8 can read why.
 
 Once the entry's `limit` is used up, its `past` decides: `needs-input` stops the run with `runStatus: needs-input`; `human` stops it with `runStatus: gate`, a question in `## Open Questions` and the same question in chat. With auto gates on, `past: human` takes the entry's own recommendation instead, and logs `line: auto-gate: <stage> past limit took <choice>`; an entry with no stated recommendation counts as `stop`, so `judge` `not-ready` and `review-request` `skipped` stop; so does an entry whose recommendation is `stop`, such as `merge` `threads-open` or `design-gate` and `research` `changes`, stops the run with `runStatus: needs-input` and logs `line: auto-gate: <stage> past limit took stop`. A verdict with no `return` entry moves on, and is logged.
 
@@ -207,4 +211,10 @@ stage stops the run with `runStatus: blocked`, and this section runs.
 
 ## 8. Learnings
 
-After section 7, before the report in chat, look back over every stage this run took. A stage that failed, went back on a failing verdict, or was corrected by a person at a gate may hold a learning: a rule that would have prevented it. Write each one to `## Learnings` of the `.bosi-skills/` file of the skill whose behaviour it changes, as `## Writing a learning` in `../../foundations/setup/references/config.md` says: read the file first, one line per learning, never the frontmatter or `## Guidance`. A run with no such stage writes nothing. Log `line: learning <file> <rule>` to `## Decisions` for each, and name each in the report. In a queue, run this per ticket.
+After section 7, before the report in chat, look for learnings in `## Decisions`, only after the last `line: learnings checked` line, or from the top when there is none:
+
+- each `line: return` line: a stage that went back, and why;
+- each `line: gate answer` line: a person who corrected or redirected a stage;
+- a stage that stopped `blocked` or `needs-input` for a reason a rule would have prevented.
+
+A learning is a rule that would have prevented one of these. Write each one to `## Learnings` of the `.bosi-skills/` file of the skill whose behaviour it changes, as `## Writing a learning` in `../../foundations/setup/references/config.md` says: read the file first, one line per learning, never the frontmatter or `## Guidance`. Log `line: learning <file> <rule>` to `## Decisions` for each, and name each in the report. Then log `line: learnings checked`, even when it writes nothing, so a resumed run does not read the same lines again. In a queue, run this per ticket.
