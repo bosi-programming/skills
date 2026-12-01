@@ -1,8 +1,8 @@
 {
   "name": "bosi-programming-skills",
-  "version": "4.3.0",
+  "version": "5.0.0",
   "description": "Bosi's LLM skills, packaged for Claude Code, Codex, DeepSeek Harness, Pi, and opencode",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://felipebosi.com/",
   "repository": {
     "type": "git",
