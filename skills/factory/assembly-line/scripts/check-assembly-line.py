@@ -322,6 +322,11 @@ check_all("queue-report", queue)
 check_all("queue-auto-mode", queue)
 check_all("readme-queue", block(readme, "### assembly-line", r"^### "))
 
+check_all("log-step-format", block(skill, "## 5. Move to the next stage", r"^## "), "`line: step <n>/<total> <stage> <verdict>`")
+check_all("log-return-format", block(skill, "## 4. Go back on a failing verdict", r"^## "), "`line: return <stage> <verdict> -> <to> (<k>/<limit>): <reason>`")
+check_all("log-gate-answer-format", block(skill, "### Gates", r"^##"), "`line: gate answer <stage>: <answer>`")
+check_all("learnings-read-logs", block(skill, "## 8. Learnings", r"^## "), "`line: return`", "`line: gate answer`", "`line: learnings checked`")
+
 width = max(len(name) for name, _, _ in results)
 for name, ok, detail in results:
     out = f"{'PASS' if ok else 'FAIL'}  {name.ljust(width)}"

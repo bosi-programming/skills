@@ -189,7 +189,8 @@ Present it in four parts, then wait:
 
 1. **Tree:** project, milestones, tickets, sub-issues, each with title, kind,
    labels (`plan-work.labels`) and `blocked by`, plus a short reason per choice.
-2. **Bodies:** each one exactly as it will be saved. When reworking, tag each
+2. **Bodies:** each one in the reply, exactly as it will be saved, not only in
+   `plan.json`: the person approves what they read. When reworking, tag each
    item new, changed or unchanged, and show the diff.
 3. **Questions:** numbered, one fact each, each tied to its item. Only the
    `[[gap Qn: …]]` marker goes in a body, never the question itself.

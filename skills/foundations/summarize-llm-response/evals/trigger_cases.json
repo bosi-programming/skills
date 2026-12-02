@@ -29,12 +29,12 @@
     {
       "id": "notion-page",
       "should_fire": true,
-      "prompt": "Write a Notion page documenting how our auth migration will work."
+      "prompt": "Write a Notion page documenting how our auth migration will work: we move from session cookies to Auth0 in three phases, new sign-ups first in March, then existing users at their next login, then the old session store is removed in May. Mobile apps keep their refresh tokens until phase two."
     },
     {
       "id": "runbook-md",
       "should_fire": true,
-      "prompt": "Update the runbook at docs/oncall.md with the new escalation path."
+      "prompt": "Write the new escalation section for our on-call runbook in markdown: page the primary on-call, after 15 minutes with no ack page the secondary, after 30 minutes page the engineering manager and open an #incident channel."
     },
     {
       "id": "factual-oneliner",

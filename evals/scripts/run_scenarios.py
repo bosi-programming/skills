@@ -53,8 +53,25 @@ def arm_prompt(prompt, skill, arm, namespace=None):
     return prompt if invoked else f"{slash} {prompt}"
 
 
+def scoped(assertion, text):
+    marker = assertion.get("before")
+    if marker:
+        lines = text.splitlines()
+        cut = next((i for i, line in enumerate(lines) if line.strip() == marker), len(lines))
+        text = "\n".join(lines[:cut])
+    return text
+
+
+def fold(assertion, value):
+    return value.lower() if assertion.get("ignore_case") else value
+
+
 def check(assertion, text, sandbox, values):
     kind = assertion["type"]
+    text = fold(assertion, scoped(assertion, text))
+    assertion = {**assertion, **{k: fold(assertion, assertion[k]) for k in ("value",) if k in assertion}}
+    if "values" in assertion:
+        assertion["values"] = [fold(assertion, v) for v in assertion["values"]]
     if kind == "contains":
         return assertion["value"] in text
     if kind == "contains_any":

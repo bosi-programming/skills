@@ -53,6 +53,9 @@ current folder first, then `$HOME`, then the default:
 - Research is read-only: no destructive git or `gh` commands.
 - A source the session has no tool for is skipped: keep its header in the
   review with "no access this run".
+- When the reply shows a section, put any notes to the user (what was left
+  out, steps skipped) below it, after a line holding only `---`, so the
+  section copies alone.
 
 ## Step 1 — Resolve the date range {START} -> {END} (ISO YYYY-MM-DD)
 

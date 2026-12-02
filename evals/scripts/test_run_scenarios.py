@@ -136,6 +136,26 @@ class Install(unittest.TestCase):
             self.assertFalse((root / "evals").exists())
 
 
+class Scope(unittest.TestCase):
+    def test_ignore_case(self):
+        a = {"type": "contains_any", "values": ["nothing blocking"], "ignore_case": True}
+        self.assertTrue(grade(scenario(assertions=[a]), "Nothing blocking.", Path("."), {})[0]["passed"])
+        self.assertTrue(grade(scenario(assertions=[{"type": "not_contains", "value": "grafana", "ignore_case": True}]),
+                              "ok", Path("."), {})[0]["passed"])
+        self.assertFalse(grade(scenario(assertions=[{"type": "not_contains", "value": "grafana", "ignore_case": True}]),
+                               "Grafana", Path("."), {})[0]["passed"])
+
+    def test_before_reads_only_the_text_above_the_marker(self):
+        a = {"type": "not_contains", "value": "Grafana", "before": "---"}
+        text = "## Weekly Update\nfine\n---\n- left out Grafana\n"
+        self.assertTrue(grade(scenario(assertions=[a]), text, Path("."), {})[0]["passed"])
+        self.assertFalse(grade(scenario(assertions=[a]), "Grafana\n---\n", Path("."), {})[0]["passed"])
+
+    def test_before_needs_the_marker_on_its_own_line(self):
+        a = {"type": "not_contains", "value": "x", "before": "---"}
+        self.assertFalse(grade(scenario(assertions=[a]), "a --- b x", Path("."), {})[0]["passed"])
+
+
 class InstallTree(unittest.TestCase):
     def test_keeps_the_plugin_layout_so_relative_links_resolve(self):
         with tempfile.TemporaryDirectory() as src, tempfile.TemporaryDirectory() as dst:
