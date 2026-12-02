@@ -78,43 +78,30 @@ current folder first, then `$HOME`, then the default:
   category from labels: roadmap, support bug, security, tech-enablement, and
   so on.
 
-### GitHub (`gh` CLI, author `@me`)
+### GitHub
 
-- Merged: `gh search prs --author=@me --merged-at={START}..{END} --json title,url,repository,number,mergedAt`
-- Created: `gh search prs --author=@me --created={START}..{END} --json title,url,repository,number,additions,deletions`
-- Updated, which catches merges of older PRs: `gh search prs --author=@me --updated={START}..{END} --json title,url,state,repository,number,updatedAt`
-- Dedupe by repo and number. Mark PRs closed without merging.
-- **Merge-date check, required.** `gh search --merged-at` misses merges on
-  some weeks, so the search filter is not the merge date. For every merged
-  candidate from the `--updated` and `--created` results, read the real date:
-  `gh api "repos/{OWNER_REPO}/pulls/{num}" --jq '.merged_at'`, where
-  `{OWNER_REPO}` is the result's `repository.nameWithOwner`. Never hard-code
-  the org: the search spans every org the user can reach. Count a PR as merged
-  only if `merged_at` falls in [{START}, {END}]. A PR merged in range whose
-  ticket closed later still counts (note it); one created in range but merged
-  later does not (note it as "created in range, merged later").
+`$SKILL_DIR` is this skill's folder. Run:
 
-### PR reviews (other people's code only)
+```bash
+python3 "$SKILL_DIR/scripts/github_week.py" --start {START} --end {END} --login {LOGIN}
+```
 
-- Candidates: `gh search prs --reviewed-by=@me --updated={START}..{END} --json title,url,repository,number,author`
-- Drop PRs authored by {LOGIN}.
-- **Submitted-date check, required.** `--updated` returns any PR touched in
-  the window, so it over-counts badly on busy weeks (29 candidates against 6
-  real ones). For each candidate, read the user's reviews and keep the PR only
-  if one was submitted inside [{START}, {END}]:
-  `gh api "repos/{OWNER_REPO}/pulls/{num}/reviews" --paginate --jq '[.[]|select(.user.login=="{LOGIN}")]|map(.submitted_at)'`.
-  The filtered set is the real "reviewed this week".
-- Over the filtered set, briefly, with no per-PR table: total reviewed, a repo
-  breakdown (`repo N`), an author breakdown (`author N`), and one to three
-  highlights (`{repo}#{num} [{TICKET}]`).
-- Comments, over the filtered set, counting only those written inside the
-  window:
-  - inline: `gh api "repos/{OWNER_REPO}/pulls/{num}/comments" --paginate --jq '[.[]|select(.user.login=="{LOGIN}")]|map(.created_at)'`, then keep those in range.
-  - review bodies: from the reviews call, in-range submissions with a
-    non-empty `.body`.
-  - One line: `{X} inline across {P}/{N} PRs ({P/N}%); {B} review bodies`,
-    plus a note on depth (approve-only against hands-on).
-- If the candidate count and the filtered count differ a lot, say so once
+It reads every candidate's real merge and review dates, because `gh search`
+misses merges and over-counts reviews, and prints JSON: `merged`,
+`createdMergedLater`, `closedUnmerged`, `reviews` and `errors`. Each entry in
+`errors` is a source that failed: say so in the review, never count around it.
+
+- Merged PRs are `merged`. One whose ticket closed later still counts (note
+  it); each in `createdMergedLater` is noted as "created in range, merged
+  later" and not counted. Mark each in `closedUnmerged`.
+- Reviews, other people's code only: `reviews.prs` is the real "reviewed this
+  week". Give, with no per-PR table, the total, `reviews.byRepo` as
+  `repo N`, `reviews.byAuthor` as `author N`, and one to three highlights
+  (`{repo}#{num} [{TICKET}]`).
+- Comments: `{X} inline across {P}/{N} PRs ({P/N}%); {B} review bodies`, from
+  each PR's `inline` and `bodies`, plus a note on depth (approve-only against
+  hands-on).
+- When `reviews.candidates` and the real count differ a lot, say so once
   ("candidates 29 -> real 6"), so the gap is not read as activity.
 
 ### Work-session notes

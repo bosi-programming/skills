@@ -70,7 +70,8 @@ check_all("step-six-defers", step_six)
 check_all("page-reference", step_six, "`./references/page.md`")
 check("page-moved-out", "<details>" not in skill, "the page rules must live in references/page.md")
 page = read(SKILL / "references" / "page.md")
-check_all("page-steps-kept", page, "### 7. Build the companion code page", "<details>", "report-template.html", "refs-template.html")
+check_all("page-steps-kept", page, "### 7. Open the page", "`$SKILL_DIR/scripts/render_page.py`", "`--base`", "`notVerified`", "`user`")
+check("page-is-short", len(page.split()) <= 900, f"references/page.md must stay under 900 words, it has {len(page.split())}")
 unresolved_page = sorted(
     {path for path in RELATIVE_PATH.findall(page) if not (SKILL / "references" / path).resolve().exists()}
 )

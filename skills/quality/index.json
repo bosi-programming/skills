@@ -21,9 +21,11 @@
         "scripts/check-evidence.py",
         "scripts/check-headless.py",
         "scripts/check-slack.py",
-        "scripts/check-tests-axis.py"
+        "scripts/check-tests-axis.py",
+        "scripts/render_page.py",
+        "scripts/test_render_page.py"
       ],
-      "version": "ec6ff82a6334"
+      "version": "beec0694d2da"
     },
     {
       "name": "code-standards",

@@ -30,9 +30,11 @@
         "evals/scenario-10.json",
         "evals/scenario-11.json",
         "evals/scenario-12.json",
+        "scripts/github_week.py",
+        "scripts/test_github_week.py",
         "templates/week-review.md"
       ],
-      "version": "a19826dc1fd2"
+      "version": "30f26496cf3e"
     },
     {
       "name": "work-summary",

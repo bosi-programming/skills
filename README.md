@@ -519,6 +519,8 @@ python3 scripts/test_check_checkers.py
 python3 skills/architecture/architecture-rules/scripts/check-architecture-rules.py
 python3 skills/architecture/architecture-rules/scripts/test_import_graph.py
 python3 skills/quality/better-code-review/scripts/check-headless.py
+python3 skills/quality/better-code-review/scripts/test_render_page.py
+python3 skills/journal/week-summary/scripts/test_github_week.py
 python3 skills/quality/better-code-review/scripts/check-tests-axis.py
 python3 skills/quality/better-code-review/scripts/check-evidence.py
 python3 skills/quality/better-code-review/scripts/check-slack.py
