@@ -158,10 +158,10 @@ for path in (BUILD_CATALOG, APPLY_SIGNALS, VALIDATE_LINE):
     kept = re.search(r"^KEPT = \((.*)\)$", read(path), re.MULTILINE)
     check(f"kept-{path.stem}", kept and '"refactor"' in kept.group(1), f"{path.name} KEPT lacks refactor")
 
-check_all("code-hands-to-refactor", block(code, "## 12. Stage done", r"^## "), "`../refactor/SKILL.md`")
+check_all("code-hands-to-refactor", block(code, "## 8. Stage done", r"^## "), "`../refactor/SKILL.md`")
 check_all("code-headless-to-refactor", block(code, "## Headless", r"^### "), "`../refactor/SKILL.md`")
-check("code-no-longer-to-prepare-pr", "`../prepare-pr/SKILL.md`" not in block(code, "## 12. Stage done", r"^## "),
-      "code's section 12 still loads prepare-pr")
+check("code-no-longer-to-prepare-pr", "`../prepare-pr/SKILL.md`" not in block(code, "## 8. Stage done", r"^## "),
+      "code's section 8 still loads prepare-pr")
 
 check_all("phase0-routes-refactor", phase0, "`../../refactor/SKILL.md`", "A `runNext` of `refactor`")
 table = block(phase0, "| Last completed phase | Next phase file |", r"\n\n")

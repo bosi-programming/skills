@@ -69,7 +69,7 @@ check_all("writes-stage-name", skill, "`phase: 'code'`")
 
 check_all(
     "signal-line",
-    block(skill, "## 11. Close the stage", r"^## "),
+    block(skill, "## 7. Close the stage", r"^## "),
     "`no-screen-change — code — <evidence>`",
     "`touches-security — code — <evidence>`",
 )
@@ -90,7 +90,8 @@ review = block(skill, "## 5. Run the review", r"^## ")
 check_all("review-gate", review, "`better-code-review`", "`Reviewed:`", "`Not verified:`")
 check_all("hard-gate", skill)
 
-check_all("stage-done-menu", block(skill, "## 12. Stage done", r"^## "), "`../refactor/SKILL.md`")
+check_all("checks-step", block(skill, "## 6. Run the project's checks", r"^## "), "`Reviewed:`", "`## Quality Gate Results`")
+check_all("stage-done-menu", block(skill, "## 8. Stage done", r"^## "), "`../refactor/SKILL.md`")
 
 headless = block(skill, "## Headless", r"^## ")
 check_all("keeps-headless", headless, "`runNext: code`", "unattended:", "--headless",

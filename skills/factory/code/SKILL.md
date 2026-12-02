@@ -124,47 +124,18 @@ commit on its `Reviewed:` line, and tags each finding `ran`, `read` or `no`.
 Keep that result: copy the `Reviewed:` line and every `Not verified:` entry to
 `## Quality Gate Results`.
 
-## 6. Detect this project's own checks
+## 6. Run the project's checks
 
-Where `HEAD` is still the commit on the review's `Reviewed:` line, sections 6
-to 9 run only the checks the review lists as not verified; the rest already
-ran on this exact code. Once a fix from section 5 moves `HEAD`, run them all.
+Run the project's tests, lint and type-check, scoped to the files changed
+against the base branch. While `HEAD` is still the commit on the review's
+`Reviewed:` line, run only what the review lists as not verified.
 
-Don't assume a specific test runner, linter, or scoping convention — read
-what this repo actually has: `package.json` scripts, CI workflow files, any
-project-specific "test changed files" or "lint changed files" target. Use
-whatever the project already provides for scoping to what changed, rather
-than running its full suite from a standing start.
+Never run a full-project lint or type-check: it freezes machines. Where the
+project cannot scope a check, write it to `## Quality Gate Results` as
+deferred to CI, with the reason, and do not claim it ran. Fix each failure and
+run the checks again until each one passes or is deferred.
 
-## 7. Determine what changed
-
-List the changed files against the base branch. Filter to source and test
-files — everything written so far; the PR-chunking decision hasn't been made
-yet at this point (`prepare-pr` decides it in the next stage).
-
-## 8. Run tests scoped to the change
-
-Use the project's own scoped-test mechanism if it has one. If it doesn't,
-and there's no reasonable way to scope locally (no per-file test runner, a
-type system that needs full-project context, etc.), don't fall back to
-running the whole suite from here — say plainly that full verification for
-this piece will happen once a PR opens and CI runs it, and note that in
-`## Quality Gate Results` rather than pretending it ran locally.
-
-## 9. Run lint and type-check scoped to the change
-
-Same rule: scoped to the changed files where the project supports that,
-deferred to CI and noted as such where it doesn't. Never fall back to a
-full-project lint or type-check run — that's what freezes machines.
-
-## 10. Fix and retry
-
-For every failure: diagnose it, propose a fix, get it applied, re-run just
-that check. Once everything's been touched, re-run the whole set from
-section 8 again. Loop until every check that could run locally passes, or
-is honestly marked deferred to CI.
-
-## 11. Close the stage
+## 7. Close the stage
 
 Summarize what was implemented against the Implementation Plan. Write the
 results — what passed, what's deferred to CI and why — to
@@ -176,7 +147,7 @@ Append one line to `## Decisions`.
 Update the frontmatter — `phase: 'code'`, append `code` to `phasesCompleted` (once, even
 on a redo), `lastTouched`.
 
-## 12. Stage done
+## 8. Stage done
 
 This menu only appears once every local check passes or is honestly marked
 deferred — not before.

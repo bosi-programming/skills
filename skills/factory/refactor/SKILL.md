@@ -97,7 +97,7 @@ next change would reach beyond it. Code already clean is a fine result: write
 ## 4. Run the checks
 
 Run the project's own checks scoped to the changed files, as `code` does in
-its sections 6 to 10 (`../code/SKILL.md`): scoped tests, lint, type-check.
+its section 6 (`../code/SKILL.md`): scoped tests, lint, type-check.
 Never fall back to a full-project run; where the project cannot scope, write
 it as deferred to CI. Fix what fails in the source without changing
 behaviour, or revert the step that broke it. Then confirm no test file
