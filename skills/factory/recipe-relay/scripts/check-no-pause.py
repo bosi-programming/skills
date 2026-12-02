@@ -61,7 +61,9 @@ lowered_close = flatten(close)
 gaps = [p for p in ('every stop', '`taskstop`', 'background shell', 'still running', 'port or pid', '`relay: closed down') if p not in lowered_close]
 gaps += [p for p in ("section 6",) if p not in flatten(stops)]
 gaps += [p for p in ("stops what it brought up",) if p not in flatten(shots)]
-gaps += [p for p in ("stalled", "30 minutes", "`relay: stalled", "once", "`runstatus: blocked`") if p not in lowered_close]
+gaps += [p for p in ("../assembly-line/references/stalls.md", "`relay:`") if p not in lowered_close]
+stalls_doc = flatten(read(REPO / "skills/factory/assembly-line/references/stalls.md")) if (REPO / "skills/factory/assembly-line/references/stalls.md").exists() else ""
+gaps += [p for p in ("30 minutes", "`taskstop`", "`<prefix>: stalled", "`runstatus: blocked`") if p not in stalls_doc]
 check("close-down", not gaps, f"missing: {gaps}")
 
 plating = flatten(block(skill, "## 2. Run one unit per sub-agent", r"^## "))

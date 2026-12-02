@@ -16,6 +16,7 @@
         "references/lines/spike.json",
         "references/signals.json",
         "references/stage-spec.md",
+        "references/stalls.md",
         "scripts/apply-signals.py",
         "scripts/board.py",
         "scripts/build-catalog.py",
@@ -36,16 +37,18 @@
         "scripts/test_validate_line.py",
         "scripts/validate-line.py"
       ],
-      "version": "6234cf096d46"
+      "version": "47dc3f087b80"
     },
     {
       "name": "code",
       "files": [
         "SKILL.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
         "scripts/check-code.py",
         "stage.json"
       ],
-      "version": "6510a274512c"
+      "version": "ef97b5de0541"
     },
     {
       "name": "code-docs",
@@ -143,7 +146,7 @@
         "evals/scenario-02.json",
         "scripts/check-open-restaurant.py"
       ],
-      "version": "d0ac1fe5a881"
+      "version": "abac567ba537"
     },
     {
       "name": "plan-code",
@@ -191,7 +194,7 @@
         "scripts/check-split-cooking.py",
         "scripts/check-ui-review.py"
       ],
-      "version": "d01544d0a83e"
+      "version": "a0b9737c3569"
     },
     {
       "name": "refactor",

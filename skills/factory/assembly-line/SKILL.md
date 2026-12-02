@@ -193,13 +193,11 @@ Stop only at the line's end (`runStatus: terminal`), at a gate (`runStatus: gate
 Run this at every stop (the end, `blocked`, `needs-input` or a gate), before
 the chat report: nothing this line started outlives it.
 
-While the run goes on, a sub-agent or background shell whose output has not
-grown for 30 minutes is stalled: stop it (`TaskStop` in Claude Code), log
-`line: stalled <id> <last command>` to `## Decisions`, and start its stage
-again once. A second stall on the same stage stops the run with
-`runStatus: blocked`, and this section runs.
+While the run goes on, handle a stalled stage as
+`./references/stalls.md` says, with the prefix `line:`.
 
-At the stop, end every sub-agent and background shell this line started, a dev
+At the stop, end every sub-agent and background shell this line started
+(`TaskStop` in Claude Code), a dev
 server brought up for screenshots included, and any process still running on a
 port or pid it noted. Leave alone what it did not start. Log
 `line: closed down <n> agents, <n> shells` to `## Decisions`, naming

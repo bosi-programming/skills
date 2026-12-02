@@ -56,8 +56,9 @@ folder first, then `$HOME`, then the default:
    empty key. Start no process.
 2. Read the routes `## Solution` names and join each to `a11y-check.baseUrl`.
    None named: `inconclusive`, reason "`## Solution` names no route".
-3. Start `a11y-check.devCommand` in the background. Poll
-   `a11y-check.baseUrl` for up to 120 s. If it never answers: `inconclusive`.
+3. Start `a11y-check.devCommand` in the background and wait for
+   `a11y-check.baseUrl` to answer. Judge how long from the command's output
+   and the app's size, up to 10 minutes. If it never answers: `inconclusive`.
 4. The stage stops the process it started when it ends, whatever the verdict.
 
 ## 2. Scan

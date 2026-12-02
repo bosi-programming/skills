@@ -7,7 +7,7 @@
         "scripts/check-a11y-check.py",
         "stage.json"
       ],
-      "version": "3cd73fb9652f"
+      "version": "1f30a416e6fa"
     },
     {
       "name": "better-code-review",

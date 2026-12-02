@@ -103,7 +103,7 @@ check_all(
     "`a11y-check.devCommand`",
     "`a11y-check.baseUrl`",
     "`inconclusive`",
-    "120 s",
+    "10 minutes",
     "`## Solution`",
 )
 

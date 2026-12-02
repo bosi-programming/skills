@@ -314,13 +314,11 @@ run stopped at.
 Run this at every stop (the end, `blocked`, `needs-input` or a gate), before
 the chat report: nothing this run started outlives it.
 
-While the run goes on, a sub-agent or background shell whose output has not
-grown for 30 minutes is stalled: stop it (`TaskStop` in Claude Code), log
-`restaurant: stalled <id> <last command>` to `## Decisions`, and start its stage
-again once. A second stall on the same stage stops the run with
-`runStatus: blocked`, and this section runs.
+While the run goes on, handle a stalled stage as
+`../assembly-line/references/stalls.md` says, with the prefix `restaurant:`.
 
-At the stop, end every sub-agent and background shell this run started, a dev
+At the stop, end every sub-agent and background shell this run started
+(`TaskStop` in Claude Code), a dev
 server brought up for screenshots included, and any process still running on a
 port or pid it noted. Leave alone what it did not start. If the QA env
 `open-restaurant.envName` names is still up, tear it down as the QA env entry

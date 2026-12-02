@@ -60,7 +60,9 @@ shots = block(skill, "### UI review", r"^##")
 lowered_close = flatten(close)
 gaps = [p for p in ('`taskstop`', '`line: closed down') if p not in lowered_close]
 gaps += [p for p in ("section 7",) if p not in flatten(stops)]
-gaps += [p for p in ("30 minutes", "`line: stalled", "`runstatus: blocked`") if p not in lowered_close]
+gaps += [p for p in ("./references/stalls.md", "`line:`") if p not in lowered_close]
+stalls_doc = flatten(read(REPO / "skills/factory/assembly-line/references/stalls.md")) if (REPO / "skills/factory/assembly-line/references/stalls.md").exists() else ""
+gaps += [p for p in ("30 minutes", "`taskstop`", "`<prefix>: stalled", "`runstatus: blocked`") if p not in stalls_doc]
 check("close-down", not gaps, f"missing: {gaps}")
 
 validate = block(read(README), "## Validate a change", r"^## ")

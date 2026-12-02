@@ -155,7 +155,7 @@ check_all("gate-stop", text["stops"], "`runStatus: gate`")
 check_all("report", text["report"], "`restaurant:`")
 
 check_all("close-down", text["closedown"], "`taskstop`", "`restaurant: closed down")
-check_all("stalls", text["closedown"], "30 minutes", "`restaurant: stalled", "`runStatus: blocked`")
+check_all("stalls", text["closedown"], "`../assembly-line/references/stalls.md`", "`restaurant:`")
 check_all("stops-close-down", text["stops"], "section 9")
 
 check_all("one-way-doors", skill)
