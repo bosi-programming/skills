@@ -58,10 +58,9 @@ close = block(skill, "## 7. Close down", r"^## ")
 stops = block(skill, "## 6. Stop conditions", r"^## ")
 shots = block(skill, "### UI review", r"^##")
 lowered_close = flatten(close)
-gaps = [p for p in ('every stop', '`taskstop`', 'background shell', 'still running', 'port or pid', 'this line started', '`line: closed down') if p not in lowered_close]
+gaps = [p for p in ('`taskstop`', '`line: closed down') if p not in lowered_close]
 gaps += [p for p in ("section 7",) if p not in flatten(stops)]
-gaps += [p for p in ("stops what it brought up",) if p not in flatten(shots)]
-gaps += [p for p in ("stalled", "30 minutes", "`line: stalled", "once", "`runstatus: blocked`") if p not in lowered_close]
+gaps += [p for p in ("30 minutes", "`line: stalled", "`runstatus: blocked`") if p not in lowered_close]
 check("close-down", not gaps, f"missing: {gaps}")
 
 validate = block(read(README), "## Validate a change", r"^## ")

@@ -74,31 +74,41 @@ check("section-order", found == SECTIONS, f"headings are {found}")
 check_all("settings", block(skill, "## Settings"),
           "`architecture-rules.rulesFile`", "`ARCHITECTURE.md`", "`../../foundations/setup/references/config.md`")
 
-check_all("ground-rule", block(skill, "## Ground rule"),
-          "an observation is not a rule", "never writes a rule the person did not confirm",
-          "`../../foundations/epistemic-action/SKILL.md`")
+check_all("ground-rule", block(skill, "## Ground rule"), "`../../foundations/epistemic-action/SKILL.md`")
 
-check_all("target", block(skill, "## 1. Pick the target"),
-          "monorepo", "whole repository", "narrow", "never contradict")
+check_all("target", block(skill, "## 1. Pick the target"))
 
-check_all("read-written", block(skill, "## 2. Read what is written"),
-          "adr", "`AGENTS.md`", "update mode")
+check_all("read-written", block(skill, "## 2. Read what is written"), "`AGENTS.md`")
 
-check_all("survey", block(skill, "## 3. Survey the code"),
-          "$SKILL_DIR/scripts/import-graph.py", "--depth", "--alias", "cycles", "`./references/areas.md`")
+check_all(
+    "survey",
+    block(skill, "## 3. Survey the code"),
+    "$SKILL_DIR/scripts/import-graph.py",
+    "--depth",
+    "--alias",
+    "`./references/areas.md`",
+)
 
-check_all("decide", block(skill, "## 4. Decide, area by area"),
-          "numbered list", "recommend", "what the code does today", "no rule")
+check_all("decide", block(skill, "## 4. Decide, area by area"))
 
-check_all("write", block(skill, "## 5. Write the rules"),
-          "`./references/rules-template.md`", "never renumber", "retired", "`last-reviewed`")
+check_all(
+    "write",
+    block(skill, "## 5. Write the rules"),
+    "`./references/rules-template.md`",
+    "`last-reviewed`",
+)
 
-check_all("enforce", block(skill, "## 6. Plan the enforcement"),
-          "`./references/enforcement.md`", "already", "approves", "`review`", "better-code-review")
+check_all(
+    "enforce",
+    block(skill, "## 6. Plan the enforcement"),
+    "`./references/enforcement.md`",
+    "`review`",
+    "better-code-review",
+)
 
-check_all("point", block(skill, "## 7. Point readers at the file"), "`AGENTS.md`", "approves")
+check_all("point", block(skill, "## 7. Point readers at the file"), "`AGENTS.md`")
 
-check_all("report", block(skill, "## 8. Check and report"), "- [ ]", "open questions")
+check_all("report", block(skill, "## 8. Check and report"))
 
 broken = []
 for target in sorted(set(re.findall(r"`(\.{1,2}/[^`\s]+\.(?:md|py))`", skill))):

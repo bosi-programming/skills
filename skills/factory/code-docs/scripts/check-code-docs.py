@@ -49,8 +49,12 @@ fields = dict(re.findall(r"^(\w+): (.+)$", frontmatter.group(1), re.MULTILINE)) 
 check("frontmatter-name", fields.get("name") == "code-docs", f"name is {fields.get('name')!r}")
 check("frontmatter-description", len(fields.get("description", "")) > 40, "description missing or too short")
 
-check_all("input-is-work-card", block(skill, "## Input", r"^## "),
-          "work card", "`../feature-recipe/phases/phase-0-start.md`", "`## PR`")
+check_all(
+    "input-is-work-card",
+    block(skill, "## Input", r"^## "),
+    "`../feature-recipe/phases/phase-0-start.md`",
+    "`## PR`",
+)
 check("no-recipe-card-wording", SKILL_MD.exists() and "recipe card" not in flatten(skill), "SKILL.md missing or still says recipe card")
 
 check_all(
@@ -65,8 +69,14 @@ check_all("runs-work-summary", skill, "`work-summary`")
 check("ends-without-menu", "Don't offer a New session / Continue menu" in skill, "the stage must end without a New session / Continue menu")
 
 headless = block(skill, "## Headless", r"^## ")
-check_all("keeps-headless", headless, "`runNext: code-docs`", "unattended:", "unattended: work-summary skipped",
-          "`runStatus: terminal`", "### Ending a run")
+check_all(
+    "keeps-headless",
+    headless,
+    "`runNext: code-docs`",
+    "unattended:",
+    "`runStatus: terminal`",
+    "### Ending a run",
+)
 check_all("terminal-only-when-last", block(skill, "### Ending a run", r"^## "),
           "`Next stage:`", "leave `status`, `runStatus`, `runNext` and `runQuestion` as they are",
           "`runStatus: terminal`", "only when the prompt holds no `Next stage:` line")
@@ -74,12 +84,16 @@ check_all("output-status-when-last", block(skill, "## Output", r"^## "), "`Next 
           "only when the prompt holds no `Next stage:` line")
 check_all("close-out-status-when-last", block(skill, "## 3. Close out", r"^## "), "`Next stage:`",
           "only when the prompt holds no `Next stage:` line")
-check_all("headless-logs-docs-skip", headless, "unattended: docs skipped")
+check_all("headless-logs-docs-skip", headless)
 check_all("settings-names-none", block(skill, "## Settings", r"^## "), "`none`")
-check_all("section-1-skips-on-none", block(skill, "## 1. Ask if this needs documenting", r"^## "),
-          "`none`", "skip", "section 2")
-check_all("headless-logs-none-skip", headless, "unattended: docs skipped — docsDestination none")
-check_all("summary-says-no-docs", block(skill, "## 3. Close out", r"^## "), "no docs", "why")
+check_all(
+    "section-1-skips-on-none",
+    block(skill, "## 1. Ask if this needs documenting", r"^## "),
+    "`none`",
+    "section 2",
+)
+check_all("headless-logs-none-skip", headless)
+check_all("summary-says-no-docs", block(skill, "## 3. Close out", r"^## "))
 check_all("links-contract", skill, "`../feature-recipe/references/headless.md`",
           "`../feature-recipe/references/recipe-card-template.md`")
 

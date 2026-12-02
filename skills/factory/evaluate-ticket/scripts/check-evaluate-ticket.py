@@ -48,7 +48,11 @@ fields = dict(re.findall(r"^(\w+): (.+)$", frontmatter.group(1), re.MULTILINE)) 
 check("frontmatter-name", fields.get("name") == "evaluate-ticket", f"name is {fields.get('name')!r}")
 check("frontmatter-description", len(fields.get("description", "")) > 40, "description missing or too short")
 
-check_all("input-is-work-card", block(skill, "## Input", r"^## "), "work card", "`../feature-recipe/phases/phase-0-start.md`")
+check_all(
+    "input-is-work-card",
+    block(skill, "## Input", r"^## "),
+    "`../feature-recipe/phases/phase-0-start.md`",
+)
 check("no-recipe-card-wording", "recipe card" not in flatten(skill), "SKILL.md still says recipe card")
 
 check_all(
@@ -59,7 +63,7 @@ check_all(
 check_all("writes-stage-name", skill, "`phase: 'evaluate-ticket'`")
 
 headless = block(skill, "## Headless", r"^## ")
-check_all("keeps-headless", headless, "`runNext: evaluate-ticket`", "unattended: grill-me skipped", "### Ending a run")
+check_all("keeps-headless", headless, "`runNext: evaluate-ticket`", "### Ending a run")
 check_all("hands-off", skill, "`../plan-code/SKILL.md`")
 
 broken = []

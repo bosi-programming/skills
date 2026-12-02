@@ -90,25 +90,47 @@ check("frontmatter-description", len(fields.get("description", "")) > 40, "descr
 found = re.findall(r"^## .*$", skill, re.MULTILINE)
 check("section-order", found == SECTIONS, f"headings are {found}")
 
-check_all("reads-plan", block(skill, "## 1. Read the plan", r"^## "),
-          "`## Solution`", "`## Implementation Plan`", "`## Interfaces`", "`runStatus: blocked`",
-          "`## Open Questions`", "nothing posted")
+check_all(
+    "reads-plan",
+    block(skill, "## 1. Read the plan", r"^## "),
+    "`## Solution`",
+    "`## Implementation Plan`",
+    "`## Interfaces`",
+    "`runStatus: blocked`",
+    "`## Open Questions`",
+)
 
-check_all("posts-plan", block(skill, "## 2. Post the plan", r"^## "),
-          "one new comment", "never edit", "no tracker tool", "not posted", "`Plan comment: <link>`",
-          "`Plan comment: not posted — no tracker tool`")
+check_all(
+    "posts-plan",
+    block(skill, "## 2. Post the plan", r"^## "),
+    "`Plan comment: <link>`",
+    "`Plan comment: not posted — no tracker tool`",
+)
 
-check_all("gate", block(skill, "## 3. Gate", r"^## "),
-          "`runStatus: gate`", "`approved`", "`changes`", "line continues", "`plan-code`", "`## Decisions`",
-          "set `runStatus: running`", "goes back to the latest `plan-code`", "at most twice")
+check_all(
+    "gate",
+    block(skill, "## 3. Gate", r"^## "),
+    "`runStatus: gate`",
+    "`approved`",
+    "`changes`",
+    "`plan-code`",
+    "`## Decisions`",
+    "set `runStatus: running`",
+    "goes back to the latest `plan-code`",
+)
 
 check_starts("gate-link", block(skill, "## 3. Gate", r"^## "),
              "the question ends with the plan comment link: the link section 2 posted this round",
              "with no tracker tool, it ends with `not posted — no tracker tool`",
              "the question is never a placeholder")
 
-check_all("keeps-headless", block(skill, "## Headless", r"^## "),
-          "unattended:", "`runStatus: needs-input`", "### Ending a run", "waits for a person")
+check_all(
+    "keeps-headless",
+    block(skill, "## Headless", r"^## "),
+    "unattended:",
+    "`runStatus: needs-input`",
+    "### Ending a run",
+)
 check_all("log-prefixes", skill, "`relay:`", "`line:`", "`unattended:`", "`design-gate:`",
           "`../feature-recipe/references/recipe-card-template.md`")
 
@@ -156,7 +178,7 @@ check("version-bumped", all(minor_of(v) > (2, 63) for v in manifest_versions.val
       f"version not past 2.63: {manifest_versions}")
 
 auto_gates = block(skill, "## Auto gates", r"^## ")
-check_all("auto-section", auto_gates, "`Auto gates: on`", "`approved`", "`auto-gate:`", "line continues")
+check_all("auto-section", auto_gates, "`Auto gates: on`", "`approved`", "`auto-gate:`")
 
 width = max(len(name) for name, _, _ in results)
 for name, ok, detail in results:

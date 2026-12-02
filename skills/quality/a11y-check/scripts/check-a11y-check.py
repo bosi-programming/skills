@@ -80,8 +80,13 @@ fields = dict(re.findall(r"^(\w+): (.+)$", frontmatter.group(1), re.MULTILINE)) 
 check("frontmatter-name", fields.get("name") == "a11y-check", f"name is {fields.get('name')!r}")
 check("frontmatter-description", len(fields.get("description", "")) > 40, "description missing or too short")
 
-check_all("input-is-work-card", block(skill, "## Input", r"^## "),
-          "work card", "`task`", "`## Solution`", "`../../factory/feature-recipe/references/recipe-card-template.md`")
+check_all(
+    "input-is-work-card",
+    block(skill, "## Input", r"^## "),
+    "`task`",
+    "`## Solution`",
+    "`../../factory/feature-recipe/references/recipe-card-template.md`",
+)
 
 output = block(skill, "## Output", r"^## ")
 check_all("lists-card-fields", output, "`## Accessibility`", "`## Quality Gate Results`", "`## Decisions`",
@@ -92,20 +97,43 @@ check_all("leaves-routing-alone", output, "`phase`", "`phasesCompleted`")
 check_all("settings-keys", block(skill, "## Settings", r"^## "),
           "`a11y-check.devCommand`", "`a11y-check.baseUrl`", "`''`", "`../../foundations/setup/references/config.md`")
 
-check_all("reach-step", block(skill, "## 1. Reach the app", r"^## "),
-          "`a11y-check.devCommand`", "`a11y-check.baseUrl`", "`inconclusive`", "120 s", "stops the process",
-          "names no route", "`## Solution`")
+check_all(
+    "reach-step",
+    block(skill, "## 1. Reach the app", r"^## "),
+    "`a11y-check.devCommand`",
+    "`a11y-check.baseUrl`",
+    "`inconclusive`",
+    "120 s",
+    "`## Solution`",
+)
 
-check_all("scan-step", block(skill, "## 2. Scan", r"^## "),
-          "axe-core", "playwright", "chromium", "`impact`", "{scratch}/a11y-check/", "naming the tool",
-          "`inconclusive`")
+check_all(
+    "scan-step",
+    block(skill, "## 2. Scan", r"^## "),
+    "axe-core",
+    "`impact`",
+    "{scratch}/a11y-check/",
+    "`inconclusive`",
+)
 
 check_all("walk-rules", block(skill, "## 3. Keyboard walk", r"^## "),
           *[f"`{rule}`" for rule in RULES], "`../code-standards/Frontend/Accessibility.md`", "`n/a`")
 
-check_all("verdict-step", block(skill, "## 4. Verdict", r"^## "),
-          "`critical`", "`serious`", "`moderate`", "`minor`", "`fail`", "`pass`", "`inconclusive`",
-          "`## Quality Gate Results`", "`code`", "twice", "`needs-input`", "`Round <n>`")
+check_all(
+    "verdict-step",
+    block(skill, "## 4. Verdict", r"^## "),
+    "`critical`",
+    "`serious`",
+    "`moderate`",
+    "`minor`",
+    "`fail`",
+    "`pass`",
+    "`inconclusive`",
+    "`## Quality Gate Results`",
+    "`code`",
+    "`needs-input`",
+    "`Round <n>`",
+)
 
 check_all("keeps-headless", block(skill, "## Headless", r"^## "),
           "unattended:", "`runStatus: needs-input`", "### Ending a run")

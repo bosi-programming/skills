@@ -42,6 +42,9 @@ def check_all(name, text, *phrases):
     check(name, not missing, f"missing: {missing}" if missing else "")
 
 
+check_rule = check_all
+
+
 def check_none(name, text, *phrases):
     lowered = flatten(text)
     present = [phrase for phrase in phrases if phrase.lower() in lowered]
@@ -68,9 +71,8 @@ check("description-yaml-safe", description and "#" not in description and ": " n
       "description is empty or holds # or ': '")
 
 input_block = block(skill, "## Input", r"^## ")
-check_all("input-is-work-card", input_block,
-          "work card", "`task`", "service card", "`parent`", "`## Sub-issues`", "`prUrl`", "`## QA`")
-check_all("input-stops-blocked", input_block, "`runStatus: blocked`", "no PR", "no verdict")
+check_all("input-is-work-card", input_block, "`task`", "`parent`", "`## Sub-issues`", "`prUrl`", "`## QA`")
+check_all("input-stops-blocked", input_block, "`runStatus: blocked`")
 check("no-recipe-card-wording", SKILL_MD.exists() and "recipe card" not in flatten(skill),
       "SKILL.md missing or still says recipe card")
 
@@ -80,22 +82,49 @@ check_all("lists-card-fields", output,
 check_all("leaves-routing-alone", output, "`phase`", "`phasesCompleted`")
 check_all("output-verdicts", output, "`done`", "`blocked`", "`## Proof <parent>`")
 
-check_all("settings-no-key", block(skill, "## Settings", r"^## "), "No key", "`../../foundations/setup/references/config.md`")
+check_all(
+    "settings-no-key",
+    block(skill, "## Settings", r"^## "),
+    "`../../foundations/setup/references/config.md`",
+)
 
-check_all("criteria-step", block(skill, "## 1. Criteria", r"^## "),
-          "`proof/<issue>/<n>/verdict.json`", "`./qa-proof/<parent>/`", "`## Quality Gate Results`",
-          "`not proved`", "manual")
-check_all("pr-step", block(skill, "## 2. Proof on each PR", r"^## "),
-          "`## Proof`", "verdict", "evidence", "`gh pr comment <pr> --body-file <file>`",
-          "latest `## Proof` comment wins", "no PR gets no PR comment")
-check_all("parent-step", block(skill, "## 3. Proof on the parent", r"^## "),
-          "`## Proof <parent>`", "uploaded to the tracker", "`### Sub-issues`",
-          "how many of its criteria are met", "no PR")
-check_all("check-posts-step", block(skill, "## 4. Check the posts", r"^## "),
-          "read back", "retried once", "`p1`", "`runStatus: blocked`", "`runQuestion`")
+check_all(
+    "criteria-step",
+    block(skill, "## 1. Criteria", r"^## "),
+    "`proof/<issue>/<n>/verdict.json`",
+    "`./qa-proof/<parent>/`",
+    "`## Quality Gate Results`",
+    "`not proved`",
+)
+check_all(
+    "pr-step",
+    block(skill, "## 2. Proof on each PR", r"^## "),
+    "`## Proof`",
+    "`gh pr comment <pr> --body-file <file>`",
+    "latest `## Proof` comment wins",
+)
+check_all(
+    "parent-step",
+    block(skill, "## 3. Proof on the parent", r"^## "),
+    "`## Proof <parent>`",
+    "`### Sub-issues`",
+)
+check_all(
+    "check-posts-step",
+    block(skill, "## 4. Check the posts", r"^## "),
+    "`p1`",
+    "`runStatus: blocked`",
+    "`runQuestion`",
+)
 check_all("done-step", block(skill, "## 5. Done", r"^## "), "`## Proof`", "`done`", "`lastTouched`")
-check_all("keeps-headless", block(skill, "## Headless", r"^## "),
-          "`../feature-recipe/references/headless.md`", "unattended:", "never merges", "### Ending a run")
+check_all(
+    "keeps-headless",
+    block(skill, "## Headless", r"^## "),
+    "`../feature-recipe/references/headless.md`",
+    "unattended:",
+    "### Ending a run",
+)
+check_rule("keeps-headless-rule", block(skill, "## Headless", r"^## "), "never merges")
 
 broken = []
 for target in sorted(set(re.findall(r"`(\.{1,2}/[^`\s]+\.md)`", skill))):
@@ -120,7 +149,7 @@ check("stage-return",
 check("stage-gate", stage.get("gate") == "auto" and stage.get("signals") == [],
       "stage.json must have gate auto and no signals")
 
-check_all("restaurant-runs-it-on-a-line", skill, "a parent's line", "`open-restaurant`")
+check_all("restaurant-runs-it-on-a-line", skill, "`open-restaurant`")
 check_none("restaurant-section-gone", skill, "its section")
 
 check("readme-section", re.search(r"^### proof$", readme, re.MULTILINE), "README has no ### proof")

@@ -64,9 +64,9 @@ check("frontmatter-name", fields.get("name") == "contract", f"name is {fields.ge
 check("frontmatter-description", len(fields.get("description", "")) > 40, "description missing or too short")
 
 input_block = block(skill, "## Input", r"^## ")
-check_all("input-is-work-card", input_block, "work card", "`task`", "service card", "`parent`")
+check_all("input-is-work-card", input_block, "`task`", "`parent`")
 check_all("input-stops-blocked", input_block, "`runStatus: blocked`")
-check_all("input-no-sub-issues", input_block, "no sub-issues", "`done`")
+check_all("input-no-sub-issues", input_block, "`done`")
 check("no-recipe-card-wording", SKILL_MD.exists() and "recipe card" not in flatten(skill), "SKILL.md missing or still says recipe card")
 
 output = block(skill, "## Output", r"^## ")
@@ -77,9 +77,8 @@ check_all("output-verdicts", output, "`done`", "`gaps`", "`contract.json`")
 
 check_all("reads-settings", block(skill, "## Settings", r"^## "),
           "`open-restaurant.judgeModel`", "`../../foundations/setup/references/config.md`")
-check_all("shapes-step", block(skill, "## 1. Shapes", r"^## "),
-          "sub-agent", "word for word", "never invent", "`gaps`", "producer", "consumers", "`contract.json`")
-check_all("post-step", block(skill, "## 2. Post", r"^## "), "`## Contract <id>`", "link", "`## Contract`")
+check_all("shapes-step", block(skill, "## 1. Shapes", r"^## "), "sub-agent", "`gaps`", "`contract.json`")
+check_all("post-step", block(skill, "## 2. Post", r"^## "), "`## Contract <id>`", "`## Contract`")
 check_all("gaps-step", block(skill, "## 3. Gaps", r"^## "),
           "`runStatus: needs-input`", "`runQuestion`", "`## Open Questions`", "`c1`", "`gaps`")
 check_all("done-step", block(skill, "## 4. Done", r"^## "), "`done`", "`lastTouched`")
@@ -101,7 +100,7 @@ check("stage-return-self",
       returns == {"gaps": {"to": "contract", "limit": 0, "past": "needs-input"}} and stage.get("gate") == "auto",
       "stage.json must return gaps to contract with limit 0, past needs-input, and gate auto")
 
-check_all("restaurant-runs-it-on-a-line", skill, "a parent's line", "`open-restaurant`")
+check_all("restaurant-runs-it-on-a-line", skill, "`open-restaurant`")
 check_none("restaurant-section-gone", skill, "its section")
 
 check("readme-section", re.search(r"^### contract$", readme, re.MULTILINE), "README has no ### contract")

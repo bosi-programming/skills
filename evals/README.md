@@ -41,6 +41,7 @@ python3 evals/scripts/run_scenarios.py --report-only
 - `with`: the prompt starts with `/<skill>`, and the runner adds the prefix when the prompt lacks it. `without`: the prefix is removed.
 - No `allow_tools`: read tools only. With `allow_tools`: those tools.
 - `{DATE}` and `{SANDBOX}` are filled in the prompt, `seed_files` and `file_exists` paths.
+- `"install": "tree"` installs the whole `skills/` tree as a plugin named `bosi` through `--plugin-dir`, so links like `../../foundations/setup/` resolve; the `with` arm then calls `/bosi:<skill>`. Use it for a skill that reads other skills' files.
 - `setup` is a list of shell steps run in the sandbox before the trial, such as building a git repo with a local bare remote. A failing step stops the trial.
 - A `shell` assertion runs `command` in the sandbox after the trial. It passes on exit 0, and on `contains` / `not_contains` against stdout when given. Use it to check what the skill did, not what it said: a commit header, a branch that was or was not pushed.
 - `gh` is always denied and runs logged out (`GH_CONFIG_DIR` points into the sandbox, token variables are dropped), so no trial can reach GitHub.

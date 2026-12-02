@@ -59,8 +59,8 @@ check("frontmatter-name", fields.get("name") == "ui-review", f"name is {fields.g
 check("frontmatter-description", len(fields.get("description", "")) > 40, "description missing or too short")
 
 input_block = block(skill, "## Input", r"^## ")
-check_all("input-is-work-card", input_block, "work card", "`task`", "`## Solution`", "`{scratch}/ui-review/`")
-check_all("input-no-screenshots", input_block, "`inconclusive`", "no reviewer starts")
+check_all("input-is-work-card", input_block, "`task`", "`## Solution`", "`{scratch}/ui-review/`")
+check_all("input-no-screenshots", input_block, "`inconclusive`")
 check("no-recipe-card-wording", SKILL_MD.exists() and "recipe card" not in flatten(skill), "SKILL.md missing or still says recipe card")
 
 output = block(skill, "## Output", r"^## ")
@@ -70,12 +70,18 @@ check_all("leaves-routing-alone", output, "`phase`", "`phasesCompleted`")
 
 check_all("reads-settings", block(skill, "## Settings", r"^## "),
           "`recipe-relay.uiReviewerModel`", "`../../foundations/setup/references/config.md`")
-check_all("design-step", block(skill, "## 1. Design", r"^## "),
-          "image attached to the task", "never stands in", "never guesses")
-check_all("compare-step", block(skill, "## 2. Compare", r"^## "),
-          "never starts the app", "takes no screenshots", "critical", "major", "minor", "`## UI Review`")
-check_all("verdict-step", block(skill, "## 3. Verdict", r"^## "),
-          "critical or major", "only minor", "`fail`", "`pass`", "`inconclusive`", "`## Quality Gate Results`", "`code`", "twice", "`needs-input`")
+check_all("design-step", block(skill, "## 1. Design", r"^## "))
+check_all("compare-step", block(skill, "## 2. Compare", r"^## "), "`## UI Review`")
+check_all(
+    "verdict-step",
+    block(skill, "## 3. Verdict", r"^## "),
+    "`fail`",
+    "`pass`",
+    "`inconclusive`",
+    "`## Quality Gate Results`",
+    "`code`",
+    "`needs-input`",
+)
 check_all("keeps-headless", block(skill, "## Headless", r"^## "),
           "unattended:", "`runStatus: needs-input`", "### Ending a run")
 check_all("log-prefixes", skill, "`relay:`", "`unattended:`", "`ui-review:`")

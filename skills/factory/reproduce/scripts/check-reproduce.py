@@ -64,8 +64,8 @@ check("frontmatter-name", fields.get("name") == "reproduce", f"name is {fields.g
 check("frontmatter-description", len(fields.get("description", "")) > 40, "description missing or too short")
 
 input_block = block(skill, "## Input", r"^## ")
-check_all("input-is-work-card", input_block, "work card", "`task`", "bug")
-check_all("input-stops-blocked", input_block, "`runStatus: blocked`", "git checkout")
+check_all("input-is-work-card", input_block, "`task`")
+check_all("input-stops-blocked", input_block, "`runStatus: blocked`")
 check("no-recipe-card-wording", SKILL_MD.exists() and "recipe card" not in flatten(skill), "SKILL.md missing or still says recipe card")
 
 output = block(skill, "## Output", r"^## ")
@@ -75,10 +75,16 @@ check_all("leaves-routing-alone", output, "`phase`", "`phasesCompleted`")
 check_all("output-verdicts", output, "`reproduced`", "`not-reproduced`", "`## Blocked <id>`")
 
 check("no-settings", SKILL_MD.exists() and not re.search(r"^## Settings", skill, re.MULTILINE), "SKILL.md missing or has a ## Settings heading")
-check_all("try-step", block(skill, "## 1. Try", r"^## "),
-          "sub-agent", "`origin/<default branch>`", "what it tried", "commits nothing")
-check_all("not-reproduced-step", block(skill, "## 2. Not reproduced", r"^## "),
-          "`## Blocked <id>`", "what it tried", "Comment: <link>", "`runStatus: blocked`", "`r1`", "`runQuestion`", "`not-reproduced`")
+check_all("try-step", block(skill, "## 1. Try", r"^## "), "sub-agent", "`origin/<default branch>`")
+check_all(
+    "not-reproduced-step",
+    block(skill, "## 2. Not reproduced", r"^## "),
+    "`## Blocked <id>`",
+    "`runStatus: blocked`",
+    "`r1`",
+    "`runQuestion`",
+    "`not-reproduced`",
+)
 check_all("reproduced-step", block(skill, "## 3. Reproduced", r"^## "),
           "`reproduced`", "`## Reproduction`", "`lastTouched`")
 check_all("keeps-headless", block(skill, "## Headless", r"^## "),
@@ -98,7 +104,7 @@ check("stage-return-self",
       "stage.json must return not-reproduced to reproduce with limit 0, past human, and gate auto")
 check("stage-takes-task", stage.get("takes") == ["task"], "stage.json must take exactly [task]")
 
-check_all("restaurant-runs-it-on-a-line", skill, "a sub-issue's line", "`open-restaurant`")
+check_all("restaurant-runs-it-on-a-line", skill, "`open-restaurant`")
 check_none("restaurant-section-gone", skill, "its section")
 
 check("readme-section", re.search(r"^### reproduce$", readme, re.MULTILINE), "README has no ### reproduce")

@@ -7,7 +7,7 @@
         "scripts/check-a11y-check.py",
         "stage.json"
       ],
-      "version": "a53eca2e75d2"
+      "version": "3cd73fb9652f"
     },
     {
       "name": "better-code-review",
@@ -22,7 +22,7 @@
         "scripts/check-slack.py",
         "scripts/check-tests-axis.py"
       ],
-      "version": "c0de7d970c35"
+      "version": "41130e834447"
     },
     {
       "name": "code-standards",
@@ -35,7 +35,7 @@
         "Typescript/Imports.md",
         "scripts/check-tooling-rule.py"
       ],
-      "version": "76e1b4237de2"
+      "version": "66a44d424772"
     },
     {
       "name": "review-fix",
@@ -44,7 +44,7 @@
         "scripts/check-review-fix.py",
         "stage.json"
       ],
-      "version": "e62632bfaca6"
+      "version": "5934e8628c27"
     },
     {
       "name": "security-review",
@@ -54,7 +54,7 @@
         "scripts/check-security-review.py",
         "stage.json"
       ],
-      "version": "f35b3d50423b"
+      "version": "646fc09378da"
     },
     {
       "name": "ui-review",
@@ -63,7 +63,7 @@
         "scripts/check-ui-review.py",
         "stage.json"
       ],
-      "version": "adc82f39364d"
+      "version": "f9430a17f134"
     }
   ]
 }

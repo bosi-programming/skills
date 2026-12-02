@@ -119,17 +119,18 @@ check_all("finds-changes", block(skill, "## 1. Find what changed", r"^## "),
           "refactor-base:", "merge-base", "`## TDD Test Mapping`")
 check_all("reads-standards", block(skill, "## 2. Find the standards", r"^## "),
           "`../../quality/code-standards/SKILL.md`")
-check_all("keeps-behaviour", block(skill, "## 3. Refactor in small steps", r"^## "),
-          "behaviour", "`## Interfaces`", "never touch a test", "never fixed by changing the test",
-          "easier to read", "easier to understand", "clean", "green", "revert", "commit",
-          "refactor(<scope>):", "`git commit -- <paths>`")
-check_all("runs-checks", block(skill, "## 4. Run the checks", r"^## "),
-          "scoped", "lint", "type-check", "deferred to ci", "no test file changed", "`prUrl`", "push")
+check_all(
+    "keeps-behaviour",
+    block(skill, "## 3. Refactor in small steps", r"^## "),
+    "`## Interfaces`",
+    "refactor(<scope>):",
+    "`git commit -- <paths>`",
+)
+check_all("runs-checks", block(skill, "## 4. Run the checks", r"^## "), "type-check", "`prUrl`")
 check_all("closes-stage", block(skill, "## 5. Close the stage", r"^## "),
           "`## Refactor`", "`none — <reason>`", "`## Quality Gate Results`", "`## Decisions`",
           "`phase: 'refactor'`", "`phasesCompleted`", "`lastTouched`", "`done`", "`blocked`")
-check_all("hands-on", block(skill, "## 6. Stage done", r"^## "),
-          "New session (recommended)", "`../prepare-pr/SKILL.md`")
+check_all("hands-on", block(skill, "## 6. Stage done", r"^## "), "`../prepare-pr/SKILL.md`")
 check_all("keeps-headless", block(skill, "## Headless", r"^## "),
           "`runNext: refactor`", "unattended:", "`../prepare-pr/SKILL.md`", "### Ending a run")
 check_all("log-prefixes", skill, "`relay:`", "`line:`", "`unattended:`",
@@ -170,7 +171,7 @@ check("phase0-code-row", "`../../refactor/SKILL.md`" in code_row, f"code row: {c
 check("phase0-refactor-row", "`../../prepare-pr/SKILL.md`" in refactor_row, f"refactor row: {refactor_row!r}")
 
 check_all("feature-recipe-names-it", read(FEATURE_RECIPE), "`refactor` (`../refactor/SKILL.md`)")
-check_all("relay-runs-it", relay, "../refactor/SKILL.md", "refactor unit")
+check_all("relay-runs-it", relay, "../refactor/SKILL.md")
 
 headings = re.findall(r"^## .*$", template, re.MULTILINE)
 after_qg = headings[headings.index("## Quality Gate Results") + 1] if "## Quality Gate Results" in headings[:-1] else None

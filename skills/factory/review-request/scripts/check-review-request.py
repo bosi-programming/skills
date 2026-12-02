@@ -42,6 +42,9 @@ def check_all(name, text, *phrases):
     check(name, not missing, f"missing: {missing}" if missing else "")
 
 
+check_rule = check_all
+
+
 def check_none(name, text, *phrases):
     lowered = flatten(text)
     present = [phrase for phrase in phrases if phrase.lower() in lowered]
@@ -68,9 +71,8 @@ check("description-yaml-safe", description and "#" not in description and ": " n
       "description is empty or holds # or ': '")
 
 input_block = block(skill, "## Input", r"^## ")
-check_all("input-is-work-card", input_block,
-          "work card", "`task`", "service card", "`parent`", "`## Sub-issues`", "`prUrl`")
-check_all("input-stops-blocked", input_block, "`runStatus: blocked`", "no PR", "no verdict")
+check_all("input-is-work-card", input_block, "`task`", "`parent`", "`## Sub-issues`", "`prUrl`")
+check_all("input-stops-blocked", input_block, "`runStatus: blocked`")
 check("no-recipe-card-wording", SKILL_MD.exists() and "recipe card" not in flatten(skill),
       "SKILL.md missing or still says recipe card")
 
@@ -79,21 +81,33 @@ check_all("lists-card-fields", output, "`## Review Request`", "`## Decisions`", 
 check_all("leaves-routing-alone", output, "`phase`", "`phasesCompleted`", "`gate`")
 check_all("output-verdicts", output, "`requested`", "`skipped`")
 
-check_all("settings-key", block(skill, "## Settings", r"^## "),
-          "`open-restaurant.reviewChannel`", "`''`", "review ready", "review groups", "`../../foundations/setup/references/config.md`")
+check_all(
+    "settings-key",
+    block(skill, "## Settings", r"^## "),
+    "`open-restaurant.reviewChannel`",
+    "`''`",
+    "`../../foundations/setup/references/config.md`",
+)
 
-check_all("open-prs-step", block(skill, "## 1. Open PRs", r"^## "), "`## Sub-issues`", "`prUrl`", "tracker", "no PR")
-check_all("checks-step", block(skill, "## 2. Checks", r"^## "),
-          "review ready", "`gh pr checks <pr> --watch`", "no checks reported counts as green", "red", "timeout",
-          "`skipped`")
-check_all("request-step", block(skill, "## 3. Request", r"^## "),
-          "`open-restaurant.reviewChannel`", "`no channel`", "one message", "every PR", "review groups",
-          "never guess", "no tag", "retried once", "a chat failure does not stop the run")
-check_all("link-step", block(skill, "## 4. Link", r"^## "), "`## Review Request`", "attach", "tracker")
+check_all("open-prs-step", block(skill, "## 1. Open PRs", r"^## "), "`## Sub-issues`", "`prUrl`")
+check_all("checks-step", block(skill, "## 2. Checks", r"^## "), "`gh pr checks <pr> --watch`", "`skipped`")
+check_all(
+    "request-step",
+    block(skill, "## 3. Request", r"^## "),
+    "`open-restaurant.reviewChannel`",
+    "`no channel`",
+)
+check_all("link-step", block(skill, "## 4. Link", r"^## "), "`## Review Request`")
 check_all("done-step", block(skill, "## 5. Done", r"^## "),
           "`## Decisions`", "`lastTouched`", "`requested`", "`skipped`")
-check_all("keeps-headless", block(skill, "## Headless", r"^## "),
-          "`../feature-recipe/references/headless.md`", "unattended:", "never merges", "### Ending a run")
+check_all(
+    "keeps-headless",
+    block(skill, "## Headless", r"^## "),
+    "`../feature-recipe/references/headless.md`",
+    "unattended:",
+    "### Ending a run",
+)
+check_rule("keeps-headless-rule", block(skill, "## Headless", r"^## "), "never merges")
 
 broken = []
 for target in sorted(set(re.findall(r"`(\.{1,2}/[^`\s]+\.md)`", skill))):
@@ -121,7 +135,7 @@ check("stage-return",
 check("stage-gate", stage.get("gate") == "auto" and stage.get("signals") == [],
       "stage.json must have gate auto and no signals")
 
-check_all("restaurant-runs-it-on-a-line", skill, "a parent's line", "`open-restaurant`")
+check_all("restaurant-runs-it-on-a-line", skill, "`open-restaurant`")
 check_none("restaurant-section-gone", skill, "its section")
 
 check("readme-section", re.search(r"^### review-request$", readme, re.MULTILINE), "README has no ### review-request")

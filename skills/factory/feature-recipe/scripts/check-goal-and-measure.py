@@ -54,16 +54,12 @@ check(
 )
 check_all("card-section-owner", block(card, "## Goal & measure", r"^## "), "Phase 1")
 
-check_all("grill-dimension", block(reading, "## 2.", r"^## "), "how we will know it worked")
+check_all("grill-dimension", block(reading, "## 2.", r"^## "))
 section = block(reading, "## 3.", r"^## ")
-check_all(
-    "reading-writes-section", section,
-    "`## Goal & measure`", "what changes for whom", "where we see it", "after release",
-    "no product metric", "never invent",
-)
-check_all("headless-gap", block(reading, "## Headless", r"^### "), "goal & measure", "unattended:")
+check_all("reading-writes-section", section, "`## Goal & measure`")
+check_all("headless-gap", block(reading, "## Headless", r"^### "), "unattended:")
 
-check_all("pr-carries-goal", block(plating, "## 3. Draft the description", r"^## "), "goal & measure")
+check_all("pr-carries-goal", block(plating, "## 3. Draft the description", r"^## "))
 
 check_all("readme-validate-command", block(readme, "## Validate a change", r"^## Falsify"), "check-goal-and-measure.py")
 

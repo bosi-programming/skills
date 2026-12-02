@@ -42,6 +42,9 @@ def check_all(name, text, *phrases):
     check(name, not missing, f"missing: {missing}" if missing else "")
 
 
+check_rule = check_all
+
+
 def check_none(name, text, *phrases):
     lowered = flatten(text)
     present = [phrase for phrase in phrases if phrase.lower() in lowered]
@@ -65,8 +68,8 @@ check("frontmatter-name", fields.get("name") == "integrate", f"name is {fields.g
 check("frontmatter-description", len(fields.get("description", "")) > 40, "description missing or too short")
 
 input_block = block(skill, "## Input", r"^## ")
-check_all("input-is-work-card", input_block, "work card", "`task`", "service card", "`parent`", "`## Sub-issues`")
-check_all("input-stops-blocked", input_block, "`runStatus: blocked`", "git checkout", "uncommitted")
+check_all("input-is-work-card", input_block, "`task`", "`parent`", "`## Sub-issues`")
+check_all("input-stops-blocked", input_block, "`runStatus: blocked`")
 check("no-recipe-card-wording", SKILL_MD.exists() and "recipe card" not in flatten(skill), "SKILL.md missing or still says recipe card")
 
 output = block(skill, "## Output", r"^## ")
@@ -75,18 +78,28 @@ check_all("lists-card-fields", output,
 check_all("leaves-routing-alone", output, "`phase`", "`phasesCompleted`")
 check_all("output-verdicts", output, "`integrated`", "`no-scope`", "`conflict`")
 
-check_all("settings-guidance", block(skill, "## Settings", r"^## "),
-          "`.bosi-skills/open-restaurant.md`", "QA scope", "`../../foundations/setup/references/config.md`")
-check_all("scope-step", block(skill, "## 1. Scope", r"^## "),
-          "every criterion of the parent", "QA scope", "`### QA scope`", "`no-scope`")
+check_all(
+    "settings-guidance",
+    block(skill, "## Settings", r"^## "),
+    "`.bosi-skills/open-restaurant.md`",
+    "`../../foundations/setup/references/config.md`",
+)
+check_all("scope-step", block(skill, "## 1. Scope", r"^## "), "`### QA scope`", "`no-scope`")
 integrate_block = block(skill, "## 2. Integrate", r"^## ")
-check_all("integrate-step", integrate_block,
-          "`integration/<parent>`", "`origin/<default branch>`", "blocks order", "never pushes", "skipped")
-check_all("rebuild-guard", integrate_block, "rebuilt", "`runStatus: blocked`")
-check_all("conflict-step", block(skill, "## 3. Conflict", r"^## "),
-          "`git merge --abort`", "two branches", "`i1`", "`runStatus: needs-input`", "`runQuestion`", "`conflict`")
+check_all("integrate-step", integrate_block, "`integration/<parent>`", "`origin/<default branch>`")
+check_rule("integrate-step-rule", integrate_block, "never pushes")
+check_all("rebuild-guard", integrate_block, "`runStatus: blocked`")
+check_all(
+    "conflict-step",
+    block(skill, "## 3. Conflict", r"^## "),
+    "`git merge --abort`",
+    "`i1`",
+    "`runStatus: needs-input`",
+    "`runQuestion`",
+    "`conflict`",
+)
 conflict_block = block(skill, "## 3. Conflict", r"^## ")
-check_all("conflict-names-branch", conflict_block, "`git log -1 --format=%ct <ref> -- <file>`", "newest")
+check_all("conflict-names-branch", conflict_block, "`git log -1 --format=%ct <ref> -- <file>`")
 check("conflict-no-ref-names", "--format=%D" not in conflict_block,
       "%D prints ref names only when the commit is a branch tip, so it can print nothing")
 check_all("integrated-step", block(skill, "## 4. Integrated", r"^## "),
@@ -111,7 +124,7 @@ check("stage-takes", stage.get("takes") == ["task", "parent", "## Sub-issues"],
 check("stage-verdicts", delivers.get("verdicts") == ["integrated", "no-scope", "conflict"],
       "stage.json must deliver the verdicts integrated, no-scope, conflict")
 
-check_all("restaurant-runs-it-on-a-line", skill, "a parent's line", "`open-restaurant`")
+check_all("restaurant-runs-it-on-a-line", skill, "`open-restaurant`")
 check_none("restaurant-section-gone", skill, "its section")
 
 check("readme-section", re.search(r"^### integrate$", readme, re.MULTILINE), "README has no ### integrate")

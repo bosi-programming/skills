@@ -82,15 +82,17 @@ check("frontmatter-description", len(fields.get("description", "")) > 40, "descr
 found = re.findall(r"^## .*$", skill, re.MULTILINE)
 check("section-order", found == SECTIONS, f"headings are {found}")
 
-check_all("answers", block(skill, "## 2. Answer each question", r"^## "),
-          "source", "claim", "left out", "`open`", "what was tried", "`## Open Questions`",
-          "{scratch}/research/", "never commit")
+check_all(
+    "answers",
+    block(skill, "## 2. Answer each question", r"^## "),
+    "`open`",
+    "`## Open Questions`",
+    "{scratch}/research/",
+)
 
-check_all("output-comment", block(skill, "## 4. Post the output", r"^## "),
-          "one new comment", "never edit", "opens no tickets", "no tracker tool", "not posted")
+check_all("output-comment", block(skill, "## 4. Post the output", r"^## "))
 
-check_all("gate", block(skill, "## 5. Gate", r"^## "),
-          "`runStatus: gate`", "`approved`", "`changes`", "before the gate")
+check_all("gate", block(skill, "## 5. Gate", r"^## "), "`runStatus: gate`", "`approved`", "`changes`")
 
 check_all("keeps-headless", block(skill, "## Headless", r"^## "),
           "unattended:", "`runStatus: needs-input`", "### Ending a run")

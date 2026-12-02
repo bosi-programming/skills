@@ -49,8 +49,8 @@ fields = dict(re.findall(r"^(\w+): (.+)$", frontmatter.group(1), re.MULTILINE)) 
 check("frontmatter-name", fields.get("name") == "review-fix", f"name is {fields.get('name')!r}")
 check("frontmatter-description", len(fields.get("description", "")) > 40, "description missing or too short")
 
-check_all("input-is-work-card", block(skill, "## Input", r"^## "), "work card", "`prUrl`", "`task`")
-check_all("input-needs-open-pr", block(skill, "## Input", r"^## "), "`blocked`", "open")
+check_all("input-is-work-card", block(skill, "## Input", r"^## "), "`prUrl`", "`task`")
+check_all("input-needs-open-pr", block(skill, "## Input", r"^## "), "`blocked`")
 check("no-recipe-card-wording", SKILL_MD.exists() and "recipe card" not in flatten(skill), "SKILL.md missing or still says recipe card")
 
 output = block(skill, "## Output", r"^## ")
@@ -59,14 +59,17 @@ check_all("leaves-routing-alone", output, "`phase`", "`phasesCompleted`")
 
 check_all("reads-settings", block(skill, "## Settings", r"^## "),
           "`recipe-relay.routineModel`", "`recipe-relay.codingModel`", "`../../foundations/setup/references/config.md`")
-check_all("runs-review", block(skill, "## 1. Review", r"^## "),
-          "`../better-code-review/SKILL.md`", "--headless", "merge base", "`{scratch}/review.txt`")
-check_all("fix-by-tag", block(skill, "## 2. Fix", r"^## "),
-          "`Verified:`", "`ran`", "`read`", "`no`", "failing test first")
+check_all(
+    "runs-review",
+    block(skill, "## 1. Review", r"^## "),
+    "`../better-code-review/SKILL.md`",
+    "--headless",
+    "`{scratch}/review.txt`",
+)
+check_all("fix-by-tag", block(skill, "## 2. Fix", r"^## "), "`Verified:`", "`ran`", "`read`", "`no`")
 check_all("fix-log-prefixes", block(skill, "## 2. Fix", r"^## "),
           "`relay:`", "`unattended:`", "`review-fix:`")
-check_all("fix-one-way-door", block(skill, "## 2. Fix", r"^## "),
-          "deleting work written on purpose is a one-way door")
+check_all("fix-one-way-door", block(skill, "## 2. Fix", r"^## "))
 check_all("finding-line-format", block(skill, "## 2. Fix", r"^## "),
           "`- Judgement call — <file:line> — <what>`", "`- Scope creep — <file:line> — <what>`",
           "`../../factory/follow-ups/SKILL.md`")

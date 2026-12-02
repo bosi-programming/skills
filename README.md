@@ -514,6 +514,8 @@ node --test 'skills/architecture/uml/scripts/*.test.mjs'
 python3 skills/factory/feature-recipe/scripts/check-headless-contract.py
 python3 opencode/build-index.py --check
 python3 opencode/test_build_index.py
+python3 scripts/check-checkers.py
+python3 scripts/test_check_checkers.py
 python3 skills/architecture/architecture-rules/scripts/check-architecture-rules.py
 python3 skills/architecture/architecture-rules/scripts/test_import_graph.py
 python3 skills/quality/better-code-review/scripts/check-headless.py

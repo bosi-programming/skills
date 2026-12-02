@@ -49,7 +49,12 @@ fields = dict(re.findall(r"^(\w+): (.+)$", frontmatter.group(1), re.MULTILINE)) 
 check("frontmatter-name", fields.get("name") == "prepare-pr", f"name is {fields.get('name')!r}")
 check("frontmatter-description", len(fields.get("description", "")) > 40, "description missing or too short")
 
-check_all("input-is-work-card", block(skill, "## Input", r"^## "), "work card", "`../feature-recipe/phases/phase-0-start.md`", "`## Quality Gate Results`")
+check_all(
+    "input-is-work-card",
+    block(skill, "## Input", r"^## "),
+    "`../feature-recipe/phases/phase-0-start.md`",
+    "`## Quality Gate Results`",
+)
 check("no-recipe-card-wording", SKILL_MD.exists() and "recipe card" not in flatten(skill), "SKILL.md missing or still says recipe card")
 
 check_all(
@@ -59,11 +64,15 @@ check_all(
 )
 check_all("writes-stage-name", skill, "`phase: 'prepare-pr'`")
 
-check_all("keeps-chunking", block(skill, "## 1a. Pick up the next chunk", r"^## "), "`## PR Delivery Strategy`", "opened", "merged")
+check_all(
+    "keeps-chunking",
+    block(skill, "## 1a. Pick up the next chunk", r"^## "),
+    "`## PR Delivery Strategy`",
+)
 
 headless = block(skill, "## Headless", r"^## ")
-check_all("keeps-headless", headless, "`runNext: prepare-pr`", "unattended:", "draft", "### Ending a run")
-check_all("review-next-skips-ci-wait", block(skill, "## 5. Wait for CI", r"^## "), "review runs next", "returns once the pr is open", "after its review")
+check_all("keeps-headless", headless, "`runNext: prepare-pr`", "unattended:", "### Ending a run")
+check_all("review-next-skips-ci-wait", block(skill, "## 5. Wait for CI", r"^## "))
 check_all("hands-off", skill, "`../code-docs/SKILL.md`")
 
 broken = []

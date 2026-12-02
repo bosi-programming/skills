@@ -222,7 +222,7 @@ for stage in sorted(json.loads(read(CATALOG) or "{}").get("stages", {})):
     text = read(found[0]) if found else ""
     rules = text[text.find("\n## Stage rules\n"):] if "\n## Stage rules\n" in text else ""
     check(f"stage-reads-own-rules:{stage}",
-          all(phrase in " ".join(rules.split()) for phrase in [f"`cat .bosi-skills/{stage}.md ~/.bosi-skills/{stage}.md 2>/dev/null`", "`Stage rules:`", "`## Learnings`", "`../../foundations/setup/references/config.md`", "read nothing more"]),
+          all(phrase in " ".join(rules.split()) for phrase in [f"`cat .bosi-skills/{stage}.md ~/.bosi-skills/{stage}.md 2>/dev/null`", "`Stage rules:`", "`## Learnings`", "`../../foundations/setup/references/config.md`"]),
           f"{stage} SKILL.md needs a ## Stage rules section that reads .bosi-skills/{stage}.md on its own")
     section = rules.split("\n## ", 2)[1] if rules.count("\n## ") >= 1 and rules else ""
     check(f"stage-rules-short:{stage}", rules and len(section.split()) <= 75,

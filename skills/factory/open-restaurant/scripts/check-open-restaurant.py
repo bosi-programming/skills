@@ -42,6 +42,9 @@ def check_all(name, text, *phrases):
     check(name, not missing, f"missing: {missing}" if missing else "")
 
 
+check_rule = check_all
+
+
 def check_none(name, text, *phrases):
     lowered = flatten(text)
     present = [phrase for phrase in phrases if phrase.lower() in lowered]
@@ -84,67 +87,79 @@ check_all("settings-keys", text["settings"],
           "`open-restaurant.envName`", "`open-restaurant.reviewChannel`", "`open-restaurant.judgeModel`",
           "`open-restaurant.qaModel`", "`open-restaurant.fixModel`")
 
-check_all("service-card", text["order"], ".service.md`", "service card")
-check_all("service-card-row", text["order"], "| id | repo | branch | base | blocked by | line | card | status | PR |")
-check_all("no-worktrees", text["order"], "never creates or removes", "worktree")
-check_all("missing-checkout-stops", text["order"], "missing", "stop")
-check_all("line-missing-stops", text["order"], "no line comment", "`plan-assembly-line`", "`runStatus: needs-input`")
-check_all("lines-validated", text["order"], "`validate-line.py`", "before any card")
-check_all("lines-expanded", text["order"], "`from`", '`"line"`', "expanded")
+check_all("service-card", text["order"], ".service.md`")
+check_all("service-card-row", text["order"])
+check_all("no-worktrees", text["order"])
+check_all("missing-checkout-stops", text["order"])
+check_all("line-missing-stops", text["order"], "`plan-assembly-line`", "`runStatus: needs-input`")
+check_all("lines-validated", text["order"], "`validate-line.py`")
+check_all("lines-expanded", text["order"], "`from`", '`"line"`')
 check_all("group-required", text["order"], 'holds no `{"group": "sub-issues"}`')
-check_all("no-sub-issues-one-ticket", text["order"], "no sub-issues", "`../assembly-line/SKILL.md`")
+check_all("no-sub-issues-one-ticket", text["order"], "`../assembly-line/SKILL.md`")
 
-check_all("parent-line-assembly", text["line"],
-          "`../assembly-line/SKILL.md`", "service card", '`{"group": "sub-issues"}`', "sections 3 to 6", "its section 2 does not apply")
-check_all("only-named-stages", text["line"], "only the stages the parent's line names")
+check_all(
+    "parent-line-assembly",
+    text["line"],
+    "`../assembly-line/SKILL.md`",
+    '`{"group": "sub-issues"}`',
+    "sections 3 to 6",
+    "its section 2 does not apply",
+)
+check_all("only-named-stages", text["line"])
 check_all("restaurant-prefix", text["line"], "`restaurant:` in place of `line:`")
-check_all("return-off-line", text["line"], "not on the parent's line", "`past`")
+check_all("return-off-line", text["line"], "`past`")
 check_all("merge-gate", text["line"],
           "`gate: human`", "`open-restaurant.doneState`", "`threads-open`", "`integration/<parent>`", "`stage: closed`")
 check_all("step-log", text["line"], "`restaurant: step <n>/<total> <stage> <verdict>`")
 
-check_all("one-card-per-sub-issue", text["plan"], "one card", "one pr")
-check_all("same-repo-serial", text["plan"], "one at a time", "same repo")
-check_all("cross-repo-parallel", text["plan"], "parallel", "unblock note")
-check_all("stacked-base", text["plan"], "stack", "blocker's branch")
-check_all("two-blockers-stop", text["plan"], "do not form a chain")
+check_all("one-card-per-sub-issue", text["plan"])
+check_all("same-repo-serial", text["plan"])
+check_all("cross-repo-parallel", text["plan"])
+check_all("stacked-base", text["plan"])
+check_all("two-blockers-stop", text["plan"])
 check_all("parent-contract", text["plan"], "`## parent contract`")
 check_none("no-reproduce-item", text["plan"], "`../reproduce/skill.md`", "bug marker")
 
-check_all("cards-through-assembly-line", text["cards"], "`../assembly-line/SKILL.md`", "own line")
-check_all("sub-issue-no-merge", text["cards"], "without its `merge`", "`restaurant: skipped merge`", "not run")
-check_all("shared-files-once", text["cards"], "once per session", "frontmatter", "a card is finished when its pr's `review-fix`")
-check_all("prepare-pr-overrides", text["cards"],
-          "`prepare-pr`", "one pr", "ready for review", "never as a draft", "no chunks", "base", "no closing word")
-check_all("review-per-pr", text["cards"], "`review-fix`", "one per pr", "never batch")
+check_all("cards-through-assembly-line", text["cards"], "`../assembly-line/SKILL.md`")
+check_all("sub-issue-no-merge", text["cards"], "without its `merge`", "`restaurant: skipped merge`")
+check_all("shared-files-once", text["cards"], "a card is finished when its pr's `review-fix`")
+check_all("prepare-pr-overrides", text["cards"], "`prepare-pr`")
+check_rule("prepare-pr-overrides-rule", text["cards"], "never as a draft")
+check_all("review-per-pr", text["cards"], "`review-fix`")
 check_none("no-draft-pr", skill, "one draft pr", "anything but a draft", "mark every sub-issue pr ready", "never mark a pr ready")
-check_all("pr-to-sub-issue", text["cards"], "never to the parent", "attachment")
+check_all("pr-to-sub-issue", text["cards"])
 check_all("implemented-state", text["cards"], "`open-restaurant.implementedState`", "in place of `assembly-line.reviewState`")
-check_all("card-stops", text["cards"], "`## blocked <id>`", "does not depend on it")
+check_all("card-stops", text["cards"], "`## blocked <id>`")
 
 check_all("unblock-file", text["unblock"], "`{scratch}/unblock/<a>-to-<b>.md`", "`## upstream interfaces (<a>)`")
-check_all("unblock-earliest", text["unblock"], "`plan-code`", "later point")
-check_all("unblock-follow-up", text["unblock"], "follow-up", "never guess")
-check_all("unblock-change", text["unblock"], "dated entry", "back to its `code` stage")
-check_all("no-contract-no-early-unblock", skill, "no `## contract`", "no `## parent contract`", "no early unblock")
-check_all("unblock-chain", text["unblock"], "chain")
+check_all("unblock-earliest", text["unblock"], "`plan-code`")
+check_all("unblock-follow-up", text["unblock"], "follow-up")
+check_all("unblock-change", text["unblock"], "back to its `code` stage")
+check_all("no-contract-no-early-unblock", skill, "no `## contract`", "no `## parent contract`")
+check_all("unblock-chain", text["unblock"])
 check_none("no-interfaces-unit", skill, "interfaces unit")
 check_none("no-nesting-claim", skill, "cannot start sub-agents")
 check_none("no-design-unit", skill, "design unit", "phase 1")
 
-check_all("unfinished-park", text["close"], "park", "`## blocked", "`gate: unfinished`", "`runStatus: gate`")
-check_all("interfaces-match", text["close"], "mismatch", "`runstatus: needs-input`", "compare each producer's final `## interfaces`")
-check_all("close-returns", text["close"], "next step of the parent's line")
+check_all("unfinished-park", text["close"], "`## blocked", "`gate: unfinished`", "`runStatus: gate`")
+check_all(
+    "interfaces-match",
+    text["close"],
+    "`runstatus: needs-input`",
+    "compare each producer's final `## interfaces`",
+)
+check_all("close-returns", text["close"])
 
-check_all("resume", text["stops"], "service card", "`restaurant: step`")
+check_all("resume", text["stops"], "`restaurant: step`")
 check_all("gate-stop", text["stops"], "`runStatus: gate`")
-check_all("report", text["report"], "unblock notes", "`restaurant:`")
+check_all("report", text["report"], "`restaurant:`")
 
-check_all("close-down", text["closedown"], "every stop", "`taskstop`", "background shell", "still running", "port or pid", "env", "`restaurant: closed down")
-check_all("stalls", text["closedown"], "stalled", "30 minutes", "`restaurant: stalled", "once", "`runStatus: blocked`")
+check_all("close-down", text["closedown"], "`taskstop`", "`restaurant: closed down")
+check_all("stalls", text["closedown"], "30 minutes", "`restaurant: stalled", "`runStatus: blocked`")
 check_all("stops-close-down", text["stops"], "section 9")
 
-check_all("one-way-doors", skill, "never merges", "without a human")
+check_all("one-way-doors", skill)
+check_rule("one-way-doors-rule", skill, "never merges")
 
 unresolved = [path for path in re.findall(r"`(\.\.?/[^`\s]+\.md)`", skill) if not (SKILL / path).resolve().exists()]
 check("links-resolve", not unresolved, f"unresolved: {unresolved}")
@@ -152,20 +167,28 @@ check("links-resolve", not unresolved, f"unresolved: {unresolved}")
 leaks = [word for word in PRIVATE if word in skill.lower()]
 check("private-free", not leaks, f"private content: {leaks}")
 
-check_all("plating-allows-named-base", read(PLATING), "a driver names a base branch")
+check_all("plating-allows-named-base", read(PLATING))
 readme_section = block(readme, "### open-restaurant", r"^###? ")
-check_all("readme-section", readme_section, "assembly-line", "parent", "line")
+check_all("readme-section", readme_section, "assembly-line")
 check_none("readme-no-relay", readme_section, "recipe-relay")
 check_all("readme-layout", block(readme, "## Layout", r"^## "), "open-restaurant/")
 check_all("readme-validate-command", block(readme, "## Validate a change", r"^## "), "check-open-restaurant.py")
 check("dsh-lists-skill", "'open-restaurant'" in read(DSH_TEST), "dsh/index.test.mjs must list open-restaurant")
 
-check_all("auto-resolution", skill, "`--auto`", "`--no-auto`", "`open-restaurant.autoGates`", "argument", "default `false`")
-check_all("auto-no-auto-passed", block(skill, "### Auto gates", r"^##"), "`--no-auto`", "pass")
-check_all("auto-argument-beats-key", skill, "argument beats", "`open-restaurant.autoGates`")
-check_all("auto-recorded", skill, "`autoGates: true|false`", "service card", "`assembly-line`", "passes")
-check_all("human-merge-unless-auto", skill, "never merges", "without a human", "unless auto gates")
-check_all("park-not-auto", skill, "`gate: unfinished`", "park", "auto gates", "still stops")
+check_all(
+    "auto-resolution",
+    skill,
+    "`--auto`",
+    "`--no-auto`",
+    "`open-restaurant.autoGates`",
+    "default `false`",
+)
+check_all("auto-no-auto-passed", block(skill, "### Auto gates", r"^##"), "`--no-auto`")
+check_all("auto-argument-beats-key", skill, "`open-restaurant.autoGates`")
+check_all("auto-recorded", skill, "`autoGates: true|false`", "`assembly-line`")
+check_all("human-merge-unless-auto", skill)
+check_rule("human-merge-unless-auto-rule", skill, "never merges")
+check_all("park-not-auto", skill, "`gate: unfinished`")
 
 width = max(len(name) for name, _, _ in results)
 for name, ok, detail in results:

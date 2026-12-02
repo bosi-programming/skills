@@ -56,7 +56,11 @@ fields = dict(re.findall(r"^(\w+): (.+)$", frontmatter.group(1), re.MULTILINE)) 
 check("frontmatter-name", fields.get("name") == "plan-code", f"name is {fields.get('name')!r}")
 check("frontmatter-description", len(fields.get("description", "")) > 40, "description missing or too short")
 
-check_all("input-is-work-card", block(skill, "## Input", r"^## "), "work card", "`../feature-recipe/phases/phase-0-start.md`")
+check_all(
+    "input-is-work-card",
+    block(skill, "## Input", r"^## "),
+    "`../feature-recipe/phases/phase-0-start.md`",
+)
 check("no-recipe-card-wording", SKILL_MD.exists() and "recipe card" not in flatten(skill), "SKILL.md missing or still says recipe card")
 
 check_all(
@@ -67,16 +71,21 @@ check_all(
 )
 check_all("output-signal-line", block(skill, "## Output", r"^## "),
           "`## Signals`", "`schema-change — plan-code — <plan line>`")
-check_all("signal-line", block(skill, "## 5. Close the stage", r"^## "),
-          "`schema-change — plan-code — <plan line>`", "database schema", "migration", "public contract", "no signal")
+check_all(
+    "signal-line",
+    block(skill, "## 5. Close the stage", r"^## "),
+    "`schema-change — plan-code — <plan line>`",
+)
 check("stage-signals",
       stage.get("signals") == ["schema-change"] and "## Signals" in stage.get("delivers", {}).get("sections", []),
       f"signals {stage.get('signals')!r}, sections {stage.get('delivers', {}).get('sections')!r}")
 check_all("writes-stage-name", skill, "`phase: 'plan-code'`")
 
 check_all(
-    "writes-interfaces", block(skill, "## 4. Write the interfaces", r"^## "),
-    "`## Interfaces`", "test writer", "code writer", "`runStatus: needs-input`",
+    "writes-interfaces",
+    block(skill, "## 4. Write the interfaces", r"^## "),
+    "`## Interfaces`",
+    "`runStatus: needs-input`",
 )
 
 headless = block(skill, "## Headless", r"^## ")

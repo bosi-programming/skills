@@ -42,12 +42,15 @@ def substitute(text, values):
     return text
 
 
-def arm_prompt(prompt, skill, arm):
+def arm_prompt(prompt, skill, arm, namespace=None):
     slash = f"/{skill}"
     invoked = prompt.startswith(slash + " ") or prompt == slash
-    if arm == "with":
-        return prompt if invoked else f"{slash} {prompt}"
-    return prompt[len(slash):].lstrip() if invoked else prompt
+    body = prompt[len(slash):].lstrip() if invoked else prompt
+    if arm != "with":
+        return body
+    if namespace:
+        return f"/{namespace}:{skill} {body}"
+    return prompt if invoked else f"{slash} {prompt}"
 
 
 def check(assertion, text, sandbox, values):
@@ -109,7 +112,19 @@ def install_skill(skill_dir, sandbox):
     )
 
 
-def command(sc, prompt, model):
+PLUGIN = "bosi"
+
+
+def install_tree(skills_root, sandbox):
+    plugin = sandbox / ".bosi-plugin"
+    shutil.copytree(skills_root, plugin / "skills", ignore=shutil.ignore_patterns("evals", "__pycache__"))
+    paths = sorted(f"./{p.parent.relative_to(plugin).as_posix()}" for p in (plugin / "skills").glob("*/*/SKILL.md"))
+    (plugin / ".claude-plugin").mkdir()
+    (plugin / ".claude-plugin" / "plugin.json").write_text(json.dumps({"name": PLUGIN, "version": "0.0.0", "skills": paths}))
+    return plugin
+
+
+def command(sc, prompt, model, plugin_dir=None):
     cmd = [
         "claude", "-p", prompt,
         "--setting-sources", "project",
@@ -119,6 +134,8 @@ def command(sc, prompt, model):
         "--verbose",
         "--no-session-persistence",
     ]
+    if plugin_dir:
+        cmd += ["--plugin-dir", str(plugin_dir)]
     if sc.get("allow_tools"):
         cmd += ["--allowed-tools", *sc["allow_tools"]]
         cmd += ["--disallowed-tools", *HOME_SETTINGS_BLOCK]
@@ -197,15 +214,19 @@ def run_one(item, arm, trial, model, out, timeout):
     sandbox = Path(tempfile.mkdtemp(prefix="scn-")).resolve()
     values = {"DATE": datetime.date.today().isoformat(), "SANDBOX": str(sandbox)}
     try:
-        if arm == "with":
+        tree = sc.get("install") == "tree"
+        plugin_dir = None
+        if arm == "with" and tree:
+            plugin_dir = install_tree(SKILLS, sandbox)
+        elif arm == "with":
             install_skill(item["skill_dir"], sandbox)
         seed(sc, sandbox, values)
         run_setup(sc, sandbox, values)
-        prompt = arm_prompt(substitute(sc["prompt"], values), item["skill"], arm)
+        prompt = arm_prompt(substitute(sc["prompt"], values), item["skill"], arm, PLUGIN if tree else None)
         env = run_env(sandbox)
         error = None
         try:
-            proc = subprocess.run(command(sc, prompt, model), capture_output=True, text=True,
+            proc = subprocess.run(command(sc, prompt, model, plugin_dir), capture_output=True, text=True,
                                   timeout=timeout, cwd=sandbox, env=env)
             lines = proc.stdout.splitlines()
         except subprocess.TimeoutExpired:

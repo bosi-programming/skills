@@ -13,6 +13,7 @@ from run_scenarios import (
     discover,
     grade,
     install_skill,
+    install_tree,
     run_env,
     run_setup,
     seed,
@@ -133,6 +134,32 @@ class Install(unittest.TestCase):
             self.assertTrue((root / "SKILL.md").exists())
             self.assertTrue((root / "references" / "r.md").exists())
             self.assertFalse((root / "evals").exists())
+
+
+class InstallTree(unittest.TestCase):
+    def test_keeps_the_plugin_layout_so_relative_links_resolve(self):
+        with tempfile.TemporaryDirectory() as src, tempfile.TemporaryDirectory() as dst:
+            for rel in ("factory/assembly-line", "foundations/setup/references"):
+                (Path(src) / rel).mkdir(parents=True)
+            (Path(src) / "factory/assembly-line/SKILL.md").write_text("x")
+            (Path(src) / "factory/assembly-line/evals").mkdir()
+            (Path(src) / "foundations/setup/SKILL.md").write_text("x")
+            (Path(src) / "foundations/setup/references/config.md").write_text("c")
+            plugin = install_tree(Path(src), Path(dst))
+            skill = plugin / "skills" / "factory" / "assembly-line"
+            self.assertTrue((skill / "../../foundations/setup/references/config.md").resolve().exists())
+            self.assertFalse((skill / "evals").exists())
+            manifest = json.loads((plugin / ".claude-plugin" / "plugin.json").read_text())
+            self.assertEqual(manifest["skills"], ["./skills/factory/assembly-line", "./skills/foundations/setup"])
+
+    def test_command_loads_the_plugin(self):
+        cmd = command(scenario(), "p", "m", plugin_dir=Path("/x/plugin"))
+        self.assertEqual(cmd[cmd.index("--plugin-dir") + 1], "/x/plugin")
+        self.assertNotIn("--plugin-dir", command(scenario(), "p", "m"))
+
+    def test_with_arm_uses_the_plugin_namespace(self):
+        self.assertEqual(arm_prompt("run it", "assembly-line", "with", namespace="bosi"), "/bosi:assembly-line run it")
+        self.assertEqual(arm_prompt("/assembly-line run it", "assembly-line", "without", namespace="bosi"), "run it")
 
 
 class Command(unittest.TestCase):

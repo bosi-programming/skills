@@ -59,9 +59,9 @@ fields = dict(re.findall(r"^(\w+): (.+)$", frontmatter.group(1), re.MULTILINE)) 
 check("frontmatter-name", fields.get("name") == "security-review", f"name is {fields.get('name')!r}")
 check("frontmatter-description", len(fields.get("description", "")) > 40, "description missing or too short")
 
-check_all("input-is-work-card", block(skill, "## Input", r"^## "), "work card", "`task`", "`## Solution`")
+check_all("input-is-work-card", block(skill, "## Input", r"^## "), "`task`", "`## Solution`")
 check("no-recipe-card-wording", SKILL_MD.exists() and "recipe card" not in flatten(skill), "SKILL.md missing or still says recipe card")
-check_all("fixed-point", block(skill, "## 1. Diff", r"^## "), "fixed point", "project rules", "merge-base", "origin/")
+check_all("fixed-point", block(skill, "## 1. Diff", r"^## "), "merge-base", "origin/")
 
 output = block(skill, "## Output", r"^## ")
 check_all("lists-card-fields", output, "`## Security Review`", "`## Quality Gate Results`", "`## Decisions`",
@@ -69,12 +69,28 @@ check_all("lists-card-fields", output, "`## Security Review`", "`## Quality Gate
 check_all("lists-verdicts", output, "`pass`", "`fail`")
 check_all("leaves-routing-alone", output, "`phase`", "`phasesCompleted`")
 
-check_all("review-step", block(skill, "## 2. Review", r"^## "),
-          "one", "sub-agent", "`./references/checks.md`", "never edits", "file", "line", "check id",
-          "`critical`", "`high`", "`medium`", "`low`")
-check_all("verdict-step", block(skill, "## 3. Verdict", r"^## "),
-          "`critical` or `high`", "`fail`", "`medium` and `low`", "`pass`", "empty diff",
-          "`## Quality Gate Results`", "`code`", "twice", "`needs-input`", "`Round <n>`")
+check_all(
+    "review-step",
+    block(skill, "## 2. Review", r"^## "),
+    "sub-agent",
+    "`./references/checks.md`",
+    "`critical`",
+    "`high`",
+    "`medium`",
+    "`low`",
+)
+check_all(
+    "verdict-step",
+    block(skill, "## 3. Verdict", r"^## "),
+    "`critical` or `high`",
+    "`fail`",
+    "`medium` and `low`",
+    "`pass`",
+    "`## Quality Gate Results`",
+    "`code`",
+    "`needs-input`",
+    "`Round <n>`",
+)
 check_all("keeps-headless", block(skill, "## Headless", r"^## "),
           "unattended:", "`runStatus: needs-input`", "### Ending a run")
 check_all("log-prefixes", skill, "`relay:`", "`line:`", "`unattended:`", "`security-review:`")

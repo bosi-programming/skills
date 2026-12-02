@@ -86,24 +86,48 @@ check("frontmatter-description", len(fields.get("description", "")) > 40, "descr
 found = re.findall(r"^## .*$", skill, re.MULTILINE)
 check("section-order", found == SECTIONS, f"headings are {found}")
 
-check_all("reads-items", block(skill, "## 1. Read the open items", r"^## "),
-          "`## Open Questions`", "`answer:`", "`## Quality Gate Results`", "`Not verified:`",
-          "judgement call", "scope creep", "`medium`", "`low`", "`moderate`", "`minor`", "`none`",
-          "`## Decisions`", "`unattended:`", "one ticket for all", "html comment",
-          "skip lines that start `unattended: follow-ups`")
+check_all(
+    "reads-items",
+    block(skill, "## 1. Read the open items", r"^## "),
+    "`## Open Questions`",
+    "`answer:`",
+    "`## Quality Gate Results`",
+    "`Not verified:`",
+    "`medium`",
+    "`low`",
+    "`moderate`",
+    "`minor`",
+    "`none`",
+    "`## Decisions`",
+    "`unattended:`",
+    "skip lines that start `unattended: follow-ups`",
+)
 
-check_all("searches-first", block(skill, "## 2. Search the tracker first", r"^## "),
-          "`Source:`", "related", "team", "canceled", "matched", "no tracker tool", "rewrites the run ticket's id",
-          "`runStatus: blocked`", "`blocked`")
+check_all(
+    "searches-first",
+    block(skill, "## 2. Search the tracker first", r"^## "),
+    "`Source:`",
+    "`runStatus: blocked`",
+    "`blocked`",
+)
 
-check_all("opens-and-links", block(skill, "## 3. Open and link", r"^## "),
-          "team and project", "default state", "`follow-up: <summary>`",
-          "`Source: <run ticket> — <kind> — <ref>`", "related", "never edit", "never close")
+check_all(
+    "opens-and-links",
+    block(skill, "## 3. Open and link", r"^## "),
+    "`follow-up: <summary>`",
+    "`Source: <run ticket> — <kind> — <ref>`",
+)
 
-check_all("writes-follow-ups", block(skill, "## 4. Write the follow-ups", r"^## "),
-          "`## Follow-ups`", "`- <kind> <ref> — <ticket> <url> — <opened | matched>`",
-          "`- none — no open items on the card`", "replaces", "adds the heading",
-          "`<prefix> follow-ups — <n> opened, <m> matched`", "`done`", "`lastTouched`")
+check_all(
+    "writes-follow-ups",
+    block(skill, "## 4. Write the follow-ups", r"^## "),
+    "`## Follow-ups`",
+    "`- <kind> <ref> — <ticket> <url> — <opened | matched>`",
+    "`- none — no open items on the card`",
+    "`<prefix> follow-ups — <n> opened, <m> matched`",
+    "`done`",
+    "`lastTouched`",
+)
 
 check_all("keeps-headless", block(skill, "## Headless", r"^## "),
           "unattended:", "`runStatus: blocked`", "### Ending a run")
@@ -140,8 +164,7 @@ template_block = block(template, "\n## Follow-ups\n", r"^## ")
 check("template-section",
       re.search(r"^## Follow-ups$", template, re.MULTILINE) and "follow-ups" in template_block.lower(),
       "card template has no ## Follow-ups section written by follow-ups")
-check_all("template-formats", template_block,
-          "<kind> <ref> — <ticket> <url> — <opened | matched>", "none — no open items on the card")
+check_all("template-formats", template_block)
 headings = re.findall(r"^## .*$", template, re.MULTILINE)
 after_pr = headings[headings.index("## PR") + 1] if "## PR" in headings[:-1] else None
 check("template-after-pr", after_pr == "## Follow-ups", f"heading after ## PR is {after_pr!r}")

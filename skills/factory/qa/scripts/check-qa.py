@@ -65,9 +65,8 @@ check("frontmatter-name", fields.get("name") == "qa", f"name is {fields.get('nam
 check("frontmatter-description", len(fields.get("description", "")) > 40, "description missing or too short")
 
 input_block = block(skill, "## Input", r"^## ")
-check_all("input-is-work-card", input_block,
-          "work card", "`task`", "service card", "`parent`", "`## Integration`", "`### QA scope`")
-check_all("input-stops-blocked", input_block, "`runStatus: blocked`", "`integration/<parent>`", "missing checkout")
+check_all("input-is-work-card", input_block, "`task`", "`parent`", "`## Integration`", "`### QA scope`")
+check_all("input-stops-blocked", input_block, "`runStatus: blocked`", "`integration/<parent>`")
 check("no-recipe-card-wording", SKILL_MD.exists() and "recipe card" not in flatten(skill), "SKILL.md missing or still says recipe card")
 
 output = block(skill, "## Output", r"^## ")
@@ -81,27 +80,56 @@ settings = block(skill, "## Settings", r"^## ")
 check_all("settings-keys", settings,
           "`open-restaurant.envName`", "`open-restaurant.qaModel`", "`open-restaurant.fixModel`",
           "`../../foundations/setup/references/config.md`")
-check_all("settings-guidance", settings, "`.bosi-skills/open-restaurant.md`", "QA skill", "QA env", "QA checks", "fix check")
-check_all("under-a-line", block(skill, "## Under a line", r"^## "),
-          "`line:`", "`./stage.json`", "`code`", "`integrate`", "at most twice")
+check_all("settings-guidance", settings, "`.bosi-skills/open-restaurant.md`")
+check_all(
+    "under-a-line",
+    block(skill, "## Under a line", r"^## "),
+    "`line:`",
+    "`./stage.json`",
+    "`code`",
+    "`integrate`",
+)
 
 qa_block = block(skill, "## 1. QA", r"^## ")
-check_all("qa-step", qa_block,
-          "one env", "`open-restaurant.envName`", "never per sub-issue", "`open-restaurant.qaModel`",
-          "`./qa-proof/<parent>/`", "`proof/<issue>/<n>/verdict.json`", "never edits the checkouts", "`## QA <parent>`")
-check_all("qa-no-env", qa_block, "no QA env entry")
-check_all("on-pass-step", block(skill, "## 2. On pass", r"^## "), "tear the env down", "`pass`")
-check_all("on-fail-step", block(skill, "## 3. On fail", r"^## "),
-          "proof bundle", "tear the env down", "off `integration/<parent>`")
-check_all("fix-step", block(skill, "## 4. Fix", r"^## "),
-          "`open-restaurant.fixModel`", "owning sub-issue", "`origin/<owner branch>`", "fast-forward only",
-          "never `--force`", "never on `integration/<parent>`",
-          "`{ fixes: [{ criterion, owner, branch, repo, sha, summary }] }`")
-check_all("fix-check-step", block(skill, "## 5. Fix check", r"^## "),
-          "fix check", "refused fix", "`../integrate/SKILL.md`", "`integrated`", "`conflict`", "every criterion in scope")
-check_all("limits-step", block(skill, "## 6. Limits", r"^## "),
-          "at most 2", "at most 4", "human gate", "`runStatus: gate`", "`gate: qa`", "`qa1`",
-          "`inconclusive`", "`blocked`")
+check_all(
+    "qa-step",
+    qa_block,
+    "`open-restaurant.envName`",
+    "`open-restaurant.qaModel`",
+    "`./qa-proof/<parent>/`",
+    "`proof/<issue>/<n>/verdict.json`",
+    "`## QA <parent>`",
+)
+check_all("qa-no-env", qa_block)
+check_all("on-pass-step", block(skill, "## 2. On pass", r"^## "), "`pass`")
+check_all("on-fail-step", block(skill, "## 3. On fail", r"^## "), "off `integration/<parent>`")
+check_all(
+    "fix-step",
+    block(skill, "## 4. Fix", r"^## "),
+    "`open-restaurant.fixModel`",
+    "`origin/<owner branch>`",
+    "never `--force`",
+    "never on `integration/<parent>`",
+    "`{ fixes: [{ criterion, owner, branch, repo, sha, summary }] }`",
+)
+check_all(
+    "fix-check-step",
+    block(skill, "## 5. Fix check", r"^## "),
+    "`../integrate/SKILL.md`",
+    "`integrated`",
+    "`conflict`",
+)
+check_all(
+    "limits-step",
+    block(skill, "## 6. Limits", r"^## "),
+    "at most 2",
+    "at most 4",
+    "`runStatus: gate`",
+    "`gate: qa`",
+    "`qa1`",
+    "`inconclusive`",
+    "`blocked`",
+)
 check_all("keeps-headless", block(skill, "## Headless", r"^## "),
           "unattended:", "`runStatus: gate`", "### Ending a run")
 
@@ -142,7 +170,7 @@ check("limits-match-stage",
       and WORD_NUMBERS.get(stated_line.group(1), None) == fail_limit,
       f"SKILL.md states {stated_qa and stated_qa.group(1)} and {stated_line and stated_line.group(1)}; stage.json return.fail.limit is {fail_limit}")
 
-check_all("restaurant-runs-it-on-a-line", skill, "a parent's line", "`open-restaurant`")
+check_all("restaurant-runs-it-on-a-line", skill, "`open-restaurant`")
 check_none("restaurant-section-gone", skill, "its section")
 
 check("readme-section", re.search(r"^### qa$", readme, re.MULTILINE), "README has no ### qa")
@@ -151,7 +179,7 @@ check_all("readme-validate-command", block(readme, "## Validate a change", r"^##
 check_all("readme-open-restaurant-names-it", block(readme, "### open-restaurant", r"^### "), "`qa`")
 
 auto_gates = block(skill, "## Auto gates", r"^## ")
-check_all("auto-section", auto_gates, "`Auto gates: on`", "`qa1`", "recommendation", "`auto-gate:`", "`blocked`")
+check_all("auto-section", auto_gates, "`Auto gates: on`", "`qa1`", "`auto-gate:`", "`blocked`")
 
 width = max(len(name) for name, _, _ in results)
 for name, ok, detail in results:

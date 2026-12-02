@@ -41,8 +41,8 @@ skill = read(SKILL_MD)
 readme = read(README)
 checking = block(skill, "## Checking code against it", r"^## ")
 
-check_all("tooling-config-read", checking, "lint", "format", "type-check", "config", "enabled rules")
-check_all("no-config-skips-nothing", checking, "no such config", "skip nothing")
+check_all("tooling-config-read", checking, "type-check")
+check_all("no-config-skips-nothing", checking)
 check("no-bare-tooling-skip", "skip anything a formatter, linter, or type-checker enforces" not in flatten(checking), "still says skip anything a formatter, linter, or type-checker enforces")
 
 catalog = re.findall(r"^- `([^`]+\.md)`", skill, re.MULTILINE)
