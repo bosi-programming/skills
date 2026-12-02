@@ -311,8 +311,8 @@ check_all(
 check_all("auto-under-restaurant", auto_gates, "`open-restaurant`")
 
 queue_input = block(skill, "## Input", r"^## ")
-check_all("queue-input", queue_input)
-queue = block(skill, "### Several tickets", r"^##")
+check_all("queue-input", queue_input, "`./references/queue.md`")
+queue = read(SKILL / "references" / "queue.md") if (SKILL / "references" / "queue.md").exists() else ""
 check_all("queue-reads-all-lines", queue)
 check_all("queue-own-run", queue, "sections 1 to 7", "close-down")
 check_all("queue-goes-on", queue, "`blocked`", "`needs-input`", "`runStatus: gate`")

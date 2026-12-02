@@ -70,8 +70,8 @@ this effect:
 > approvals, PR descriptions — taking the recommendation it states, and
 > logging it to `## Decisions` prefixed `relay:` instead of `unattended:` (a
 > person is running this, just not being asked).
-> Do not read `../feature-recipe/references/headless.md`, though that section
-> says to: this prompt holds what you need from it. Ignore that section's
+> Do not read `../feature-recipe/references/headless.md`: this prompt holds
+> what you need from it. Ignore that section's
 > instructions about chaining past this unit's last phase file: stop and
 > return control once its closing section (frontmatter update, one line to
 > `## Decisions`) is written. Do not set `runMode` on the card. Never merge,

@@ -1,6 +1,6 @@
 # Slack mode
 
-The `--slack` mode of `../SKILL.md`. _Headless_ and step 5 below are that file's.
+The `--slack` mode of `../SKILL.md`. _Headless_ is `./headless.md`; step 5 is `../SKILL.md`'s.
 
 Reviews every PR a Slack message links to, posts the result on GitHub, and
 comments on the message. Start it with `--slack <link>`, or put a

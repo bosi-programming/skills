@@ -48,12 +48,14 @@ def frontmatter_description(text):
 
 skill = read(SKILL_MD)
 readme = read(README)
-headless = block(skill, "\n## Headless\n", r"^## ")
+headless_pointer = block(skill, "\n## Headless\n", r"^## ")
+headless = read(SKILL / "references" / "headless.md")
+check_all("headless-pointer", headless_pointer, "`./references/headless.md`", "--headless")
 step_one = block(skill, "### 1. Pin the fixed point", r"^### ")
 step_two = block(skill, "### 2. Identify the spec source", r"^### ")
 step_six = block(skill, "### 6. Render the HTML report", r"^##+ ")
 
-check("headless-section", headless.strip(), "SKILL.md has no ## Headless section")
+check("headless-section", headless.strip(), "references/headless.md is missing")
 check_all("headless-entry", headless, "--headless")
 check_all("headless-never-asks", headless)
 check_all("headless-fixed-point", headless)

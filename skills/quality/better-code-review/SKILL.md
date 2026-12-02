@@ -133,9 +133,9 @@ Then read and follow `./references/page.md`, which holds this step and step 7.
 
 ## Default mode
 
-When the request names no output, the settings folder decides. Read
-`../../foundations/setup/references/config.md` and resolve `better-code-review.defaultMode`,
-current folder first, then `$HOME`: `conversation` prints the result in the
+When the request names no output, the settings folder decides. Resolve
+`better-code-review.defaultMode` as `../../foundations/setup/references/config.md`
+says, without opening that file, current folder first, then `$HOME`: `conversation` prints the result in the
 conversation, `page` runs steps 6 and 7, `headless` runs as _Headless_ below.
 The default is `conversation`. A request that asks for a page, for verbose, or
 for headless, or a caller that names a mode, wins over the file. A Slack link
@@ -154,45 +154,9 @@ key or the guidance can sit below it. `cat` cannot be cut off that way.
 ## Headless
 
 For a caller with nobody to answer questions: another skill, a sub-agent, an
-agent on a canvas. Start one with `--headless`, or say "headless" in the
-request, or set `better-code-review.defaultMode` to `headless`. A headless run never asks; where the steps above would ask, it takes
-the default below.
-
-- **No fixed point given:** use the merge base of `HEAD` and the default
-  branch, `git merge-base HEAD origin/<default branch>`.
-- **Bad ref or empty diff:** return one line, `review not run: <reason>`, and
-  stop.
-- **No spec found** by step 2's first three sources: skip the Spec axis and
-  report "no spec available". A spec the caller passes counts as step 2's
-  second source.
-- **Nothing to test:** when the diff touches no test file and changes no
-  behaviour, skip the Tests axis and report "no tests to review".
-- **Step 5 still runs**, checks and probes included. Every finding is read
-  at its source, and run where step 5 says, before it goes out.
-- **No HTML.** Skip steps 6 and 7, even if the request says verbose or asks
-  for a picture.
-
-The result is the whole reply, one block per finding, Spec first, then Standards, then Tests:
-
-```
-<axis: Spec | Standards | Tests> · <kind> · <file:line>
-What: <the problem, one or two lines>
-Fix: <the change that settles it>
-Verified: ran | read | no — <what was not run or read>
-```
-
-`<kind>` is `hard` or `judgement call` for Standards; `missing`,
-`scope creep` or `wrong` for Spec; and `hard`, `judgement call` or
-`missing test` for Tests. Close with three lines:
-
-```
-Reviewed: <sha> on <branch>
-Totals: Spec <n>, Standards <n>, Tests <n>
-Not verified: <one gap per line, or none>
-```
-
-Print nothing else: no greeting, no summary, no per-axis winner. A caller
-parses the blocks, and prose between them is what breaks that.
+agent on a canvas. Start it with `--headless`, say "headless", or set
+`better-code-review.defaultMode` to `headless`; then read and follow
+`./references/headless.md`. It never asks and prints no HTML.
 
 ## Slack
 

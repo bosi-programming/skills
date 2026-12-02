@@ -15,6 +15,7 @@
         "SKILL.md",
         "assets/refs-template.html",
         "assets/report-template.html",
+        "references/headless.md",
         "references/page.md",
         "references/slack.md",
         "scripts/check-evidence.py",
@@ -22,7 +23,7 @@
         "scripts/check-slack.py",
         "scripts/check-tests-axis.py"
       ],
-      "version": "41130e834447"
+      "version": "ec6ff82a6334"
     },
     {
       "name": "code-standards",

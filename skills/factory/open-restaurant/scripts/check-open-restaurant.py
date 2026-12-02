@@ -71,6 +71,9 @@ sections = {
 text = {key: block(skill, heading, r"^## ") for key, heading in sections.items()}
 for key, heading in sections.items():
     check(f"section:{key}", text[key], f"missing `{heading}`")
+check_all("unblock-pointer", text["unblock"], "`./references/early-unblock.md`", "`## Contract`")
+text["unblock"] = read(SKILL / "references" / "early-unblock.md") if (SKILL / "references" / "early-unblock.md").exists() else ""
+
 
 check_none("removed-sections", skill,
            "## 2. readiness gate", "## 3. contract", "## 8. integrate, qa and fix",

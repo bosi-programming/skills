@@ -205,7 +205,7 @@ for name, path in SECTIONS.items():
     check(f"guidance-asked:{name}", f"`{name}.md`" in skill, f"setup must ask for the guidance in `{name}.md`")
     check(f"guidance-read:{name}", guide in read(path), f"{path.relative_to(SKILLS).as_posix()} must read {guide}")
 
-WHOLE_READ = re.compile(r"Read `(?:\.\./)+foundations/setup/references/config\.md`")
+WHOLE_READ = re.compile(r"Read\s+`(?:\.\./)+foundations/setup/references/config\.md`")
 for path in sorted(SKILLS.glob("*/*/SKILL.md")) + [SKILLS / "factory" / "feature-recipe" / "phases" / "phase-0-start.md"]:
     if path == SKILL_MD:
         continue
