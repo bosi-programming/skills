@@ -26,7 +26,6 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import gen_cases  # noqa: E402
 
 EVALS = pathlib.Path(__file__).resolve().parents[1]
-SETTINGS = EVALS / "settings"
 SCAFFOLD = EVALS / "scripts" / "scaffold.sh"
 SCAFFOLD_HARD = EVALS / "scripts" / "scaffold_hard.sh"
 
@@ -72,15 +71,14 @@ def skill_body(skill):
 #   without - plugin off, same prompt; it tries, fails, answers anyway
 #   plain   - plugin off, plain prompt with no mention of any skill
 #   always  - plugin off, plain prompt, skill text pinned in the system prompt
-SETTINGS_FOR = {"with": "with", "without": "without", "plain": "without",
-                "always": "without"}
 NAMES_SKILL = {"with", "without"}
 
 
-def run_agent(prompt, arm, tools, workdir, model, timeout, skill=None):
+def agent_command(prompt, arm, tools, model, skill):
     cmd = [
         "claude", "-p", prompt,
-        "--settings", str(SETTINGS / f"{SETTINGS_FOR[arm]}.json"),
+        "--setting-sources", "project",
+        "--strict-mcp-config",
         "--output-format", "stream-json", "--verbose",
         "--permission-mode", "dontAsk",
         "--model", model,
@@ -88,6 +86,19 @@ def run_agent(prompt, arm, tools, workdir, model, timeout, skill=None):
     ]
     if arm == "always":
         cmd += ["--append-system-prompt", skill_body(skill)]
+    return cmd
+
+
+def install_skill(skill, sandbox):
+    shutil.copytree(
+        SKILL_FILES[skill].parent,
+        sandbox / ".claude" / "skills" / skill,
+        ignore=shutil.ignore_patterns("bench", "evals", "__pycache__"),
+    )
+
+
+def run_agent(prompt, arm, tools, workdir, model, timeout, skill=None):
+    cmd = agent_command(prompt, arm, tools, model, skill)
     t0 = time.time()
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout,
@@ -157,15 +168,23 @@ def grade_tool_order(g, res):
     return names.index(g["before"]) < names.index(g["after"])
 
 
+def judge_command(prompt, model):
+    return ["claude", "-p", prompt, "--model", model,
+            "--setting-sources", "project", "--strict-mcp-config", "--tools", ""]
+
+
+def verdict(text):
+    m = re.search(r"\b(PASS|FAIL)\b", text or "", re.I)
+    return bool(m) and m.group(1).upper() == "PASS"
+
+
 def grade_llm(g, res, model, votes):
     prompt = JUDGE.format(criteria=g["criteria"], response=res["last_message"][:6000])
     out = []
     for _ in range(votes):
-        r = subprocess.run(["claude", "-p", prompt, "--model", model,
-                            "--settings", str(SETTINGS / "without.json")],
+        r = subprocess.run(judge_command(prompt, model),
                            capture_output=True, text=True, timeout=180)
-        w = (r.stdout or "").strip().upper()
-        out.append("PASS" in w and "FAIL" not in w)
+        out.append(verdict(r.stdout))
     return sum(out) > len(out) / 2, out
 
 
@@ -177,6 +196,8 @@ def run_case(rel, spec, arm, run_idx, args):
     fixture = SCAFFOLD_HARD if rel in getattr(gen_cases, "HARD_KEYS", set()) else SCAFFOLD
     subprocess.run(["bash", str(fixture), str(sandbox)], check=True,
                    capture_output=True)
+    if arm == "with":
+        install_skill(skill, sandbox)
 
     res = run_agent(prompt, arm, spec["tools"], sandbox, args.model, args.timeout,
                     skill=skill)

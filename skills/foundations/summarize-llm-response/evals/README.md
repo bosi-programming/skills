@@ -19,8 +19,10 @@ python3 score.py --model claude-sonnet-5
 
 `run.py` runs every case in `evals.json` ten times by default in each of two arms: `with` injects the SKILL.md body
 via `--append-system-prompt`, `without` is the bare prompt. Both arms use
-`--safe-mode`, which drops CLAUDE.md, skills, plugins and hooks — so the skill
-is the only difference between them.
+`--safe-mode`, which drops CLAUDE.md, skills, plugins and hooks, and
+`--setting-sources project`, because safe mode still loads the user's
+`language` setting. A user set to Portuguese otherwise gets Portuguese output
+that the English checks fail.
 
 `score.py` checks each output against the rules SKILL.md actually states and
 prints a with/without table. A rule that scores the same in both columns is a

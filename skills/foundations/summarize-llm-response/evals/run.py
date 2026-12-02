@@ -46,6 +46,20 @@ def skill_body() -> str:
     return text.strip()
 
 
+def command(prompt, model, condition):
+    cmd = [
+        "claude", "-p", prompt,
+        "--safe-mode",
+        "--setting-sources", "project",
+        "--model", model,
+        "--output-format", "json",
+        "--no-session-persistence",
+    ]
+    if condition == "with":
+        cmd += ["--append-system-prompt", skill_body()]
+    return cmd
+
+
 def run_one(case, condition, trial, model, root, timeout):
     dest = root / str(case["id"]) / condition / f"trial{trial}"
     out = dest / "output.md"
@@ -53,15 +67,7 @@ def run_one(case, condition, trial, model, root, timeout):
         return case["id"], condition, trial, "skip"
     dest.mkdir(parents=True, exist_ok=True)
 
-    cmd = [
-        "claude", "-p", prompt_for(case),
-        "--safe-mode",
-        "--model", model,
-        "--output-format", "json",
-        "--no-session-persistence",
-    ]
-    if condition == "with":
-        cmd += ["--append-system-prompt", skill_body()]
+    cmd = command(prompt_for(case), model, condition)
 
     env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}
     try:

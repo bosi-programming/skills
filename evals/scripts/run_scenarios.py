@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+
+import argparse
+import datetime
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+from passk import table
+
+REPO = Path(__file__).resolve().parents[2]
+SKILLS = REPO / "skills"
+DEFAULT_OUT = REPO / "evals" / ".runs" / "scenarios"
+DEFAULT_MODEL = "claude-sonnet-5-5"
+READ_ONLY_BLOCK = ["Bash", "Edit", "Write", "NotebookEdit", "WebFetch", "WebSearch"]
+HOME_SETTINGS_BLOCK = ["Read(~/.bosi-skills/**)", "Glob(~/.bosi-skills/**)", "Grep(~/.bosi-skills/**)"]
+
+
+def discover(skills, name_filter):
+    found = []
+    for path in sorted(SKILLS.glob("*/*/evals/scenario-*.json")):
+        skill_dir = path.parent.parent
+        if skills and skill_dir.name not in skills:
+            continue
+        data = json.loads(path.read_text())
+        if name_filter and name_filter not in data["name"]:
+            continue
+        found.append({"skill": skill_dir.name, "skill_dir": skill_dir, "path": path, "data": data})
+    return found
+
+
+def substitute(text, values):
+    for key, value in values.items():
+        text = text.replace("{" + key + "}", value)
+    return text
+
+
+def arm_prompt(prompt, skill, arm):
+    slash = f"/{skill}"
+    invoked = prompt.startswith(slash + " ") or prompt == slash
+    if arm == "with":
+        return prompt if invoked else f"{slash} {prompt}"
+    return prompt[len(slash):].lstrip() if invoked else prompt
+
+
+def check(assertion, text, sandbox, values):
+    kind = assertion["type"]
+    if kind == "contains":
+        return assertion["value"] in text
+    if kind == "contains_any":
+        return any(v in text for v in assertion["values"])
+    if kind == "not_contains":
+        return assertion["value"] not in text
+    if kind == "not_contains_any":
+        return not any(v in text for v in assertion["values"])
+    if kind == "file_exists":
+        return (sandbox / substitute(assertion["value"], values)).exists()
+    raise ValueError(f"unknown assertion type: {kind}")
+
+
+def grade(sc, text, sandbox, values):
+    return [
+        {"description": a.get("description", a["type"]), "type": a["type"],
+         "passed": check(a, text, sandbox, values)}
+        for a in sc["assertions"]
+    ]
+
+
+def seed(sc, sandbox, values):
+    for name, body in sc.get("seed_files", {}).items():
+        target = sandbox / substitute(name, values)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(substitute(body, values))
+
+
+def install_skill(skill_dir, sandbox):
+    shutil.copytree(
+        skill_dir,
+        sandbox / ".claude" / "skills" / skill_dir.name,
+        ignore=shutil.ignore_patterns("evals", "__pycache__"),
+    )
+
+
+def command(sc, prompt, model):
+    cmd = [
+        "claude", "-p", prompt,
+        "--setting-sources", "project",
+        "--strict-mcp-config",
+        "--model", model,
+        "--output-format", "stream-json",
+        "--verbose",
+        "--no-session-persistence",
+    ]
+    if sc.get("allow_tools"):
+        cmd += ["--allowed-tools", *sc["allow_tools"]]
+        cmd += ["--disallowed-tools", *HOME_SETTINGS_BLOCK]
+    else:
+        cmd += ["--disallowed-tools", *READ_ONLY_BLOCK, *HOME_SETTINGS_BLOCK]
+    return cmd
+
+
+def events(lines):
+    for line in lines:
+        try:
+            ev = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(ev, dict):
+            yield ev
+
+
+def tool_calls(lines):
+    calls, by_id = [], {}
+    for ev in events(lines):
+        msg = ev.get("message")
+        content = msg.get("content") if isinstance(msg, dict) else None
+        if not isinstance(content, list):
+            continue
+        for block in content:
+            if not isinstance(block, dict):
+                continue
+            if block.get("type") == "tool_use":
+                call = {"name": block["name"], "input": block.get("input", {}), "error": False}
+                calls.append(call)
+                by_id[block.get("id")] = call
+            elif block.get("type") == "tool_result" and block.get("tool_use_id") in by_id:
+                by_id[block["tool_use_id"]]["error"] = bool(block.get("is_error"))
+    return calls
+
+
+def strings(value):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for v in value.values():
+            yield from strings(v)
+    elif isinstance(value, list):
+        for v in value:
+            yield from strings(v)
+
+
+def touched_settings(calls, sandbox):
+    home = [f"{Path.home()}/.bosi-skills", "~/.bosi-skills", "$HOME/.bosi-skills", "${HOME}/.bosi-skills"]
+    for call in calls:
+        if call["error"]:
+            continue
+        for s in strings(call["input"]):
+            if any(h in s for h in home):
+                return True
+            if s.startswith("/") and ".bosi-skills" in s and str(sandbox) not in s:
+                return True
+    return False
+
+
+def final(lines):
+    for ev in events(lines):
+        if ev.get("type") == "result":
+            return ev
+    return {}
+
+
+def run_one(item, arm, trial, model, out, timeout):
+    sc = item["data"]
+    dest = out / model / item["skill"] / sc["name"] / arm / f"trial{trial}"
+    if (dest / "result.json").exists():
+        return json.loads((dest / "result.json").read_text()), "skip"
+    dest.mkdir(parents=True, exist_ok=True)
+
+    sandbox = Path(tempfile.mkdtemp(prefix="scn-")).resolve()
+    values = {"DATE": datetime.date.today().isoformat(), "SANDBOX": str(sandbox)}
+    try:
+        if arm == "with":
+            install_skill(item["skill_dir"], sandbox)
+        seed(sc, sandbox, values)
+        prompt = arm_prompt(substitute(sc["prompt"], values), item["skill"], arm)
+        env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}
+        error = None
+        try:
+            proc = subprocess.run(command(sc, prompt, model), capture_output=True, text=True,
+                                  timeout=timeout, cwd=sandbox, env=env)
+            lines = proc.stdout.splitlines()
+        except subprocess.TimeoutExpired:
+            lines, error = [], "timeout"
+
+        res = final(lines)
+        text = res.get("result", "") or ""
+        if not error and (not res or res.get("is_error")):
+            error = res.get("subtype") or "no result event"
+        calls = tool_calls(lines)
+        graded = grade(sc, text, sandbox, values)
+        result = {
+            "skill": item["skill"], "scenario": sc["name"], "arm": arm, "trial": trial,
+            "model": model, "error": error,
+            "passed": not error and all(a["passed"] for a in graded),
+            "assertions": graded,
+            "touched_settings": touched_settings(calls, sandbox),
+            "skill_called": any(c["name"] == "Skill" for c in calls),
+            "tools": [c["name"] for c in calls],
+            "cost": res.get("total_cost_usd"),
+        }
+        (dest / "transcript.jsonl").write_text("\n".join(lines) + "\n")
+        (dest / "output.md").write_text(text)
+        (dest / "result.json").write_text(json.dumps(result, indent=2))
+        return result, "ok"
+    finally:
+        shutil.rmtree(sandbox, ignore_errors=True)
+
+
+def load(out, model):
+    return [json.loads(p.read_text()) for p in sorted((out / model).glob("*/*/*/trial*/result.json"))]
+
+
+def report(results):
+    errored = [r for r in results if r["error"]]
+    dirty = [r for r in results if not r["error"] and r["touched_settings"]]
+    clean = [r for r in results if not r["error"] and not r["touched_settings"]]
+    print(f"records {len(results)}; errors dropped {len(errored)}; "
+          f"read a settings folder outside the sandbox, dropped {len(dirty)}")
+    for skill in sorted({r["skill"] for r in clean}):
+        for arm in ("with", "without"):
+            trials = {}
+            for r in clean:
+                if r["skill"] == skill and r["arm"] == arm:
+                    trials.setdefault(r["scenario"], []).append(r["passed"])
+            if not trials:
+                continue
+            print(f"\n=== {skill} / {arm}")
+            print(table(trials))
+            for name, ts in sorted(trials.items()):
+                print(f"  {name:48s} {sum(ts)}/{len(ts)}")
+    for arm in ("with", "without"):
+        trials = {}
+        for r in clean:
+            if r["arm"] == arm:
+                trials.setdefault(f"{r['skill']}/{r['scenario']}", []).append(r["passed"])
+        if trials:
+            print(f"\n=== all skills / {arm}")
+            print(table(trials))
+    print(f"\ntotal cost ${sum(r.get('cost') or 0 for r in results):.2f}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--skill", nargs="*")
+    ap.add_argument("--scenario")
+    ap.add_argument("--arms", default="with,without")
+    ap.add_argument("--trials", type=int, default=10)
+    ap.add_argument("--model", default=DEFAULT_MODEL)
+    ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--timeout", type=int, default=300)
+    ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    ap.add_argument("--report-only", action="store_true")
+    args = ap.parse_args()
+
+    if not args.report_only:
+        items = discover(args.skill, args.scenario)
+        jobs = [(i, arm, t) for i in items for arm in args.arms.split(",")
+                for t in range(1, args.trials + 1)]
+        print(f"{len(items)} scenarios, {len(jobs)} runs", file=sys.stderr)
+        with ThreadPoolExecutor(max_workers=args.jobs) as ex:
+            futs = {ex.submit(run_one, i, arm, t, args.model, args.out, args.timeout): (i, arm, t)
+                    for i, arm, t in jobs}
+            for n, f in enumerate(as_completed(futs), 1):
+                i, arm, t = futs[f]
+                try:
+                    r, status = f.result()
+                except Exception as e:
+                    r, status = {"error": f"{type(e).__name__}: {e}", "passed": False}, "crash"
+                mark = "ERR" if r["error"] else ("pass" if r["passed"] else "fail")
+                print(f"  [{n}/{len(jobs)}] {i['skill']}/{i['data']['name']} {arm}#{t} {mark} {status}",
+                      file=sys.stderr)
+
+    report(load(args.out, args.model))
+
+
+if __name__ == "__main__":
+    main()

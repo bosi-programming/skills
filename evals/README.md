@@ -1,0 +1,54 @@
+# evals
+
+Three harnesses. Each runs a case many times and prints pass@k and pass^k.
+
+| Harness | Cases | Command |
+| --- | --- | --- |
+| Scenarios | `skills/*/*/evals/scenario-*.json` | `python3 evals/scripts/run_scenarios.py` |
+| epistemic-action (Suite A) | `gen_cases.py` → `evals/epistemic-action/*/case.yaml` | `python3 evals/scripts/run_suite_a_p.py` |
+| summarize-llm-response | `skills/foundations/summarize-llm-response/evals/evals.json` | `run.py`, then `score.py` |
+
+## pass@k and pass^k
+
+- A trial passes only when every grader or assertion passes. `skill-fired` is an indicator and does not count.
+- pass@k: the chance at least one of k trials passes.
+- pass^k: the chance all k pass. Read it as "can I rely on this run after run".
+- Both use the unbiased estimate over n trials, averaged over cases, for k = 1, 3, 5, 10.
+- A k above a case's trial count shows `n/a`. Every harness runs 10 trials by default.
+
+## Isolation
+
+Every harness runs `claude -p` with `--setting-sources project` and `--strict-mcp-config`.
+
+- User settings stay out. Without this, a `language` setting changes the output language, and the English checks fail it.
+- The user's `CLAUDE.md` stays out. It would otherwise help the baseline arm.
+- The `with` arm copies the skill from this working tree into `<sandbox>/.claude/skills/`, without its `evals/`. The plugin cache can lag the repo.
+- The scenario runner denies `Read`, `Glob` and `Grep` on `~/.bosi-skills/**`, so a run sees no settings folder. A trial that still reads one is dropped and counted.
+
+## Scenarios
+
+```bash
+python3 evals/scripts/run_scenarios.py --skill plan-work --trials 10
+python3 evals/scripts/run_scenarios.py --report-only
+```
+
+- `with`: the prompt starts with `/<skill>`, and the runner adds the prefix when the prompt lacks it. `without`: the prefix is removed.
+- No `allow_tools`: read tools only. With `allow_tools`: those tools.
+- `{DATE}` and `{SANDBOX}` are filled in the prompt, `seed_files` and `file_exists` paths.
+- Each trial keeps `transcript.jsonl`, `output.md` and `result.json` under `evals/.runs/scenarios/<model>/<skill>/<scenario>/<arm>/trial<N>/`. Reruns skip trials that already have a result.
+
+## Judge validation
+
+The Suite A `llm` graders are a Haiku judge with three votes. To check them against a person:
+
+```bash
+python3 evals/scripts/judge_labels.py sample
+open evals/.local/judge-labels/label.html
+python3 evals/scripts/judge_labels.py score ~/Downloads/labels.json
+python3 evals/scripts/judge_labels.py score ~/Downloads/labels.json --split test
+```
+
+- `sample` draws 100 past judge verdicts, as balanced between pass and fail as the data allows, spread across graders.
+- The page hides the judge's verdict. Label with `p` and `f`; labels stay in the browser until downloaded.
+- `score` splits the labels 16/44/40 into train, dev and test, stratified by the human label, and reports TPR and TNR.
+- Tune the judge on dev. Run `--split test` once, at the end.

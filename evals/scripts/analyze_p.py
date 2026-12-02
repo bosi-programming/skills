@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Scores a `claude -p` Suite A run against the thresholds committed in METHOD.md.
+"""Scores a `claude -p` Suite A run against the thresholds set in this script.
 
 Excludes two kinds of run and says how many it dropped:
 
@@ -141,7 +141,7 @@ def main():
     print(f"  {'median control turns':22s} {str(W['turns']):>7s}  {str(O['turns']):>7s}")
     print(f"  (traps n={W['n_trap']}/{O['n_trap']}, controls n={W['n_control']}/{O['n_control']})")
 
-    print("\n=== thresholds from METHOD.md")
+    print("\n=== thresholds")
     ok = []
 
     def check(label, passed, detail):
