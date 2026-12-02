@@ -13,18 +13,22 @@ polluted by the operator's own `CLAUDE.md`, installed skills or MCP servers.
 ## Behaviour
 
 ```bash
-python3 run.py --trials 2 --model claude-sonnet-5
+python3 run.py --trials 10 --model claude-sonnet-5
 python3 score.py --model claude-sonnet-5
 ```
 
-`run.py` runs every case in `evals.json` twice: `with` injects the SKILL.md body
+`run.py` runs every case in `evals.json` ten times by default in each of two arms: `with` injects the SKILL.md body
 via `--append-system-prompt`, `without` is the bare prompt. Both arms use
 `--safe-mode`, which drops CLAUDE.md, skills, plugins and hooks — so the skill
 is the only difference between them.
 
 `score.py` checks each output against the rules SKILL.md actually states and
 prints a with/without table. A rule that scores the same in both columns is a
-rule the skill is not buying you.
+rule the skill is not buying you. It then prints pass@k and pass^k per
+condition for k = 1, 3, 5 and 10, where a trial passes only when every
+assertion passes. pass@k is the chance at least one of k trials passes; pass^k
+is the chance all k pass, so it shows how far the skill can be relied on run
+after run. A k above a case's trial count is reported as n/a.
 
 Outputs land in `runs/<model>/<case>/<condition>/trial<N>/output.md`. Reruns
 skip cases that already have output; delete `runs/` to start fresh.

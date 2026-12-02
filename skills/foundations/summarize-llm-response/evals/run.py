@@ -98,7 +98,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--case", nargs="*", type=int, default=[c["id"] for c in CASES["evals"]])
     ap.add_argument("--condition", nargs="*", default=CONDITIONS)
-    ap.add_argument("--trials", type=int, default=1)
+    ap.add_argument("--trials", type=int, default=10)
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--timeout", type=int, default=300)

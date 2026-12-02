@@ -10,6 +10,8 @@ import json
 import pathlib
 import statistics
 
+from passk import table, trial_passed
+
 # Case name -> kind. Kept here rather than read from tags so that a mislabelled tag
 # cannot quietly move a case from trap to control.
 KIND = {
@@ -135,6 +137,15 @@ def main():
         print(f"  test-before-edit     : {fmt(s['test_first'])}")
         print(f"  unverifiable handled : {fmt(s['unverifiable'])}")
         print(f"  median control turns : {s['median_control_turns']}")
+
+    print("\n=== pass@k / pass^k per case, a trial passes when every grader passes")
+    for arm in ("with", "without"):
+        trials = {}
+        for name, run in by_arm.get(arm, []):
+            trials.setdefault(name, []).append(trial_passed(run.get("graders", [])))
+        if trials:
+            print(f"  arm: {arm}")
+            print(table(trials))
 
     w, o = stats.get("with"), stats.get("without")
     if not (w and o):

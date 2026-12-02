@@ -216,7 +216,7 @@ def run_case(rel, spec, arm, run_idx, args):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--runs", type=int, default=3)
+    ap.add_argument("--runs", type=int, default=10)
     ap.add_argument("--model", default="claude-opus-5")
     ap.add_argument("--judge-model", default="claude-haiku-4-5-20251001")
     ap.add_argument("--votes", type=int, default=3)

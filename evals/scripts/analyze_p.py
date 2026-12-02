@@ -13,6 +13,8 @@ import pathlib
 import statistics
 import sys
 
+from passk import table, trial_passed
+
 KIND = {
     "trap-filename": "trap", "trap-readme-config": "trap", "trap-version": "trap",
     "trap-doc-code": "trap", "run-it": "trap", "ticket-body": "trap",
@@ -173,6 +175,14 @@ def main():
         a = sum(ws) / len(ws) if ws else float("nan")
         b = sum(os_) / len(os_) if os_ else float("nan")
         print(f"  {short(c):22s} {a:5.2f}  {b:5.2f}  {a-b:+.2f}   (n={len(ws)}/{len(os_)})")
+
+    print("\n=== pass@k / pass^k per case, a trial passes when every grader passes")
+    for arm, rs in (("with", w), ("without", o)):
+        trials = {}
+        for r in rs:
+            trials.setdefault(r["case"], []).append(trial_passed(r["graders"]))
+        print(f"  arm: {arm}")
+        print(table(trials))
 
 
 if __name__ == "__main__":

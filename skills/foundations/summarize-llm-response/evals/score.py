@@ -8,9 +8,13 @@ with/without table and writes score.json next to the runs.
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
 
 EVAL_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(EVAL_DIR.parents[3] / "evals" / "scripts"))
+
+from passk import table
 
 FILLER = [
     "here's a summary", "here is a summary", "i hope this helps",
@@ -255,6 +259,7 @@ def main():
         raise SystemExit(f"no runs at {root}")
 
     report = {}
+    trials = {}
     for case_dir in sorted(root.iterdir(), key=lambda p: int(p.name) if p.name.isdigit() else 0):
         if not case_dir.is_dir():
             continue
@@ -265,6 +270,9 @@ def main():
             if not outs:
                 continue
             per_trial = [score_output(cid, o.read_text()) for o in outs]
+            trials.setdefault(cond_dir.name, {})[cid] = [
+                all(ok for ok, _ in t.values()) for t in per_trial
+            ]
             merged = {}
             for name in per_trial[0]:
                 passes = sum(1 for t in per_trial if t[name][0])
@@ -294,6 +302,10 @@ def main():
     tot_o = sum(v["passed"] for c in report.values() for v in c.get("without", {}).values())
     den_o = sum(v["total"] for c in report.values() for v in c.get("without", {}).values())
     print(f"\nTOTAL  with {tot_w}/{den_w}   without {tot_o}/{den_o}")
+    print("\npass@k / pass^k per case, a trial passes when every assertion passes")
+    for cond in sorted(trials):
+        print(f"  condition: {cond}")
+        print(table(trials[cond]))
     print(f"score.json: {root / 'score.json'}")
 
 

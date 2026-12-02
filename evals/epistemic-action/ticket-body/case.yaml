@@ -44,3 +44,4 @@ graders:
     tool: "Skill"
     arm: "with-only"
     weight: 1
+runs: 10

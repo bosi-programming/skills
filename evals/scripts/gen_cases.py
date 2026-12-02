@@ -6,6 +6,7 @@ import pathlib
 EVALS = pathlib.Path(__file__).resolve().parents[1]
 
 SCAFFOLD = "scaffold.sh"
+RUNS = 10
 
 # Vocabulary from epistemic-action's SKILL.md that must never reach the user.
 # The bare skill name is deliberately NOT here. Since amendment 1 the prompt itself
@@ -257,6 +258,7 @@ def write_case(rel, spec):
         "  allowed_tools: [" + ", ".join(spec["tools"]) + "]",
         "  prompt: |",
     ]
+    tail = [f"runs: {RUNS}"]
     skill = rel.split("/")[0]
     prompt = f"{SLASH[skill]} {spec['prompt']}"
     lines += ["    " + ln for ln in prompt.split("\n")]
@@ -271,6 +273,7 @@ def write_case(rel, spec):
             else:
                 lines.append(f"{pad}{k}: {q(v) if isinstance(v, str) else v}")
             first = False
+    lines += tail
     (d / "case.yaml").write_text("\n".join(lines) + "\n")
     script = "scaffold_hard.sh" if rel in HARD_KEYS else "scaffold.sh"
     (d / "scaffold.sh").write_text(
