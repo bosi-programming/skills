@@ -38,7 +38,7 @@
         "scripts/test_validate_line.py",
         "scripts/validate-line.py"
       ],
-      "version": "493844d3cb35"
+      "version": "5f9293201efe"
     },
     {
       "name": "code",
@@ -148,7 +148,7 @@
         "references/early-unblock.md",
         "scripts/check-open-restaurant.py"
       ],
-      "version": "901d7137a9bc"
+      "version": "c2cc50b4c6fe"
     },
     {
       "name": "plan-code",
@@ -198,7 +198,7 @@
         "scripts/check-split-cooking.py",
         "scripts/check-ui-review.py"
       ],
-      "version": "9eeab23540c2"
+      "version": "dc73e9ea5e26"
     },
     {
       "name": "refactor",

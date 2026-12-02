@@ -5,44 +5,37 @@ description: Run feature-recipe phase by phase through isolated sub-agents, auto
 
 # Recipe Relay
 
-Runs `../feature-recipe/` without changing any of its files. This
-session stays live and orchestrates; each phase's actual work happens in an
-isolated sub-agent told to auto-take every checkpoint's own recommendation,
-so what reaches this chat is a one-line note per unit, not a design question.
+Runs `../feature-recipe/` without changing any of its files. This session
+orchestrates; each phase runs in a sub-agent that auto-takes every
+checkpoint's own recommendation.
 
 The body of `.bosi-skills/recipe-relay.md`, its `## Guidance` and
 `## Learnings`, read as `../../foundations/setup/references/config.md` says, holds rules for
-the project at hand. Take it from the current folder's file, or from `$HOME`'s
-when the current folder has none. Paste it word for word under a `Project rules:` line at the
+the project at hand: the current folder's file, else `$HOME`'s. Paste it word for word under a `Project rules:` line at the
 end of every sub-agent prompt this skill writes, the review in section 5
 included. A rule there beats a phase file's default, never a stop condition
 in section 4. No body means no rules.
 
 ## 1. Start or resume
 
-Read and follow `../feature-recipe/phases/phase-0-start.md` directly in
-this session — not through a sub-agent. It's pure routing, and this session
-needs the card's state to orchestrate anyway. Follow it as an interactive
-invocation: take the task from what the user already said in this
-conversation, and don't write `runMode: headless` to the card. A person is
-running this, just not being asked every checkpoint. To route, this session
-reads only the card's frontmatter; the units read the rest.
+Follow `../feature-recipe/phases/phase-0-start.md` in this session, not
+through a sub-agent, as an interactive invocation: take the task from what
+the user already said, and don't write `runMode: headless` to the card. To
+route, this session reads only the card's frontmatter; the units read the rest.
 
 When the run resumes with a person's answer to an open question, log it word
 for word as `relay: answer <id>: <answer>` to `## Decisions` before the next
-unit starts. Section 7 reads it.
+unit starts.
 
 ## 2. Run one unit per sub-agent
 
-Determine the next unit from the card's `phase` / `runNext`:
+Take the next unit from the card's `phase` / `runNext`:
 
 - **Design unit.** `evaluate-ticket` (`../evaluate-ticket/SKILL.md`) and
   `plan-code` (`../plan-code/SKILL.md`) run as one unit, from whichever
-  `runNext` names, so `plan-code` keeps what `evaluate-ticket` learned about
-  the code. A `runNext` of the old `phase-1-reading-the-recipe.md` means
+  `runNext` names. A `runNext` of the old `phase-1-reading-the-recipe.md` means
   `evaluate-ticket`; of the old `phase-2-mise-en-place.md`, `plan-code`. It
-  ends with `plan-code`'s `## Interfaces` step, as step 1 of _Cooking in
-  parallel_ says.
+  ends with `plan-code`'s `## Interfaces` step.
 - `test` (`../test/SKILL.md`) and `code` (`../code/SKILL.md`) run as the
   units in _Cooking in parallel_ below, and the _UI review_ below follows its
   last unit. A `runNext` of `test`, `code`, or of the old `phase-3-cooking.md`
@@ -60,16 +53,12 @@ Determine the next unit from the card's `phase` / `runNext`:
   `../../foundations/setup/references/config.md` says. Its default, `''`, keeps the model this
   session runs on.
 
-Spawn one `general-purpose` sub-agent per unit (full tool access — Cooking
-and Plating need to write code, run tests, and open PRs) with a prompt to
-this effect:
+Spawn one `general-purpose` sub-agent per unit with a prompt to this effect:
 
 > Load and execute `{phase file(s)}` against the recipe card at `{card
 > path}`. Follow each phase's own `## Headless` section for every checkpoint
-> it names — grilling, section drafts, cross-checks, test-case lists,
-> approvals, PR descriptions — taking the recommendation it states, and
-> logging it to `## Decisions` prefixed `relay:` instead of `unattended:` (a
-> person is running this, just not being asked).
+> it names, taking the recommendation it states, and logging it to
+> `## Decisions` prefixed `relay:` instead of `unattended:`.
 > Do not read `../feature-recipe/references/headless.md`: this prompt holds
 > what you need from it. Ignore that section's
 > instructions about chaining past this unit's last phase file: stop and
@@ -89,7 +78,7 @@ this effect:
 
 Before each unit, read each phase file's own settings file,
 `.bosi-skills/<stage>.md`: `cat .bosi-skills/<stage>.md ~/.bosi-skills/<stage>.md 2>/dev/null`,
-the current folder first, then `$HOME`, and take the body, its `## Guidance`
+and take the body, its `## Guidance`
 and `## Learnings`. Paste it word for word under a `Stage rules:` line at the
 end of the unit's prompt, after `Project rules:`, one `<stage>:` heading per
 stage when a unit runs more than one. In _Cooking in parallel_, the test
@@ -98,83 +87,68 @@ of `code`. A stage rule beats the phase file's default, never a stop condition
 in section 4; when it contradicts a project rule, the project rule wins. No
 body means no stage rules.
 
-Every unit prompt this skill writes ends with the line `Auto gates: on`, as
-the block above shows, and so does the review prompt of section 5. This skill
-is always automatic: no argument or key turns it off. The feature recipe has
-no gate stage, so the line changes nothing in a phase file here; it tells any
-gate stage a unit reaches that it takes its own recommendation.
+Every unit prompt ends with the line `Auto gates: on`, and so does the review
+prompt of section 5. No argument or key turns it off.
 
 For the Plating unit, add this to that prompt: open the PR ready for review,
 never as a draft, and leave it that way. This overrides Plating's draft rule
 for deferred CI checks and its Headless rule that opens drafts and never
 promotes them. Skip Plating's section 2 and skip Plating's section 5: the
-review runs next, so the unit returns once the PR is open, without waiting on
-CI. Section 5 below reviews the diff right after this unit and waits for CI
-after it. Tell it also to move the task, in the tracker the card came from, to
-`recipe-relay.reviewState`, default `In Review`, once the PR is open; an empty
-value skips the move.
+unit returns once the PR is open, without waiting on CI. Tell it also to move
+the task, in the tracker the card came from, to `recipe-relay.reviewState`,
+default `In Review`, once the PR is open; an empty value skips the move.
 
 For the Documentation unit, add this to that prompt: when the task came from a
 tracker, move it to `recipe-relay.doneState`, default `Done`; an empty value
-skips the move. Both are read from the settings folder as
-`../../foundations/setup/references/config.md` says.
+skips the move.
 
 ### Cooking in parallel
 
-Cooking splits so that tests and code get written at the same time, by
-agents that cannot shape one to the other. Run the units below in order,
-every time Cooking comes up, even when the task touches one repo. Run each
-test writer, code writer and fix agent on the model
-`recipe-relay.codingModel` names, read from the settings folder as
-`../../foundations/setup/references/config.md` says. Its default, `''`, keeps the model this
-session runs on.
+Tests and code get written at the same time, by agents that cannot shape one
+to the other. Run the units below in order, every time Cooking comes up, even
+when the task touches one repo. Run each test writer, code writer and fix
+agent on the model `recipe-relay.codingModel` names, default `''`.
 
 1. **Interfaces.** Section 4 of `plan-code` writes `## Interfaces` to the card
    before either writer starts: for each repo the plan touches, the public
    names, their signatures and the files they live in. Both writers code to
    that section and nothing else. A plan too vague to name them stops the run
-   with `runStatus: needs-input`, as section 4 says. A card resumed at Cooking
-   with no such section gets one sub-agent that runs that section of
-   `plan-code`.
+   with `runStatus: needs-input`. A card resumed at Cooking with no such
+   section gets one sub-agent that runs that section of `plan-code`.
 2. **Writers.** For each repo, spawn its test writer and its code writer at
    the same time, both on the same branch and worktree the code runs from: the
-   repo's own checkout, on `{branch}`, the branch the repo is on. Start every
+   repo's own checkout, on `{branch}`. Start every
    pair before waiting on any of them. Each writer commits only the files it
    wrote, with `git commit -- <paths>`, which leaves out anything the other writer
    has staged, and retries a commit that hits `index.lock`.
    - The **test writer** loads `test` (`../test/SKILL.md`) with the section 2
      prompt, limited to its repo. It reads the Acceptance Criteria, Testing
      Strategy, `## TDD Test Mapping` and `## Interfaces`, and never sees the
-     code: it opens no file the code writer touches. It writes the tests for
-     its repo, runs them, and confirms they fail; an import error for a name
+     code: it opens no file the code writer touches. It writes and runs the
+     tests and confirms they fail; an import error for a name
      that does not exist yet counts as a fail. It commits and marks each case
      written in `## TDD Test Mapping`. A test that already passes gets logged
      to `## Decisions` as `relay:`, with its name; the writer leaves it in and
-     carry on. It stops after `test`'s section 3 and does not load `code`.
+     carry on. It stops after `test`'s section 3.
    - The **code writer** loads `code` (`../code/SKILL.md`) with the section 2
      prompt, limited to its repo, and runs it as its _Beside test_ section
      says. It reads the Solution, Implementation Plan, Config changes and
      `## Interfaces`, and never sees the tests: it opens no test file. It
-     writes the code for its repo and commits, without adding tests, holding
-     to `code`'s standards and plan-drift rules, minus the step that runs the
-     tests.
+     writes the code and commits, without adding tests or running them.
 3. **Fix and taste.** Once both writers of every repo return, one sub-agent
-   loads `code` (`../code/SKILL.md`) again, as the section 2 prompt says,
-   with the tests and code already in place on `{branch}`. It starts at
+   loads `code` (`../code/SKILL.md`) again, with the section 2 prompt, on
+   `{branch}`. It starts at
    step 2 of `code`'s section 2: run the tests, make the red ones pass by
    fixing the code, not the test, unless the test contradicts `## Interfaces`
    or the Acceptance Criteria. Then it runs the rest of `code`. Tell it to
-   skip `code`'s section 5: section 5 below runs the one review, right after
-   Plating. With no review to lean on, `code` runs every project check
-   itself, and those checks stay its hard gate.
+   skip `code`'s section 5: section 5 below runs the one review. With no
+   review to lean on, `code`'s project checks stay its hard gate.
 4. **Refactor.** Once the fix and taste agent returns, run the refactor unit
-   on `{branch}`. It cleans the code `code` wrote without changing what it
-   does, and reruns the checks.
+   on `{branch}`.
 
 ### UI review
 
-A UI review compares what the change renders with the design the task
-carries. It runs only when the card's Solution changes a surface a person sees
+Runs only when the card's Solution changes a surface a person sees
 in the browser; for any other change, skip this section and log the skip to
 `## Decisions` as `relay:`.
 
@@ -193,34 +167,31 @@ in the browser; for any other change, skip this section and log the skip to
 4. **Route the result.** A `fail` verdict goes back to the fix agent, with the
    screenshots' paths, in a new fix and taste round, then the refactor unit, then a new review;
    do this at most twice. A third `fail` stops the run with
-   `runStatus: needs-input`, as section 4 says. An `inconclusive` verdict goes
+   `runStatus: needs-input`. An `inconclusive` verdict goes
    on the card with its reason, logged as `relay:`, and the run moves on to
    Plating.
 
 ## 3. Move to the next unit
 
 When a sub-agent returns, start the next unit's sub-agent straight away,
-whatever its phase file recommends at Phase done. New session and Continue
-mean the same here: each unit already runs in a clean sub-agent. Post one line
-per unit to the user — what it produced and which phase starts next — without
+whatever its phase file recommends at Phase done. Post one line per unit to
+the user, what it produced and which phase starts next, without
 waiting for a reply. After `prepare-pr` returns with a PR open, the next
 unit is section 5, run before `code-docs` starts. `code-docs` then
 runs as usual, unless `prepare-pr` stopped on a chunk still pending.
 
 ## 4. Stop conditions
 
-Same as feature-recipe's own contract: stop only when `code-docs` has returned
-and section 5 is done, or a sub-agent reports `runStatus: blocked` / `needs-input` — a
-real one-way door or an ambiguity with no reasonable default — never merely
-because a unit finished. On a stop, report the open question to the user
-directly in this chat, after section 6 and section 7. Resuming the conversation with an answer and
-re-invoking this skill picks the card back up through Phase 0's own resume
+Stop only when `code-docs` has returned and section 5 is done, or a sub-agent
+reports `runStatus: blocked` / `needs-input`, never merely because a unit
+finished. On a stop, report the open question to the user directly in this
+chat, after section 6 and section 7. Re-invoking this skill with an answer
+picks the card back up through Phase 0's own resume
 logic.
 
 ## 5. Review and fix
 
-When `prepare-pr` returns with a PR open, the branch holds the code.
-Start this section at once, whatever the card's `status` or `runStatus`, and
+When `prepare-pr` returns with a PR open, start this section at once, whatever the card's `status` or `runStatus`, and
 with a chunked delivery, for each chunk's PR as it opens. Do not wait for
 `code-docs` or for `runStatus: terminal`. If the run stopped on `blocked` /
 `needs-input` instead, skip this section.
@@ -228,12 +199,11 @@ with a chunked delivery, for each chunk's PR as it opens. Do not wait for
 Load, read completely and execute `../../quality/review-fix/SKILL.md` on the card, handing it the project rules above, the body of `.bosi-skills/review-fix.md` as its `Stage rules:`, and the line `Auto gates: on`, which goes at the end of each sub-agent prompt it writes.
 
 Once `review-fix` returns, run the refactor unit on the PR's branch before
-`code-docs` starts: `review-fix` writes code, so `refactor` follows it. It
-pushes its commits to the open PR.
+`code-docs` starts. It pushes its commits to the open PR.
 
 After `refactor` returns, one sub-agent waits for CI on the PR and fixes it
 as `prepare-pr`'s section 5 says (`../prepare-pr/SKILL.md`), taking each fix
-without asking, and promotes nothing: the PR is already ready for review.
+without asking, and promotes nothing.
 `code-docs` starts once CI is green or the sub-agent stops on a fix that needs
 a person.
 

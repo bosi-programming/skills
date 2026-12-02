@@ -5,25 +5,18 @@ description: Deliver a parent issue and every sub-issue under it by running each
 
 # Open Restaurant
 
-The parent issue is the order; each sub-issue is a dish. This session is the
-kitchen's head: it never cooks a dish itself. It reads the line of the parent
-and of every sub-issue, runs the parent's line through
+This session never cooks a sub-issue itself. It runs the parent's line through
 `../assembly-line/SKILL.md`, and at the line's `{"group": "sub-issues"}` step
-seats and cooks the sub-issues, each through its own line. Only the stages the
-parent's line names run for the parent as a whole; the stage skills hold what
-each one does. The state of the whole order lives in the service card, never in
-a sub-issue's card.
-
-Start sub-agents in the background where the runtime allows it, so cards in
-different repos cook at the same time, and act on each one as it returns.
+runs each sub-issue through its own line, in background sub-agents. The state
+of the whole order lives in the service card, never in a sub-issue's card.
 
 The run never merges without a human unless auto gates are on, and opens every
-PR ready for review, never as a draft. Merging waits at the parent line's
-`merge` gate, which takes its own recommendation only when auto gates are on.
+PR ready for review, never as a draft.
 
 ## Settings
 
-Read `.bosi-skills/open-restaurant.md` as `../../foundations/setup/references/config.md` says, current folder
+Read `.bosi-skills/open-restaurant.md` without opening `../../foundations/setup/references/config.md`:
+`cat .bosi-skills/open-restaurant.md ~/.bosi-skills/open-restaurant.md 2>/dev/null`, the current folder
 first, then `$HOME`, then the default. The stages read the keys they need;
 this skill reads the rest:
 
@@ -43,32 +36,28 @@ this skill reads the rest:
 - `open-restaurant.qaModel` — model for the QA agent. Default `''`.
 - `open-restaurant.fixModel` — model for the QA fix agent. Default `''`.
 - `open-restaurant.autoGates` — `true` makes each human gate take its own
-  recommendation, `merge` included. Default `false`. See _Auto gates_ below.
+  recommendation, `merge` included. Default `false`.
 
 ### Auto gates
 
 Resolve the mode once, at the start of the run: the `--auto` or `--no-auto`
-argument when given, else `open-restaurant.autoGates`, else `false`. The
-argument beats the key, so `--auto` beats `false` and `--no-auto` beats `true`.
-Write the result to the service card as `autoGates: true|false`, and log it as
+argument when given, else `open-restaurant.autoGates`, else `false`. Write it
+to the service card as `autoGates: true|false`, and log
 `restaurant: auto gates on|off`. A resume reads `autoGates` from the card and
 ignores the key and the argument.
 
-When on, this skill passes `--auto` to `../assembly-line/SKILL.md`, for the
-parent's line and for every sub-issue's line; when off, pass `--no-auto`, so a line run
-under this skill never takes its own default. The gate stages (`merge`,
-`research`, `design-gate`, `qa`) then take their own recommendation, each as
-its own `## Auto gates` section says, and log it as `restaurant: auto-gate:
-<stage> <gate> took <choice>`.
+Pass `--auto` or `--no-auto` to `../assembly-line/SKILL.md` for every line, the
+parent's and each sub-issue's, so no line takes its own default. When on, the
+gate stages (`merge`, `research`, `design-gate`, `qa`) take their own
+recommendation as their `## Auto gates` section says, and log
+`restaurant: auto-gate: <stage> <gate> took <choice>`.
 
 Auto gates do not cover the `gate: unfinished` park in section 6, `blocked` or
 `needs-input`: each still stops the run.
 
 The body of `.bosi-skills/open-restaurant.md`, its `## Guidance` and
-`## Learnings`, when present, is guidance this skill follows on top of its own
-rules. It names the steps that differ
-from team to team. Where this file says "the command the guidance names",
-look there; where the guidance names nothing, take the default given here:
+`## Learnings`, is guidance this skill follows on top of its own rules. Where
+this file says "the command the guidance names", look there; it may name:
 
 - **workspace** — how the user makes the repo checkouts, and what to do after
   a lockfile changes;
@@ -86,29 +75,25 @@ look there; where the guidance names nothing, take the default given here:
 ## 1. Take the order
 
 1. The input is one parent issue: a key or a link. Read it, its comments and
-   every sub-issue through the session's tracker tool: title, description,
-   labels, state, the branch name the tracker gives, every blocks /
-   blocked-by relation, and the line comment (the last comment whose json
-   block has `"format"` of `assembly-line/1`). An issue with no sub-issues
-   runs alone through `../assembly-line/SKILL.md`, as one ticket.
-2. Lines first. Stop before any card exists, with `runStatus: needs-input`
-   and naming `plan-assembly-line`, when the parent has no line comment, when
-   any sub-issue has no line comment, when a line fails `validate-line.py`
-   (in `../assembly-line/scripts/`; write each line to `{scratch}` and run it
-   on that file), or when the parent's line holds no `{"group": "sub-issues"}`.
-   A line with `from` is read through the validator's `"line"`: the group check
-   and each card's stages use that expanded line.
-   Gaps are never answered on the parent's behalf. Validate every line before
-   any card exists.
+   every sub-issue: labels, state, the branch name the tracker gives, every
+   blocks / blocked-by relation, and the line comment (the last comment whose
+   json block has `"format"` of `assembly-line/1`). An issue with no
+   sub-issues runs alone through `../assembly-line/SKILL.md`, as one ticket.
+2. Stop before any card exists, with `runStatus: needs-input` and naming
+   `plan-assembly-line`, when the parent or any sub-issue has no line comment,
+   when a line fails `validate-line.py` (in `../assembly-line/scripts/`; write
+   each line to `{scratch}` and run it on that file), or when the parent's
+   line holds no `{"group": "sub-issues"}`. A line with `from` is read through
+   the validator's `"line"`: the group check and each card's stages use that
+   expanded line.
 3. The session runs from a folder that holds one checkout per repo, as
-   `./<repo>/`. This skill never creates or removes a checkout or a git
-   worktree; no `git worktree` anywhere. Map each sub-issue to its one repo:
-   a repo its text names wins, else its label through
-   `open-restaurant.repoByLabel`. A sub-issue with no repo, or with more than
-   one, gets a `## Blocked <id>` comment naming why. One in a repo the guidance
-   lists as out of scope stops the run with `runStatus: needs-input`. If a
-   checkout is missing for any repo the sub-issues touch, stop and print the
-   command the guidance's workspace entry names for making it.
+   `./<repo>/`. Never create or remove a checkout or a git worktree; no
+   `git worktree` anywhere. Map each sub-issue to its one repo: a repo its
+   text names wins, else its label through `open-restaurant.repoByLabel`. A
+   sub-issue with no repo, or with more than one, gets a `## Blocked <id>`
+   comment naming why. One in a repo the guidance lists as out of scope stops
+   the run with `runStatus: needs-input`. If a checkout is missing, stop and
+   print the command the guidance's workspace entry names for making it.
 4. Open the service card at `{cardsDir}/{parent-slug}.service.md`, where
    `{cardsDir}` is `feature-recipe.cardsDir`. If one exists, resume it, as
    section 7 says. A new one holds:
@@ -142,8 +127,7 @@ look there; where the guidance names nothing, take the default given here:
 ## 2. Run the parent's line
 
 Follow `../assembly-line/SKILL.md` on the service card: its sections 1, 3, 4, 5
-and 6, with the overrides below. The stages run only on the parent, so the
-service card is the card.
+and 6, with these overrides:
 
 - Its section 2 does not apply: the service card is the card.
 - The `{"group": "sub-issues"}` step does not stop the read. The group step
@@ -159,11 +143,9 @@ service card is the card.
   `threads-open` to `review-fix` stays at the merge gate with the open
   threads listed.
 - `merge` has `gate: human`, so the run stops with `runStatus: gate`, unless
-  `autoGates` is true: then `merge` takes its own recommendation as its
-  `## Auto gates` section says, and falls back to this stop when that section
-  says so. On resume with approval, or on an auto approval, `merge` runs in
-  this session with `open-restaurant.doneState` in place of
-  `assembly-line.doneState`. On `merged`, delete each local
+  `autoGates` is true and its `## Auto gates` section lets it go on. On
+  approval, `merge` runs in this session with `open-restaurant.doneState` in
+  place of `assembly-line.doneState`. On `merged`, delete each local
   `integration/<parent>` branch and set `stage: closed`.
 
 ## 3. Seat the cards
@@ -172,35 +154,34 @@ One card and one PR per sub-issue. Fill `## Sub-issues` first, one row per
 sub-issue, then decide when each may start.
 
 1. **Card.** Make each sub-issue's card as `../assembly-line/SKILL.md` section 2
-   says, with `task` set to the sub-issue identifier. Add a `## Parent contract`
-   section holding the contract entries where this sub-issue is producer or
-   consumer, when the service card holds a `## Contract`; with no `## Contract`
-   write no `## Parent contract`. Its `## Interfaces` must match them, and its
+   says, with `task` set to the sub-issue identifier. When the service card
+   holds a `## Contract`, add a `## Parent contract` section with the entries
+   where this sub-issue is producer or consumer; with no `## Contract` write
+   no `## Parent contract`. Its `## Interfaces` must match them, and its
    `plan-code` stage logs any difference to `## Decisions`.
-2. **Branch.** The branch is the one the tracker gives for the sub-issue, so
-   the tracker links the PR to it. When the card starts, switch its repo's
+2. **Branch.** Use the branch the tracker gives for the sub-issue, so the
+   tracker links the PR to it. When the card starts, switch its repo's
    checkout to it: `git switch -c <branch> origin/<default branch>`, or off
    the blocker's branch when it stacks.
 3. **When it starts.** A sub-issue starts when each of its blockers lets it:
    - **Same repo.** Sub-issues that share a repo run one at a time in that
-     repo's checkout, in blocks order, since two runs in one checkout would
-     break each other. A blocker in the same repo lets it start once the
-     blocker's card is finished and its branch pushed; the dependent's branch
-     and PR stack on the blocker's branch, and `base` in its row is that
-     branch. Two same-repo blockers that do not form a chain stop the run with
-     `runStatus: needs-input`: there is no one branch to stack on.
+     repo's checkout, in blocks order. A same-repo blocker lets it start once
+     the blocker's card is finished and its branch pushed; the dependent's
+     branch and PR stack on the blocker's branch, and `base` in its row is
+     that branch. Two same-repo blockers that do not form a chain stop the run
+     with `runStatus: needs-input`: there is no one branch to stack on.
    - **Other repo.** A blocker in another repo lets it start once the
      blocker's unblock note reaches it, as section 5 says. Sub-issues in
      different repos run in parallel.
-   - No blocker: it starts at once, subject to its repo being free.
+   - No blocker: it starts at once, once its repo is free.
 
 ## 4. Cook the cards
 
 Run each card through `../assembly-line/SKILL.md` as written, on its own line
 and in its repo's checkout, without its `merge`: the parent's line holds the
-merge. When the sub-issue's line names `merge`, that step is not run; log it to
-the card's `## Decisions` as `restaurant: skipped merge` and go on. Read the shared stage files once per session; for each later card, read
-only its frontmatter to route it. On top of `assembly-line`:
+merge. When the sub-issue's line names `merge`, skip it and log
+`restaurant: skipped merge` to the card's `## Decisions`. On top of
+`assembly-line`:
 
 - **Plating.** `prepare-pr` delivers one PR, no chunks, open and ready for
   review, never as a draft, from `{branch}` against base `{base}` (the default
@@ -209,14 +190,13 @@ only its frontmatter to route it. On top of `assembly-line`:
   Put no closing word, such as `Closes` or `Fixes`, before an identifier: the
   parent's `merge` moves the sub-issue itself. Log it to `## Decisions` as
   `restaurant:`.
-- **Review per PR.** `review-fix` runs for each PR the moment it is open, one
-  per PR, as its own background sub-agent. Never batch PRs into one review and
-  never wait for other cards: reviews of different PRs run at the same time.
+- **Review per PR.** `review-fix` runs for each PR the moment it is open, as
+  its own background sub-agent. Never batch PRs into one review and never wait
+  for other cards.
 - **PR to sub-issue.** Each PR links to its own sub-issue, never to the
   parent; the parent gets links only through the `proof` stage's parent
-  comment. After `prepare-pr`, check through the tracker that the sub-issue
-  shows the PR as an attachment; if not, attach the PR URL to it. Then move
-  the sub-issue to `open-restaurant.implementedState` in place of
+  comment. After `prepare-pr`, check that the sub-issue shows the PR as an
+  attachment; if not, attach the PR URL to it. Then move the sub-issue to `open-restaurant.implementedState` in place of
   `assembly-line.reviewState`, unless it is empty, and write the PR into its
   row.
 - **Documentation** (`code-docs`). Tell the stage to skip `work-summary`; this
@@ -257,13 +237,14 @@ Once no card can start or move:
 
 ## 7. Stops and resume
 
-The run stops only at a gate, at `blocked`, at `needs-input`, or at the end.
-On a stop, write `stage`, `runStatus` and `gate` to the service card, and
-report the question or the gate in chat, after section 9. A gate stops with `runStatus: gate`.
-A gate that auto gates took is no stop. Re-invoking this skill on the same parent reads the service card and goes on
-after its last `restaurant: step` line, as `../assembly-line/SKILL.md` section 6
-says: a gate with the user's answer in chat continues past it; each sub-issue
-card resumes through its own line.
+The run stops only at a gate (with `runStatus: gate`), at `blocked`, at
+`needs-input`, or at the end; a gate that auto gates took is no stop. On a
+stop, write `stage`, `runStatus` and `gate` to the service card, run section
+9, then report the question or the gate in chat. Re-invoking this skill on the
+same parent reads the service card and goes on after its last
+`restaurant: step` line, as `../assembly-line/SKILL.md` section 6 says: a gate
+with the user's answer in chat continues past it; each sub-issue card resumes
+through its own line.
 
 ## 8. Report
 
@@ -274,17 +255,13 @@ run stopped at.
 
 ## 9. Close down
 
-Run this at every stop (the end, `blocked`, `needs-input` or a gate), before
-the chat report: nothing this run started outlives it.
-
 While the run goes on, handle a stalled stage as
 `../assembly-line/references/stalls.md` says, with the prefix `restaurant:`.
 
-At the stop, end every sub-agent and background shell this run started
-(`TaskStop` in Claude Code), a dev
-server brought up for screenshots included, and any process still running on a
-port or pid it noted. Leave alone what it did not start. If the QA env
+At every stop, before the chat report, end every sub-agent and background
+shell this run started (`TaskStop` in Claude Code), a dev server brought up
+for screenshots included, and any process still running on a port or pid it
+noted. Leave alone what it did not start. If the QA env
 `open-restaurant.envName` names is still up, tear it down as the QA env entry
-says. Log
-`restaurant: closed down <n> agents, <n> shells` to `## Decisions`, naming
+says. Log `restaurant: closed down <n> agents, <n> shells` to `## Decisions`, naming
 anything that would not stop, and put it in the chat report too.
