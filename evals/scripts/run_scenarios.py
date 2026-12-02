@@ -239,6 +239,24 @@ def load(out, model):
     return [json.loads(p.read_text()) for p in sorted((out / model).glob("*/*/*/trial*/result.json"))]
 
 
+def cost_summary(results):
+    costs = {}
+    for r in results:
+        if r.get("cost") is not None:
+            costs.setdefault(r["arm"], {}).setdefault((r["skill"], r["scenario"]), []).append(r["cost"])
+    out = {}
+    for arm, by_case in costs.items():
+        flat = [c for cs in by_case.values() for c in cs]
+        out[arm] = {"trials": len(flat), "mean": sum(flat) / len(flat)}
+    with_, without = costs.get("with", {}), costs.get("without", {})
+    shared = sorted(set(with_) & set(without))
+    mean = lambda cs: sum(cs) / len(cs)
+    base = sum(mean(without[k]) for k in shared)
+    out["paired"] = len(shared)
+    out["ratio"] = sum(mean(with_[k]) for k in shared) / base if shared and base else None
+    return out
+
+
 def report(results):
     errored = [r for r in results if r["error"]]
     dirty = [r for r in results if not r["error"] and r["touched_settings"]]
@@ -265,6 +283,13 @@ def report(results):
         if trials:
             print(f"\n=== all skills / {arm}")
             print(table(trials))
+    costs = cost_summary(clean)
+    print()
+    for arm in ("with", "without"):
+        if arm in costs:
+            print(f"mean cost / {arm}: ${costs[arm]['mean']:.3f} over {costs[arm]['trials']} trials")
+    if costs["ratio"] is not None:
+        print(f"cost ratio with/without: {costs['ratio']:.2f} over {costs['paired']} paired scenarios")
     print(f"\ntotal cost ${sum(r.get('cost') or 0 for r in results):.2f}")
 
 

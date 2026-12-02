@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from run_scenarios import (
     arm_prompt,
     command,
+    cost_summary,
     discover,
     grade,
     install_skill,
@@ -226,6 +227,33 @@ class Discover(unittest.TestCase):
     def test_filters_by_skill(self):
         found = discover(["ship-pr"], None)
         self.assertEqual({s["skill"] for s in found}, {"ship-pr"})
+
+
+class CostSummary(unittest.TestCase):
+    def rec(self, arm, scenario, cost, skill="k"):
+        return {"skill": skill, "scenario": scenario, "arm": arm, "cost": cost}
+
+    def test_mean_cost_per_trial_by_arm(self):
+        out = cost_summary([
+            self.rec("with", "a", 1.0), self.rec("with", "a", 3.0),
+            self.rec("without", "a", 1.0),
+        ])
+        self.assertEqual(out["with"], {"trials": 2, "mean": 2.0})
+        self.assertEqual(out["without"], {"trials": 1, "mean": 1.0})
+
+    def test_ratio_pairs_scenarios_both_arms_ran(self):
+        out = cost_summary([
+            self.rec("with", "a", 2.0), self.rec("with", "a", 4.0),
+            self.rec("without", "a", 1.0),
+            self.rec("with", "b", 10.0),
+        ])
+        self.assertEqual(out["ratio"], 3.0)
+        self.assertEqual(out["paired"], 1)
+
+    def test_trials_without_cost_are_left_out(self):
+        out = cost_summary([self.rec("with", "a", None), self.rec("with", "a", 2.0)])
+        self.assertEqual(out["with"], {"trials": 1, "mean": 2.0})
+        self.assertIsNone(out["ratio"])
 
 
 if __name__ == "__main__":

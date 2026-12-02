@@ -16,6 +16,12 @@ Three harnesses. Each runs a case many times and prints pass@k and pass^k.
 - Both use the unbiased estimate over n trials, averaged over cases, for k = 1, 3, 5, 10.
 - A k above a case's trial count shows `n/a`. Every harness runs 10 trials by default.
 
+## Cost
+
+- The scenario report prints the mean cost per trial for each arm.
+- It prints the `with`/`without` cost ratio over scenarios both arms ran: the sum of per-scenario means, `with` over `without`.
+- A ratio above 1 means the skill costs more than the bare model. Read it next to pass@k: a skill should earn its cost.
+
 ## Isolation
 
 Every harness runs `claude -p` with `--setting-sources project` and `--strict-mcp-config`.
