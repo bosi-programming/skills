@@ -1,6 +1,6 @@
 ---
 name: follow-ups
-description: Turn what a run left open on a work card — unanswered open questions, quality-gate findings logged and not fixed, and the choices a headless run took alone — into tracker tickets in the run ticket's team and project, searching the tracker first so nothing opens twice, linking each ticket to the run ticket as related, and writing the links to ## Follow-ups. Runs before merge on the feature and bug lines, and alone on a work card. Use when a run's open items should become tracker work, or this stage redone on a card.
+description: "Turn what a run left open on a work card (open questions, unfixed quality-gate findings, choices a headless run took alone) into tracker tickets related to the run ticket, searching first so nothing opens twice, and list them in ## Follow-ups. Runs before merge. Use when a run's open items should become tickets, or to redo this stage."
 ---
 
 # follow-ups
@@ -124,7 +124,7 @@ Log `<prefix> follow-ups — <n> opened, <m> matched` to `## Decisions`, update
 
 ## Headless
 
-Read `../feature-recipe/references/headless.md`. In a headless run:
+In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
 
 - Prefix each log line `unattended:`.
 - The stage asks nothing: section 2's match judgement is taken and its reason
@@ -148,13 +148,10 @@ On a stop:
 
 ## Stage rules
 
-When this skill's prompt carries a `Stage rules:` line, a driver such as
-`assembly-line` or `recipe-relay` already read them: follow those and read
-nothing more. Run on its own, read them before step one, as
-`../../foundations/setup/references/config.md` says:
-`cat .bosi-skills/follow-ups.md ~/.bosi-skills/follow-ups.md 2>/dev/null`, the current
-folder first, then `$HOME`, and take the body, its `## Guidance` and
-`## Learnings`. A rule there beats this skill's default, never a stop
-condition, and the current folder's file wins over `$HOME`'s. Paste the rules
-under a `Stage rules:` line at the end of every sub-agent prompt this skill
-writes. No body means no rules.
+A `Stage rules:` line in your prompt means a driver already read them: follow
+those and read nothing more. Run alone, run
+`cat .bosi-skills/follow-ups.md ~/.bosi-skills/follow-ups.md 2>/dev/null` before step one
+and follow its body, `## Guidance` and `## Learnings`, as
+`../../foundations/setup/references/config.md` says. They beat this skill's
+defaults, never its stop conditions. Paste them under a `Stage rules:` line at
+the end of every sub-agent prompt you write.

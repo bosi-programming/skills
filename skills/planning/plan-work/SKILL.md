@@ -1,6 +1,6 @@
 ---
 name: plan-work
-description: Plan a feature into tracker tickets, or review tickets already planned. Plan mode turns a feature, its details and specs into a project, milestones, issues and sub-issues (or one ticket), checks them against a planning standard and a lint, and writes them after approval. Review mode reports what breaks the standard and changes nothing. Works with any tracker. Use when someone wants a feature planned, broken into tickets, a ticket written or reformatted, or tickets checked.
+description: Plan a feature into tracker tickets (project, milestones, issues and sub- issues, or one ticket), checked against a planning standard and a lint and written after approval; or review planned tickets and change nothing. Works with any tracker. Use to plan or break down a feature, write or reformat a ticket, or check tickets.
 argument-hint: "[plan|review] <feature, spec, link, or ticket/project>"
 ---
 

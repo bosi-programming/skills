@@ -1,6 +1,6 @@
 ---
 name: contract
-description: List each shape one sub-issue of a parent produces and another consumes, copied word for word from the issues and never invented, write contract.json, post it as ## Contract on the parent and copy it into the card; a shape no issue states stops the line. Runs alone on a work card or under open-restaurant. Use when someone wants the shared contract of a parent and its sub-issues written, or this step redone on a card.
+description: "List each shape one sub-issue of a parent produces and another consumes, copied word for word from the issues, write contract.json, post it as ## Contract on the parent and copy it to the card; a shape no issue states stops the line. Use to write a parent's shared contract, or to redo this step on a card."
 ---
 
 # contract
@@ -89,7 +89,7 @@ With no gap, log verdict `done` to `## Decisions`, update `lastTouched`, and end
 
 ## Headless
 
-Read `../feature-recipe/references/headless.md`. In a headless run:
+In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
 
 - Prefix each log line `unattended:`. Nothing in it waits on a person.
 - Gaps are never answered on the issue's behalf, and no shape is invented.
@@ -106,13 +106,10 @@ On `gaps`:
 
 ## Stage rules
 
-When this skill's prompt carries a `Stage rules:` line, a driver such as
-`assembly-line` or `recipe-relay` already read them: follow those and read
-nothing more. Run on its own, read them before step one, as
-`../../foundations/setup/references/config.md` says:
-`cat .bosi-skills/contract.md ~/.bosi-skills/contract.md 2>/dev/null`, the current
-folder first, then `$HOME`, and take the body, its `## Guidance` and
-`## Learnings`. A rule there beats this skill's default, never a stop
-condition, and the current folder's file wins over `$HOME`'s. Paste the rules
-under a `Stage rules:` line at the end of every sub-agent prompt this skill
-writes. No body means no rules.
+A `Stage rules:` line in your prompt means a driver already read them: follow
+those and read nothing more. Run alone, run
+`cat .bosi-skills/contract.md ~/.bosi-skills/contract.md 2>/dev/null` before step one
+and follow its body, `## Guidance` and `## Learnings`, as
+`../../foundations/setup/references/config.md` says. They beat this skill's
+defaults, never its stop conditions. Paste them under a `Stage rules:` line at
+the end of every sub-agent prompt you write.

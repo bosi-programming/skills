@@ -301,6 +301,13 @@ else:
 check("readme-documents-headless", "headless" in readme.lower(), "README must mention headless mode")
 check("readme-documents-checker", "check-headless-contract" in readme, "README must name the checker")
 
+STAGE_READ = re.compile(r"Read `(?:\.\./)+(?:factory/)?feature-recipe/references/headless\.md`|headless\.md` holds the rules for a headless run\.\s+Read it")
+for path in sorted((REPO / "skills").glob("*/*/SKILL.md")):
+    if path == SKILL_MD:
+        continue
+    check(f"stage-does-not-load-contract:{path.parent.name}", not STAGE_READ.search(path.read_text()),
+          "a stage links headless.md and lists its own rules; the driver loads the contract")
+
 # --- report ---------------------------------------------------------------
 
 width = max(len(name) for name, _, _ in results)

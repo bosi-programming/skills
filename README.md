@@ -296,7 +296,7 @@ Needs a tracker tool in the session and one repo checkout per repo in the folder
 
 ### assembly-line
 
-Runs a ticket's line: the ordered stages its line names. Given several tickets, it reads and validates every line first, then runs them one after another, each with its own card; a ticket that stops does not stop the queue, and one report lists each ticket's end state. It reads the local line file `assembly-line.lineFile` names (`{cardsDir}/{ticket}.line.json`) and the ticket's comments through the tracker; the file wins when both exist, else it takes the line comment created last, the one with `"format": "assembly-line/1"`. A line comment may start from a saved line with `from`, edited by `add` and `drop`, and the run uses the expanded line. It changes no stage's files, and `recipe-relay` stays until BOS-112.
+Runs a ticket's line: the ordered stages its line names. Given several tickets, it reads and validates every line first, then runs them one after another, each with its own card; a ticket that stops does not stop the queue, and one report lists each ticket's end state. It reads the local line file `assembly-line.lineFile` names (`{cardsDir}/{ticket}.line.json`) and the ticket's comments through the tracker; the file wins when both exist, else it takes the line comment created last, the one with `"format": "assembly-line/1"`. A line comment may start from a saved line with `from`, edited by `add` and `drop`, and the run uses the expanded line. It changes no stage's files.
 
 How the line runs:
 

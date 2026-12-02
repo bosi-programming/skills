@@ -1,6 +1,6 @@
 ---
 name: architecture-rules
-description: Define or update the architecture and design rules of a repository, or of one app or library inside it. Reads what the code already does, measures which folders import which, asks the person to decide each rule with a recommendation, and writes the rules to ARCHITECTURE.md with how each one is enforced. Use when someone wants to set, write down, agree on or revise the architecture rules, layers, module boundaries, dependency direction or design conventions of a repo, app or package, or says "architecture rules".
+description: "Define or revise the architecture rules of a repo, app or library: measure which folders import which, ask the person to decide each rule with a recommendation, and write ARCHITECTURE.md with how each rule is enforced. Use for layers, module boundaries, dependency direction, design conventions, or \"architecture rules\"."
 ---
 
 # Architecture rules

@@ -1,6 +1,6 @@
 ---
 name: security-review
-description: Review the diff a work card's change makes for security flaws against OWASP Top 10 2021 and ASVS 4.0.3 level 1, in one reviewer sub-agent, write a ## Security Review section and end pass or fail. The stage after code when the change touches auth, secrets or input from outside. Runs alone on a work card. Use when a change needs a security pass, or this review redone on a card.
+description: "Review a work card's diff for security flaws against OWASP Top 10 2021 and ASVS 4.0.3 level 1 in one reviewer sub-agent, and write ## Security Review: pass or fail. Stage after code when a change touches auth, secrets or outside input. Use for a security pass on a change, or to redo this review on a card."
 ---
 
 # security-review
@@ -78,7 +78,7 @@ verdict.
 
 ## Headless
 
-Read `../../factory/feature-recipe/references/headless.md`. In a headless run:
+In a headless run (`../../factory/feature-recipe/references/headless.md`, which the driver already loaded):
 
 - Nothing in it waits on a person.
 - Prefix each log line `unattended:`.
@@ -97,13 +97,10 @@ reasonable default:
 
 ## Stage rules
 
-When this skill's prompt carries a `Stage rules:` line, a driver such as
-`assembly-line` or `recipe-relay` already read them: follow those and read
-nothing more. Run on its own, read them before step one, as
-`../../foundations/setup/references/config.md` says:
-`cat .bosi-skills/security-review.md ~/.bosi-skills/security-review.md 2>/dev/null`, the current
-folder first, then `$HOME`, and take the body, its `## Guidance` and
-`## Learnings`. A rule there beats this skill's default, never a stop
-condition, and the current folder's file wins over `$HOME`'s. Paste the rules
-under a `Stage rules:` line at the end of every sub-agent prompt this skill
-writes. No body means no rules.
+A `Stage rules:` line in your prompt means a driver already read them: follow
+those and read nothing more. Run alone, run
+`cat .bosi-skills/security-review.md ~/.bosi-skills/security-review.md 2>/dev/null` before step one
+and follow its body, `## Guidance` and `## Learnings`, as
+`../../foundations/setup/references/config.md` says. They beat this skill's
+defaults, never its stop conditions. Paste them under a `Stage rules:` line at
+the end of every sub-agent prompt you write.

@@ -1,6 +1,6 @@
 ---
 name: week-summary
-description: Research a week of your work across the issue tracker, GitHub (including your reviews of other people's PRs), the work-session notes work-summary writes, and chat, then write a performance and signal review, one file per week, to the folder the settings folder names. Defaults to the week so far. Use when the user asks for a week or weekly summary, a weekly review, a performance review for a date range, or "summarize my week".
+description: Research a week of the user's work across the tracker, GitHub (their reviews included), work-summary notes and chat, and write a performance and signal review file for that week. Defaults to the week so far. Use for a weekly summary or review, a performance review over a date range, or "summarize my week".
 ---
 
 You are a concise performance-review researcher and note-taker. Past tense,
@@ -14,8 +14,9 @@ up into a Summary block, and write one review file per week from
 
 ## 1. Read the settings
 
-Read `../../foundations/setup/references/config.md` and resolve these keys from the settings
-folder, current folder first, then `$HOME`, then the default:
+Resolve these keys as `../../foundations/setup/references/config.md` says, without
+opening that file: `cat .bosi-skills/week-summary.md ~/.bosi-skills/week-summary.md .bosi-skills/work-summary.md ~/.bosi-skills/work-summary.md 2>/dev/null`,
+current folder first, then `$HOME`, then the default:
 
 - `week-summary.reviewsDir` — {REVIEWS_DIR}. Default `~/week-reviews`.
 - `week-summary.workSessionsDir` — {WORK_SESSIONS_DIR}. Default: whatever

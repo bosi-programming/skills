@@ -1,6 +1,6 @@
 ---
 name: proof
-description: Post the proof for a parent and its sub-issues after QA — a Proof comment on each PR with the criteria it owns, each with its verdict and evidence, and one Proof comment on the parent with every parent criterion, its evidence uploaded to the tracker, and each PR with how many of its criteria are met. Runs alone on a work card, under open-restaurant, or as a stage on a line. Use when someone wants a parent's or a ticket's proof posted, or this step redone on a card.
+description: After QA, post a Proof comment on each PR with the criteria it owns, their verdicts and evidence, and one on the parent with every parent criterion, its uploaded evidence and each PR's count of met criteria. Use to post a parent's or a ticket's proof, or to redo this step on a card.
 ---
 
 # proof
@@ -89,7 +89,7 @@ Write each comment's link to the card's `## Proof`, log verdict `done` to
 
 ## Headless
 
-Read `../feature-recipe/references/headless.md`. In a headless run:
+In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
 
 - Prefix each log line `unattended:`. Nothing in it waits on a person.
 - A post that does not land is a stop with `runStatus: blocked`, never answered
@@ -103,13 +103,10 @@ alone, and log the stop to `## Decisions`.
 
 ## Stage rules
 
-When this skill's prompt carries a `Stage rules:` line, a driver such as
-`assembly-line` or `recipe-relay` already read them: follow those and read
-nothing more. Run on its own, read them before step one, as
-`../../foundations/setup/references/config.md` says:
-`cat .bosi-skills/proof.md ~/.bosi-skills/proof.md 2>/dev/null`, the current
-folder first, then `$HOME`, and take the body, its `## Guidance` and
-`## Learnings`. A rule there beats this skill's default, never a stop
-condition, and the current folder's file wins over `$HOME`'s. Paste the rules
-under a `Stage rules:` line at the end of every sub-agent prompt this skill
-writes. No body means no rules.
+A `Stage rules:` line in your prompt means a driver already read them: follow
+those and read nothing more. Run alone, run
+`cat .bosi-skills/proof.md ~/.bosi-skills/proof.md 2>/dev/null` before step one
+and follow its body, `## Guidance` and `## Learnings`, as
+`../../foundations/setup/references/config.md` says. They beat this skill's
+defaults, never its stop conditions. Paste them under a `Stage rules:` line at
+the end of every sub-agent prompt you write.

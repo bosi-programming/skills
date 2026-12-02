@@ -54,5 +54,34 @@ class IndexPerPlugin(unittest.TestCase):
             self.assertEqual(sorted(build_index.build(Path(root))), ["journal"])
 
 
+def description_of(text):
+    lines = text.split("---", 2)[1].splitlines()
+    out, inside = [], False
+    for line in lines:
+        if line.startswith("description:"):
+            inside = True
+            out.append(line[len("description:"):].strip().lstrip(">-|").strip())
+        elif inside and (line.startswith(" ") or not line.strip()):
+            out.append(line.strip())
+        elif inside:
+            break
+    return " ".join(part for part in out if part)
+
+
+UNTOUCHED = {"recipe-relay"}
+
+
+class RepoDescriptions(unittest.TestCase):
+    def test_every_description_is_short(self):
+        long = {}
+        for skill in sorted((SCRIPT.parents[1] / "skills").glob("*/*/SKILL.md")):
+            if skill.parent.name in UNTOUCHED:
+                continue
+            words = len(description_of(skill.read_text()).split())
+            if not words or words > 60:
+                long[skill.parent.name] = words
+        self.assertEqual(long, {})
+
+
 if __name__ == "__main__":
     unittest.main()

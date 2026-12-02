@@ -1,6 +1,6 @@
 ---
 name: integrate
-description: List the criteria a parent's QA proves, then in each repo checkout build a local integration/<parent> branch from origin/<default branch> by merging every sub-issue branch in blocks order, never pushing it; an empty scope ends no-scope, a merge conflict stops the line needs-input naming the two branches. Runs alone on a work card or under open-restaurant. Use when someone wants a parent's branches merged into one local branch for QA, or this step redone on a card.
+description: List the criteria a parent's QA proves, then in each repo build a local, never-pushed integration/<parent> branch by merging every sub-issue branch in blocks order; a merge conflict stops the line. Use to merge a parent's branches into one local branch for QA, or to redo this step on a card.
 ---
 
 # integrate
@@ -101,7 +101,7 @@ to `## Decisions`, update `lastTouched`, and end `integrated`.
 
 ## Headless
 
-Read `../feature-recipe/references/headless.md`. In a headless run:
+In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
 
 - Prefix each log line `unattended:`. Nothing in it waits on a person.
 - A conflict is never resolved on the branches' behalf.
@@ -119,13 +119,10 @@ On `conflict`:
 
 ## Stage rules
 
-When this skill's prompt carries a `Stage rules:` line, a driver such as
-`assembly-line` or `recipe-relay` already read them: follow those and read
-nothing more. Run on its own, read them before step one, as
-`../../foundations/setup/references/config.md` says:
-`cat .bosi-skills/integrate.md ~/.bosi-skills/integrate.md 2>/dev/null`, the current
-folder first, then `$HOME`, and take the body, its `## Guidance` and
-`## Learnings`. A rule there beats this skill's default, never a stop
-condition, and the current folder's file wins over `$HOME`'s. Paste the rules
-under a `Stage rules:` line at the end of every sub-agent prompt this skill
-writes. No body means no rules.
+A `Stage rules:` line in your prompt means a driver already read them: follow
+those and read nothing more. Run alone, run
+`cat .bosi-skills/integrate.md ~/.bosi-skills/integrate.md 2>/dev/null` before step one
+and follow its body, `## Guidance` and `## Learnings`, as
+`../../foundations/setup/references/config.md` says. They beat this skill's
+defaults, never its stop conditions. Paste them under a `Stage rules:` line at
+the end of every sub-agent prompt you write.

@@ -1,6 +1,6 @@
 ---
 name: merge
-description: The last human gate on a line. Check the PRs a work card or a parent's service card names for open review threads, stop for a person unless auto gates are on, and on approval merge them in blocks order, retarget stacked PRs and move the tickets to their done state. Runs alone on a work card or under open-restaurant. Use when someone wants a ticket's PRs or a parent's PRs merged behind a human gate, or this gate redone on a card.
+description: "The last human gate on a line: check a card's PRs for open review threads, stop for a person unless auto gates are on, then merge in blocks order, retarget stacked PRs and move the tickets to done. Use to merge a ticket's or a parent's PRs behind a human gate, or to redo this gate."
 ---
 
 # merge
@@ -114,7 +114,7 @@ section 1 says: the recommendation there is `stop`, logged as
 
 ## Headless
 
-Read `../feature-recipe/references/headless.md`. In a headless run:
+In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
 
 - Prefix each log line `unattended:`.
 - A headless run never approves on a person's behalf, so it always ends at the
@@ -131,13 +131,10 @@ At the gate:
 
 ## Stage rules
 
-When this skill's prompt carries a `Stage rules:` line, a driver such as
-`assembly-line` or `recipe-relay` already read them: follow those and read
-nothing more. Run on its own, read them before step one, as
-`../../foundations/setup/references/config.md` says:
-`cat .bosi-skills/merge.md ~/.bosi-skills/merge.md 2>/dev/null`, the current
-folder first, then `$HOME`, and take the body, its `## Guidance` and
-`## Learnings`. A rule there beats this skill's default, never a stop
-condition, and the current folder's file wins over `$HOME`'s. Paste the rules
-under a `Stage rules:` line at the end of every sub-agent prompt this skill
-writes. No body means no rules.
+A `Stage rules:` line in your prompt means a driver already read them: follow
+those and read nothing more. Run alone, run
+`cat .bosi-skills/merge.md ~/.bosi-skills/merge.md 2>/dev/null` before step one
+and follow its body, `## Guidance` and `## Learnings`, as
+`../../foundations/setup/references/config.md` says. They beat this skill's
+defaults, never its stop conditions. Paste them under a `Stage rules:` line at
+the end of every sub-agent prompt you write.

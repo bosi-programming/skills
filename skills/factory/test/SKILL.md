@@ -1,6 +1,6 @@
 ---
 name: test
-description: Write the failing tests for a ticket from the work card — every case in the TDD Test Mapping, written to the Interfaces before any code, run and seen to fail. The build stage after plan-code. Runs alone on a work card, or with no card finds or makes one. Use when someone wants the tests for a planned ticket written first, or this stage redone on a card.
+description: "Write the failing tests for a ticket: every case in the work card's TDD Test Mapping, written to its Interfaces before any code, run and seen to fail. Stage after plan-code. Use to write a planned ticket's tests first, or to redo this stage on a card."
 ---
 
 # test
@@ -82,8 +82,7 @@ trigger phrase in a new session. End the session.
 
 ## Headless
 
-`../feature-recipe/references/headless.md` holds the rules for a headless run.
-Read it. In a headless run:
+In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
 
 - Set `runNext: test` as you start.
 - A test that passes before any code gets logged to `## Decisions` as
@@ -109,13 +108,10 @@ card:
 
 ## Stage rules
 
-When this skill's prompt carries a `Stage rules:` line, a driver such as
-`assembly-line` or `recipe-relay` already read them: follow those and read
-nothing more. Run on its own, read them before step one, as
-`../../foundations/setup/references/config.md` says:
-`cat .bosi-skills/test.md ~/.bosi-skills/test.md 2>/dev/null`, the current
-folder first, then `$HOME`, and take the body, its `## Guidance` and
-`## Learnings`. A rule there beats this skill's default, never a stop
-condition, and the current folder's file wins over `$HOME`'s. Paste the rules
-under a `Stage rules:` line at the end of every sub-agent prompt this skill
-writes. No body means no rules.
+A `Stage rules:` line in your prompt means a driver already read them: follow
+those and read nothing more. Run alone, run
+`cat .bosi-skills/test.md ~/.bosi-skills/test.md 2>/dev/null` before step one
+and follow its body, `## Guidance` and `## Learnings`, as
+`../../foundations/setup/references/config.md` says. They beat this skill's
+defaults, never its stop conditions. Paste them under a `Stage rules:` line at
+the end of every sub-agent prompt you write.

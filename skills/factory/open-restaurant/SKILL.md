@@ -1,6 +1,6 @@
 ---
 name: open-restaurant
-description: Deliver a parent issue and every sub-issue under it by running each ticket's line through assembly-line, one recipe card and one PR ready for review per sub-issue. Reads every line first, seats the sub-issue cards across repos, cooks them, unblocks early across repos, and parks at the human gates the lines name. Use when the user names a parent issue, epic or story with sub-issues and wants all of it delivered, or says "open the restaurant".
+description: Deliver a parent issue and every sub-issue under it by running each ticket's line through assembly-line, one card and one review-ready PR per sub-issue, across repos, unblocking early and parking at human gates. Use when the user wants a parent issue, epic or story with sub-issues delivered, or says "open the restaurant".
 ---
 
 # Open Restaurant
@@ -311,25 +311,19 @@ run stopped at.
 
 ## 9. Close down
 
-Run this section at every stop: the end, `blocked`, `needs-input` or a gate,
-before the report in chat. Nothing this run started outlives the run.
+Run this at every stop (the end, `blocked`, `needs-input` or a gate), before
+the chat report: nothing this run started outlives it.
 
 While the run goes on, a sub-agent or background shell whose output has not
-grown for 30 minutes is stalled, such as a shell stuck on a command that never
-returns. Stop it with `TaskStop`, log `restaurant: stalled <id> <last command>` to
-`## Decisions`, and start its stage again once. A second stall on the same
-stage stops the run with `runStatus: blocked`, and this section runs.
+grown for 30 minutes is stalled: stop it (`TaskStop` in Claude Code), log
+`restaurant: stalled <id> <last command>` to `## Decisions`, and start its stage
+again once. A second stall on the same stage stops the run with
+`runStatus: blocked`, and this section runs.
 
-1. **Sub-agents.** Each sub-agent this run started has returned, or gets
-   stopped: in Claude Code, `TaskStop` on its id; elsewhere, the runtime's own
-   way.
-2. **Background shells.** Stop each background shell this run started, a dev
-   server or watcher brought up for screenshots included: in Claude Code,
-   `TaskStop` on the shell's id.
-3. **Processes.** A process still running on a port or pid this run noted gets
-   stopped by that port or pid. Leave alone any process this run did not start.
-4. **QA env.** If a stop leaves the env `open-restaurant.envName` names still
-   up, tear it down the way the section's QA env entry says.
-5. **Log.** Log `restaurant: closed down <n> agents, <n> shells` to
-   `## Decisions`. Anything that would not stop goes on that line with its id,
-   and into the chat report.
+At the stop, end every sub-agent and background shell this run started, a dev
+server brought up for screenshots included, and any process still running on a
+port or pid it noted. Leave alone what it did not start. If the QA env
+`open-restaurant.envName` names is still up, tear it down as the QA env entry
+says. Log
+`restaurant: closed down <n> agents, <n> shells` to `## Decisions`, naming
+anything that would not stop, and put it in the chat report too.

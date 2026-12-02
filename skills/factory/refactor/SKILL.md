@@ -1,6 +1,6 @@
 ---
 name: refactor
-description: Make the code a code stage just wrote easier to read, easier to understand and cleaner, without changing what it does and without ever touching a test — read the house and repo standards, refactor in small steps with the tests green after each one, keep every name in the card's Interfaces, then rerun the scoped tests, lint and type-check. Required after every stage that writes code (code, review-fix); a line without it fails validation. Runs alone on a work card, or with no card finds or makes one. Use when someone wants the code a stage wrote cleaned up, or this stage redone on a card.
+description: "Clean up the code a code stage just wrote without changing behaviour or touching a test: small steps, tests green after each, the card's Interfaces kept, then scoped tests, lint and type-check. Required after every stage that writes code. Use to clean up code a stage wrote, or to redo this stage on a card."
 ---
 
 # refactor
@@ -140,8 +140,7 @@ stage picks the next one.
 
 ## Headless
 
-`../feature-recipe/references/headless.md` holds the rules for a headless run.
-Read it. In a headless run:
+In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
 
 - Set `runNext: refactor` as you start, so a run that dies here can be picked
   up from the card.
@@ -163,13 +162,10 @@ Only if this stage is where the run stops:
 
 ## Stage rules
 
-When this skill's prompt carries a `Stage rules:` line, a driver such as
-`assembly-line` or `recipe-relay` already read them: follow those and read
-nothing more. Run on its own, read them before step one, as
-`../../foundations/setup/references/config.md` says:
-`cat .bosi-skills/refactor.md ~/.bosi-skills/refactor.md 2>/dev/null`, the current
-folder first, then `$HOME`, and take the body, its `## Guidance` and
-`## Learnings`. A rule there beats this skill's default, never a stop
-condition, and the current folder's file wins over `$HOME`'s. Paste the rules
-under a `Stage rules:` line at the end of every sub-agent prompt this skill
-writes. No body means no rules.
+A `Stage rules:` line in your prompt means a driver already read them: follow
+those and read nothing more. Run alone, run
+`cat .bosi-skills/refactor.md ~/.bosi-skills/refactor.md 2>/dev/null` before step one
+and follow its body, `## Guidance` and `## Learnings`, as
+`../../foundations/setup/references/config.md` says. They beat this skill's
+defaults, never its stop conditions. Paste them under a `Stage rules:` line at
+the end of every sub-agent prompt you write.

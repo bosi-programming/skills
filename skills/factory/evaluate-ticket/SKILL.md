@@ -1,6 +1,6 @@
 ---
 name: evaluate-ticket
-description: Evaluate a ticket before anything gets designed — load the task, decide whether to grill it with grill-me, and write the work card's Problem and Goal & measure sections. The first build stage. Runs alone on a work card, or with no card finds or makes one. Use when someone wants a ticket evaluated, its problem and acceptance criteria settled before design, or this stage redone on a card.
+description: "First build stage: load a ticket, decide whether to grill it with grill-me, and write the work card's Problem and Goal & measure sections. Use to evaluate a ticket and settle its problem and acceptance criteria before design, or to redo this stage on a card."
 ---
 
 # evaluate-ticket
@@ -122,7 +122,7 @@ trigger phrase in a new session — Phase 0 will pick up here. End the session.
 
 ## Headless
 
-Read `../feature-recipe/references/headless.md`. In a headless run:
+In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
 
 - Set `runNext: evaluate-ticket` as you start, so a run that dies here can be
   picked up from the card.
@@ -160,13 +160,10 @@ or a fact no tool in this session can find:
 
 ## Stage rules
 
-When this skill's prompt carries a `Stage rules:` line, a driver such as
-`assembly-line` or `recipe-relay` already read them: follow those and read
-nothing more. Run on its own, read them before step one, as
-`../../foundations/setup/references/config.md` says:
-`cat .bosi-skills/evaluate-ticket.md ~/.bosi-skills/evaluate-ticket.md 2>/dev/null`, the current
-folder first, then `$HOME`, and take the body, its `## Guidance` and
-`## Learnings`. A rule there beats this skill's default, never a stop
-condition, and the current folder's file wins over `$HOME`'s. Paste the rules
-under a `Stage rules:` line at the end of every sub-agent prompt this skill
-writes. No body means no rules.
+A `Stage rules:` line in your prompt means a driver already read them: follow
+those and read nothing more. Run alone, run
+`cat .bosi-skills/evaluate-ticket.md ~/.bosi-skills/evaluate-ticket.md 2>/dev/null` before step one
+and follow its body, `## Guidance` and `## Learnings`, as
+`../../foundations/setup/references/config.md` says. They beat this skill's
+defaults, never its stop conditions. Paste them under a `Stage rules:` line at
+the end of every sub-agent prompt you write.

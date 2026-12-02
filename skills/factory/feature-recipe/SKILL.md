@@ -1,6 +1,6 @@
 ---
 name: feature-recipe
-description: Take a task from a rough idea to a merged PR, cooked in seven named stages — evaluate-ticket, plan-code, test, code, refactor, prepare-pr, code-docs — each one able to end in a clean context, except evaluate-ticket and test, which default to continuing straight into the next phase. Use when the user says "run the recipe", "cook this ticket", "cook this task", or "feature recipe".
+description: Take a task from a rough idea to a merged PR in seven stages (evaluate-ticket, plan-code, test, code, refactor, prepare-pr, code-docs), each able to end in a clean context. Use when the user says "run the recipe", "cook this ticket", "cook this task" or "feature recipe".
 ---
 
 A feature delivered the way a dish gets cooked: read the recipe before you touch anything, get every ingredient ready, cook, clean the station, taste before it leaves the kitchen, plate it, then write down what you made. Seven stages, most defaulting to a fresh context between them — the first and `test` continue straight through instead — held together by one artifact that survives the reset either way: the **recipe card**, a markdown file at `./recipes/{task-slug}.md` in the current project, or in whatever folder the settings folder names. The settings folder also picks the mode a run takes when the request names none; `../../foundations/setup/references/config.md` describes it.

@@ -1,6 +1,6 @@
 ---
 name: research
-description: Answer the questions of a spike ticket from its sources, the repo and the web, write the answers to ## Findings on the work card, post the doc the ticket's ## Output names as one new ticket comment, then stop at a human gate for a person to approve or ask for changes. The one stage of a spike line. Runs alone on a work card. Use when a ticket holds ## Questions and ## Output and needs its questions answered, or this step redone on a card.
+description: "The one stage of a spike line: answer the ticket's ## Questions from its sources, the repo and the web, write ## Findings, post the doc its ## Output names as a ticket comment, then stop for a person to approve. Use when a spike ticket needs its questions answered, or to redo this step."
 ---
 
 # research
@@ -123,7 +123,7 @@ recommendation: its recommendation is `stop`, so write `needs-input`, and log
 
 ## Headless
 
-Read `../feature-recipe/references/headless.md`. In a headless run:
+In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
 
 - Prefix each log line `unattended:`.
 - A question the sources cannot answer stays `open`; it is never guessed at.
@@ -143,13 +143,10 @@ At the gate, and on a bad input:
 
 ## Stage rules
 
-When this skill's prompt carries a `Stage rules:` line, a driver such as
-`assembly-line` or `recipe-relay` already read them: follow those and read
-nothing more. Run on its own, read them before step one, as
-`../../foundations/setup/references/config.md` says:
-`cat .bosi-skills/research.md ~/.bosi-skills/research.md 2>/dev/null`, the current
-folder first, then `$HOME`, and take the body, its `## Guidance` and
-`## Learnings`. A rule there beats this skill's default, never a stop
-condition, and the current folder's file wins over `$HOME`'s. Paste the rules
-under a `Stage rules:` line at the end of every sub-agent prompt this skill
-writes. No body means no rules.
+A `Stage rules:` line in your prompt means a driver already read them: follow
+those and read nothing more. Run alone, run
+`cat .bosi-skills/research.md ~/.bosi-skills/research.md 2>/dev/null` before step one
+and follow its body, `## Guidance` and `## Learnings`, as
+`../../foundations/setup/references/config.md` says. They beat this skill's
+defaults, never its stop conditions. Paste them under a `Stage rules:` line at
+the end of every sub-agent prompt you write.

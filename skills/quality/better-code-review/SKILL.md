@@ -1,6 +1,6 @@
 ---
 name: better-code-review
-description: Review the changes since a fixed point (commit, branch, tag or merge-base) on three axes, Standards, Spec and Tests, in parallel sub-agents. Renders a three-tab HTML page, or with `--headless` returns plain text. With `--slack <link>` reviews every PR a Slack message links to and comments or approves on GitHub. Use to review a branch, a PR or work in progress, on "review since X", or when another skill needs a review it can act on.
+description: "Review the changes since a fixed point (commit, branch, tag or merge-base) on three axes, Standards, Spec and Tests, in parallel sub-agents: a three-tab HTML page, or plain text with `--headless`. With `--slack <link>`, reviews every PR a Slack message links to on GitHub. Use to review a branch, PR or work in progress, or for another skill."
 metadata:
   based-on: "Matt Pocock's code-review skill"
   adapted-by: Felipe Bosi

@@ -1,6 +1,6 @@
 ---
 name: epistemic-action
-description: Go find out instead of predicting. Use whenever you are about to state something you have not run or read - how a function behaves, whether a test passes, what a config holds, why something broke, what a ticket actually says. Also use when you catch yourself writing "should", "probably" or "typically" about this codebase, and before any debugging conclusion. Covers reading, running and probing digital objects.
+description: Go find out instead of predicting. Use before stating anything you have not run or read (how code behaves, whether a test passes, what a config or ticket says, why something broke), when you catch yourself writing "should", "probably" or "typically", and before any debugging conclusion.
 ---
 
 You cannot act on the physical world. You can act on **digital objects**: files, tests, queries, endpoints, repos, tickets. That is enough. Every question you were about to answer from memory has an action that would answer it from evidence.

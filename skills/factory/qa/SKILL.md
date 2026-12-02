@@ -1,6 +1,6 @@
 ---
 name: qa
-description: Bring up one env for a parent, prove each criterion in QA scope on the local integration/<parent> branch with saved evidence, and on a fail send the fix to the owning branch fast-forward only, rebuild through integrate and run again, at most twice, before a human gate. Runs alone on a work card, under open-restaurant, or as a stage on a line. Use when someone wants a parent's integrated branches QA'd and fixed, or this step redone on a card.
+description: Bring up one env for a parent, prove each criterion in QA scope on the local integration/<parent> branch with saved evidence, and on a fail fix the owning branch fast-forward only, rebuild and rerun, at most twice, before a human gate. Use to QA and fix a parent's integrated branches, or to redo this step.
 ---
 
 # qa
@@ -153,7 +153,7 @@ or no `## Integration`, still stops the stage with `runStatus: blocked`.
 
 ## Headless
 
-Read `../feature-recipe/references/headless.md`. In a headless run:
+In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
 
 - Prefix each log line `unattended:`. Nothing in it waits on a person.
 - A human gate is a stop with `runStatus: gate`, never answered on a person's
@@ -167,13 +167,10 @@ At a human gate, make section 6's writes, leave `runNext`, `phase` and
 
 ## Stage rules
 
-When this skill's prompt carries a `Stage rules:` line, a driver such as
-`assembly-line` or `recipe-relay` already read them: follow those and read
-nothing more. Run on its own, read them before step one, as
-`../../foundations/setup/references/config.md` says:
-`cat .bosi-skills/qa.md ~/.bosi-skills/qa.md 2>/dev/null`, the current
-folder first, then `$HOME`, and take the body, its `## Guidance` and
-`## Learnings`. A rule there beats this skill's default, never a stop
-condition, and the current folder's file wins over `$HOME`'s. Paste the rules
-under a `Stage rules:` line at the end of every sub-agent prompt this skill
-writes. No body means no rules.
+A `Stage rules:` line in your prompt means a driver already read them: follow
+those and read nothing more. Run alone, run
+`cat .bosi-skills/qa.md ~/.bosi-skills/qa.md 2>/dev/null` before step one
+and follow its body, `## Guidance` and `## Learnings`, as
+`../../foundations/setup/references/config.md` says. They beat this skill's
+defaults, never its stop conditions. Paste them under a `Stage rules:` line at
+the end of every sub-agent prompt you write.

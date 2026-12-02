@@ -205,10 +205,12 @@ for name, path in SECTIONS.items():
     check(f"guidance-asked:{name}", f"`{name}.md`" in skill, f"setup must ask for the guidance in `{name}.md`")
     check(f"guidance-read:{name}", guide in read(path), f"{path.relative_to(SKILLS).as_posix()} must read {guide}")
 
-for path, link in ((SKILLS / "factory" / "feature-recipe" / "phases" / "phase-0-start.md", "../../../foundations/setup/references/config.md"),
-                   (SKILLS / "factory" / "code-docs" / "SKILL.md", "../../foundations/setup/references/config.md")):
-    check(f"no-whole-config-read:{path.parent.name}/{path.name}", path.exists() and f"Read `{link}`" not in read(path),
-          "the stage lists its keys, so it must not open config.md")
+WHOLE_READ = re.compile(r"Read `(?:\.\./)+foundations/setup/references/config\.md`")
+for path in sorted(SKILLS.glob("*/*/SKILL.md")) + [SKILLS / "factory" / "feature-recipe" / "phases" / "phase-0-start.md"]:
+    if path == SKILL_MD:
+        continue
+    check(f"no-whole-config-read:{path.parent.name}/{path.name}", path.exists() and not WHOLE_READ.search(read(path)),
+          "the skill lists its keys, so it must not open config.md")
 check("config-says-read-by-group", "cat .bosi-skills/<group>.md ~/.bosi-skills/<group>.md 2>/dev/null" in config, "config.md must give the lookup that reads one group's file")
 check("config-learnings-rule", all(phrase in config for phrase in ["`## Guidance`", "`## Learnings`", "## Writing a learning"]),
       "config.md must name ## Guidance and ## Learnings and give the rule for writing a learning")
@@ -222,6 +224,9 @@ for stage in sorted(json.loads(read(CATALOG) or "{}").get("stages", {})):
     check(f"stage-reads-own-rules:{stage}",
           all(phrase in " ".join(rules.split()) for phrase in [f"`cat .bosi-skills/{stage}.md ~/.bosi-skills/{stage}.md 2>/dev/null`", "`Stage rules:`", "`## Learnings`", "`../../foundations/setup/references/config.md`", "read nothing more"]),
           f"{stage} SKILL.md needs a ## Stage rules section that reads .bosi-skills/{stage}.md on its own")
+    section = rules.split("\n## ", 2)[1] if rules.count("\n## ") >= 1 and rules else ""
+    check(f"stage-rules-short:{stage}", rules and len(section.split()) <= 75,
+          f"{stage} ## Stage rules must stay under 75 words, it has {len(section.split())}")
 check("split-script-ships", SPLIT.exists() and "`$SKILL_DIR/scripts/split-config.py`" in skill, "setup must run $SKILL_DIR/scripts/split-config.py")
 LEGACY_OK = {SKILL_MD, CONFIG_MD, SPLIT, SKILL / "scripts" / "test_split_config.py", SKILL / "scripts" / "check-config.py"}
 legacy = sorted(path.relative_to(REPO).as_posix() for path in [*SKILLS.rglob("*.md"), *SKILLS.rglob("*.py"), *SKILLS.rglob("*.json"), AGENTS]

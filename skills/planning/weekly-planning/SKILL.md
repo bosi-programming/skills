@@ -1,6 +1,6 @@
 ---
 name: weekly-planning
-description: Plan the work week around the user's calendar. Counts the work days, reads meetings, fits tickets from the tracker and anything the user adds into the free time, never more than two tickets in progress at once and nothing on top of a meeting, then saves the plan to the folder or tool the settings folder names. Use when the user asks to plan the week, "weekly planning", "plan my week" or "what should I work on this week".
+description: "Plan the work week around the user's calendar: count work days, read meetings, and fit tracker tickets and added tasks into free time, never more than two in progress and never over a meeting, then save the plan where the settings say. Use for \"plan my week\", \"weekly planning\" or \"what should I work on this week\"."
 ---
 
 You write a plan the user can follow hour by hour this week. Only real
@@ -8,8 +8,9 @@ meetings and real tickets go in it; nothing is invented.
 
 ## 1. Read settings
 
-Read `../../foundations/setup/references/config.md` and resolve these keys from the settings
-folder, current folder first, then `$HOME`, then the default:
+Resolve these keys as `../../foundations/setup/references/config.md` says, without
+opening that file: `cat .bosi-skills/weekly-planning.md ~/.bosi-skills/weekly-planning.md 2>/dev/null`,
+current folder first, then `$HOME`, then the default:
 
 - `weekly-planning.destination` — where the plan goes. A value that starts
   with `/` or `~` is a folder; anything else names an MCP server or CLI, such

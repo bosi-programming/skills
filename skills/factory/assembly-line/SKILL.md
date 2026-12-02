@@ -1,11 +1,11 @@
 ---
 name: assembly-line
-description: Runs the stages a ticket's line names, from its line comment or a local line file, in the line's order, each in its own sub-agent, taking every checkpoint's own recommendation; validates the line first, follows each stage's return on a failing verdict, and stops at the line's gates. Takes several tickets and runs their lines one after another. Use when the user names one or more tickets and wants their lines run, or says "run the line" or "assembly line".
+description: "Run the stages a ticket's line names, from its line comment or line file, each in its own sub-agent that takes its own recommendations: validate the line, go back on a failing verdict, stop at gates. Takes several tickets in turn. Use when the user wants tickets' lines run, or says \"run the line\" or \"assembly line\"."
 ---
 
 # Assembly Line
 
-Runs a ticket's line: the ordered stages its line comment names. Given several tickets, it runs their lines one after another. It changes no stage's files, and `recipe-relay` stays as it is until BOS-112. This session orchestrates and stays live; each stage's work happens in a sub-agent told to take every checkpoint's own recommendation, so what reaches this chat is one line per stage, not a design question.
+Runs a ticket's line: the ordered stages its line comment names. Given several tickets, it runs their lines one after another. It changes no stage's files. This session orchestrates and stays live; each stage's work happens in a sub-agent told to take every checkpoint's own recommendation, so what reaches this chat is one line per stage, not a design question.
 
 ## Input
 
@@ -190,26 +190,20 @@ Stop only at the line's end (`runStatus: terminal`), at a gate (`runStatus: gate
 
 ## 7. Close down
 
-Run this section at every stop: the end, `blocked`, `needs-input` or a gate,
-before the report in chat. Nothing this line started outlives the run.
+Run this at every stop (the end, `blocked`, `needs-input` or a gate), before
+the chat report: nothing this line started outlives it.
 
 While the run goes on, a sub-agent or background shell whose output has not
-grown for 30 minutes is stalled, such as a shell stuck on a command that never
-returns. Stop it with `TaskStop`, log `line: stalled <id> <last command>` to
-`## Decisions`, and start its stage again once. A second stall on the same
-stage stops the run with `runStatus: blocked`, and this section runs.
+grown for 30 minutes is stalled: stop it (`TaskStop` in Claude Code), log
+`line: stalled <id> <last command>` to `## Decisions`, and start its stage
+again once. A second stall on the same stage stops the run with
+`runStatus: blocked`, and this section runs.
 
-1. **Sub-agents.** Each sub-agent this line started has returned, or gets
-   stopped: in Claude Code, `TaskStop` on its id; elsewhere, the runtime's own
-   way.
-2. **Background shells.** Stop each background shell this line started, a dev
-   server or watcher brought up for screenshots included: in Claude Code,
-   `TaskStop` on the shell's id.
-3. **Processes.** A process still running on a port or pid this line noted gets
-   stopped by that port or pid. Leave alone any process this line did not start.
-4. **Log.** Log `line: closed down <n> agents, <n> shells` to
-   `## Decisions`. Anything that would not stop goes on that line with its id,
-   and into the chat report.
+At the stop, end every sub-agent and background shell this line started, a dev
+server brought up for screenshots included, and any process still running on a
+port or pid it noted. Leave alone what it did not start. Log
+`line: closed down <n> agents, <n> shells` to `## Decisions`, naming
+anything that would not stop, and put it in the chat report too.
 
 ## 8. Learnings
 

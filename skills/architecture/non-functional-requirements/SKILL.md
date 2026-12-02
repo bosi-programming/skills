@@ -1,6 +1,6 @@
 ---
 name: non-functional-requirements
-description: Write, update or review a project's non-functional requirements (NFRs) against ISO/IEC 25010:2023 and 25019:2023, with a plan of logs, metrics, dashboards and monitors for each in the project's monitoring tool. Use when planning a project, writing or updating NFRs, setting performance, availability, security, usability or compliance targets, or reviewing an NFR doc.
+description: Write, update or review a project's non-functional requirements against ISO/IEC 25010 and 25019, with the logs, metrics, dashboards and monitors for each. Use when planning a project, setting performance, availability, security, usability or compliance targets, or reviewing an NFR doc.
 ---
 
 # Write or Review NFRs

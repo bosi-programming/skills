@@ -1,6 +1,6 @@
 ---
 name: pause-work
-description: Park half-done work for tomorrow as one task in the to-do list or tracker the settings folder names, due the next day, holding the ticket key, working folder, what is left and open questions. Use when the user stops before the work is done and says "pause work", "park this", "continue tomorrow", or ends the day with work left.
+description: Park unfinished work as one task due tomorrow in the to-do list or tracker the settings name, with the ticket key, working folder, what is left and open questions. Use when the user says "pause work", "park this" or "continue tomorrow", or stops for the day with work left.
 ---
 
 You write the note the user reads tomorrow morning to pick the work back up.
@@ -8,8 +8,9 @@ Facts only, nothing invented, short enough to read in a minute.
 
 ## 1. Read the settings
 
-Read `../../foundations/setup/references/config.md` and resolve these keys from the settings
-folder, current folder first, then `$HOME`, then the default:
+Resolve these keys as `../../foundations/setup/references/config.md` says, without
+opening that file: `cat .bosi-skills/pause-work.md ~/.bosi-skills/pause-work.md 2>/dev/null`,
+current folder first, then `$HOME`, then the default:
 
 - `pause-work.destination` — the to-do or ticket tool the task goes to: the
   name of an MCP server or a CLI, such as `Todoist`, `Linear` or `gh`. Default

@@ -1,6 +1,6 @@
 ---
 name: design-gate
-description: Post the plan plan-code wrote for a ticket that changes a database schema, a migration or a public contract as one new ticket comment, then stop at a human gate for a person to approve it or ask for changes. Added after plan-code by its schema-change signal. Runs alone on a work card. Use when a risky plan needs a person to read it before any code, or this gate redone on a card.
+description: Post the plan of a ticket that changes a schema, a migration or a public contract as a ticket comment, then stop for a person to approve it or ask for changes. Added after plan-code by its schema-change signal. Use when a risky plan needs a person to read it before any code, or to redo this gate.
 ---
 
 # design-gate
@@ -100,7 +100,7 @@ return limit has no safe recommendation: its recommendation is `stop`, so write
 
 ## Headless
 
-Read `../feature-recipe/references/headless.md`. In a headless run:
+In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
 
 - Prefix each log line `unattended:`.
 - A bad input stops with `runStatus: blocked`; a question with no reasonable
@@ -122,13 +122,10 @@ At the gate, and on a bad input:
 
 ## Stage rules
 
-When this skill's prompt carries a `Stage rules:` line, a driver such as
-`assembly-line` or `recipe-relay` already read them: follow those and read
-nothing more. Run on its own, read them before step one, as
-`../../foundations/setup/references/config.md` says:
-`cat .bosi-skills/design-gate.md ~/.bosi-skills/design-gate.md 2>/dev/null`, the current
-folder first, then `$HOME`, and take the body, its `## Guidance` and
-`## Learnings`. A rule there beats this skill's default, never a stop
-condition, and the current folder's file wins over `$HOME`'s. Paste the rules
-under a `Stage rules:` line at the end of every sub-agent prompt this skill
-writes. No body means no rules.
+A `Stage rules:` line in your prompt means a driver already read them: follow
+those and read nothing more. Run alone, run
+`cat .bosi-skills/design-gate.md ~/.bosi-skills/design-gate.md 2>/dev/null` before step one
+and follow its body, `## Guidance` and `## Learnings`, as
+`../../foundations/setup/references/config.md` says. They beat this skill's
+defaults, never its stop conditions. Paste them under a `Stage rules:` line at
+the end of every sub-agent prompt you write.

@@ -1,6 +1,6 @@
 ---
 name: review-request
-description: Ask for review once a parent's or a ticket's PRs are ready — wait on each PR's checks, then post one message naming every PR to the review channel the settings name, tagging the mapped review groups, and attach the message link. Red checks, a timeout or no channel skip the request and say why. Runs alone on a work card, under open-restaurant, or as a stage on a line. Use when someone wants review requested for open PRs, or this step redone on a card.
+description: Once PRs are ready, wait on their checks, post one message naming every PR to the review channel the settings name, tag the review groups and attach the link; red checks, a timeout or no channel skip it and say why. Use to request review for open PRs, or to redo this step on a card.
 ---
 
 # review-request
@@ -90,7 +90,7 @@ Log the verdict to `## Decisions`, update `lastTouched`, and end `requested` or
 
 ## Headless
 
-Read `../feature-recipe/references/headless.md`. In a headless run:
+In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
 
 - Prefix each log line `unattended:`. Nothing in it waits on a person.
 - It never merges, never edits a PR's code, never marks a PR ready or draft,
@@ -104,13 +104,10 @@ is not a stop.
 
 ## Stage rules
 
-When this skill's prompt carries a `Stage rules:` line, a driver such as
-`assembly-line` or `recipe-relay` already read them: follow those and read
-nothing more. Run on its own, read them before step one, as
-`../../foundations/setup/references/config.md` says:
-`cat .bosi-skills/review-request.md ~/.bosi-skills/review-request.md 2>/dev/null`, the current
-folder first, then `$HOME`, and take the body, its `## Guidance` and
-`## Learnings`. A rule there beats this skill's default, never a stop
-condition, and the current folder's file wins over `$HOME`'s. Paste the rules
-under a `Stage rules:` line at the end of every sub-agent prompt this skill
-writes. No body means no rules.
+A `Stage rules:` line in your prompt means a driver already read them: follow
+those and read nothing more. Run alone, run
+`cat .bosi-skills/review-request.md ~/.bosi-skills/review-request.md 2>/dev/null` before step one
+and follow its body, `## Guidance` and `## Learnings`, as
+`../../foundations/setup/references/config.md` says. They beat this skill's
+defaults, never its stop conditions. Paste them under a `Stage rules:` line at
+the end of every sub-agent prompt you write.

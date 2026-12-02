@@ -33,7 +33,7 @@
         "scripts/test_validate_line.py",
         "scripts/validate-line.py"
       ],
-      "version": "2f079b42a34b"
+      "version": "e8cb555f7e38"
     },
     {
       "name": "code",
@@ -42,7 +42,7 @@
         "scripts/check-code.py",
         "stage.json"
       ],
-      "version": "7b28a8265a57"
+      "version": "e8d0d786206b"
     },
     {
       "name": "code-docs",
@@ -51,7 +51,7 @@
         "scripts/check-code-docs.py",
         "stage.json"
       ],
-      "version": "ee9dc185e51d"
+      "version": "d2a019014e25"
     },
     {
       "name": "contract",
@@ -60,7 +60,7 @@
         "scripts/check-contract.py",
         "stage.json"
       ],
-      "version": "20c664e89bb7"
+      "version": "be94184076e4"
     },
     {
       "name": "design-gate",
@@ -70,7 +70,7 @@
         "scripts/test_check_design_gate.py",
         "stage.json"
       ],
-      "version": "2df90cb7a69c"
+      "version": "32bd5657e242"
     },
     {
       "name": "evaluate-ticket",
@@ -80,7 +80,7 @@
         "scripts/check-evaluate-ticket.py",
         "stage.json"
       ],
-      "version": "68b6dbe5392e"
+      "version": "9e286c7fa68d"
     },
     {
       "name": "feature-recipe",
@@ -94,7 +94,7 @@
         "scripts/check-pr-screenshots.py",
         "scripts/check-tasting-evidence.py"
       ],
-      "version": "44aba0458ada"
+      "version": "361349f72562"
     },
     {
       "name": "follow-ups",
@@ -103,7 +103,7 @@
         "scripts/check-follow-ups.py",
         "stage.json"
       ],
-      "version": "ad85cb5673e1"
+      "version": "5c9b7acf3411"
     },
     {
       "name": "integrate",
@@ -112,7 +112,7 @@
         "scripts/check-integrate.py",
         "stage.json"
       ],
-      "version": "4b580b1cb782"
+      "version": "1719d50b8ac2"
     },
     {
       "name": "judge",
@@ -121,7 +121,7 @@
         "scripts/check-judge.py",
         "stage.json"
       ],
-      "version": "b29a886cc215"
+      "version": "b1a78cc5f269"
     },
     {
       "name": "merge",
@@ -130,7 +130,7 @@
         "scripts/check-merge.py",
         "stage.json"
       ],
-      "version": "23824d54cb3e"
+      "version": "85f73f4f77a8"
     },
     {
       "name": "open-restaurant",
@@ -138,7 +138,7 @@
         "SKILL.md",
         "scripts/check-open-restaurant.py"
       ],
-      "version": "4ad4ce2eb603"
+      "version": "faa1e164fa18"
     },
     {
       "name": "plan-code",
@@ -147,7 +147,7 @@
         "scripts/check-plan-code.py",
         "stage.json"
       ],
-      "version": "6be56fea141a"
+      "version": "fed15058115a"
     },
     {
       "name": "prepare-pr",
@@ -156,7 +156,7 @@
         "scripts/check-prepare-pr.py",
         "stage.json"
       ],
-      "version": "0c9b27657aa7"
+      "version": "3cbcf389e5fd"
     },
     {
       "name": "proof",
@@ -165,7 +165,7 @@
         "scripts/check-proof.py",
         "stage.json"
       ],
-      "version": "c4bc5c3777c5"
+      "version": "6269c0c06345"
     },
     {
       "name": "qa",
@@ -174,7 +174,7 @@
         "scripts/check-qa.py",
         "stage.json"
       ],
-      "version": "e5a4a78048ff"
+      "version": "772b7302add9"
     },
     {
       "name": "recipe-relay",
@@ -195,7 +195,7 @@
         "scripts/check-refactor.py",
         "stage.json"
       ],
-      "version": "2c5498771c20"
+      "version": "9eeedf1bf0a1"
     },
     {
       "name": "reproduce",
@@ -204,7 +204,7 @@
         "scripts/check-reproduce.py",
         "stage.json"
       ],
-      "version": "8642b4297ed4"
+      "version": "0fdc513443b4"
     },
     {
       "name": "research",
@@ -213,7 +213,7 @@
         "scripts/check-research.py",
         "stage.json"
       ],
-      "version": "8017a36e6861"
+      "version": "ef677774ef49"
     },
     {
       "name": "review-request",
@@ -222,7 +222,7 @@
         "scripts/check-review-request.py",
         "stage.json"
       ],
-      "version": "39afc22d4a78"
+      "version": "c9b06637e03f"
     },
     {
       "name": "ship-pr",
@@ -234,7 +234,7 @@
         "references/conventions.md",
         "scripts/detect_context.sh"
       ],
-      "version": "e29e1a0a4f54"
+      "version": "0ab6754cd104"
     },
     {
       "name": "test",
@@ -243,7 +243,7 @@
         "scripts/check-test.py",
         "stage.json"
       ],
-      "version": "1ae14834cf20"
+      "version": "17c87d9dfc71"
     }
   ]
 }

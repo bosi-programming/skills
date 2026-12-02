@@ -1,6 +1,6 @@
 ---
 name: code-docs
-description: Close a delivered change out — ask whether it is worth documenting, write the docs where the team keeps them, mark the work card delivered, record it in the tracker and run work-summary. The last stage, after prepare-pr. Runs alone on a work card, or with no card finds or makes one. Use when someone wants a finished change documented and closed out, or this stage redone on a card.
+description: "Close out a delivered change: decide whether it needs docs, write them where the team keeps them, mark the work card delivered, update the tracker and run work-summary. Last stage, after prepare-pr. Use to document and close a finished change, or to redo this stage on a card."
 ---
 
 # code-docs
@@ -91,7 +91,7 @@ there's no next stage to route to.
 
 ## Headless
 
-Read `../feature-recipe/references/headless.md`. In a headless run:
+In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
 
 - Set `runNext: code-docs` as you start.
 - Section 1's question is taken, not asked: take the recommendation and log it
@@ -121,13 +121,10 @@ Otherwise this stage ends the run and writes the record:
 
 ## Stage rules
 
-When this skill's prompt carries a `Stage rules:` line, a driver such as
-`assembly-line` or `recipe-relay` already read them: follow those and read
-nothing more. Run on its own, read them before step one, as
-`../../foundations/setup/references/config.md` says:
-`cat .bosi-skills/code-docs.md ~/.bosi-skills/code-docs.md 2>/dev/null`, the current
-folder first, then `$HOME`, and take the body, its `## Guidance` and
-`## Learnings`. A rule there beats this skill's default, never a stop
-condition, and the current folder's file wins over `$HOME`'s. Paste the rules
-under a `Stage rules:` line at the end of every sub-agent prompt this skill
-writes. No body means no rules.
+A `Stage rules:` line in your prompt means a driver already read them: follow
+those and read nothing more. Run alone, run
+`cat .bosi-skills/code-docs.md ~/.bosi-skills/code-docs.md 2>/dev/null` before step one
+and follow its body, `## Guidance` and `## Learnings`, as
+`../../foundations/setup/references/config.md` says. They beat this skill's
+defaults, never its stop conditions. Paste them under a `Stage rules:` line at
+the end of every sub-agent prompt you write.

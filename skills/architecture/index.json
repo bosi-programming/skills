@@ -11,7 +11,7 @@
         "scripts/import-graph.py",
         "scripts/test_import_graph.py"
       ],
-      "version": "d0d3ddf7f4e0"
+      "version": "8256acab5d7d"
     },
     {
       "name": "non-functional-requirements",
@@ -23,7 +23,7 @@
         "references/review-workflow.md",
         "references/standards.md"
       ],
-      "version": "608e06fa3d76"
+      "version": "f716ceba8deb"
     },
     {
       "name": "uml",
@@ -76,7 +76,7 @@
         "scripts/uml.mjs",
         "scripts/uml.test.mjs"
       ],
-      "version": "18bf4cc2cdfa"
+      "version": "5c80a68266a0"
     }
   ]
 }

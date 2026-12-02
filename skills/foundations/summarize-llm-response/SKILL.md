@@ -1,12 +1,6 @@
 ---
 name: summarize-llm-response
-description: >-
-  Output gate for anything a human will read. Run it before summarizing
-  findings, or creating or updating a Linear issue or comment, Todoist task,
-  Notion page, Slack message or technical markdown doc. Fixes the shape
-  (bullets, inline evidence, checklist actions, no filler) and adds the
-  destination's attribution tag. Skip for yes/no answers, one-line replies,
-  code-only output, clarifying questions, commit messages and PR descriptions.
+description: "Output gate for prose a human will read: findings summaries, Linear issues or comments, Todoist tasks, Notion pages, Slack messages and technical docs. Fixes the shape and adds the destination's attribution tag. Skip for yes/no or one-line answers, code-only output, clarifying questions, commit messages and PR descriptions."
 ---
 
 ## First, check this applies

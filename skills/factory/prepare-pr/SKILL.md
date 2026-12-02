@@ -1,6 +1,6 @@
 ---
 name: prepare-pr
-description: Get the change ready for review — decide the PR delivery strategy, draft the description, open the PR, attach screenshots, wait for CI and fix it, and get it in front of reviewers. The build stage after code. Runs alone on a work card, or with no card finds or makes one. Use when someone wants the PR for a finished change opened and carried to review, or this stage redone on a card.
+description: "Get a finished change to review: choose the PR delivery strategy, write the description, open the PR, attach screenshots, wait for CI and fix it. Stage after code. Use to open a change's PR and carry it to review, or to redo this stage on a card."
 ---
 
 # prepare-pr
@@ -169,7 +169,7 @@ trigger phrase in a new session. End the session.
 
 ## Headless
 
-`../feature-recipe/references/headless.md` holds the rules for a headless run. Read it. A night run plates; it does not ship:
+In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded), a night run plates; it does not ship:
 
 - Set `runNext: prepare-pr` as you start.
 - Section 1's chunk split and section 3's PR description are taken, not asked:
@@ -201,13 +201,10 @@ Only if this stage is where the run stops:
 
 ## Stage rules
 
-When this skill's prompt carries a `Stage rules:` line, a driver such as
-`assembly-line` or `recipe-relay` already read them: follow those and read
-nothing more. Run on its own, read them before step one, as
-`../../foundations/setup/references/config.md` says:
-`cat .bosi-skills/prepare-pr.md ~/.bosi-skills/prepare-pr.md 2>/dev/null`, the current
-folder first, then `$HOME`, and take the body, its `## Guidance` and
-`## Learnings`. A rule there beats this skill's default, never a stop
-condition, and the current folder's file wins over `$HOME`'s. Paste the rules
-under a `Stage rules:` line at the end of every sub-agent prompt this skill
-writes. No body means no rules.
+A `Stage rules:` line in your prompt means a driver already read them: follow
+those and read nothing more. Run alone, run
+`cat .bosi-skills/prepare-pr.md ~/.bosi-skills/prepare-pr.md 2>/dev/null` before step one
+and follow its body, `## Guidance` and `## Learnings`, as
+`../../foundations/setup/references/config.md` says. They beat this skill's
+defaults, never its stop conditions. Paste them under a `Stage rules:` line at
+the end of every sub-agent prompt you write.

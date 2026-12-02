@@ -1,6 +1,6 @@
 ---
 name: uml
-description: Draw UML diagrams of a codebase or a described system with PlantUML and serve them on a local dark-theme page where each diagram is editable and saved back to its source. Covers class, sequence, state, profile, composite structure, component, deployment, object, package, activity and ER diagrams. Use when the user asks for UML, a class, sequence, state, activity or ER diagram, a deployment or package view, or says "/uml".
+description: Draw UML diagrams (class, sequence, state, activity, ER, component, deployment, package and more) of a codebase or a described system in PlantUML, served on a local page where each diagram is editable and saved back. Use when the user asks for UML or one of these diagrams, or says "/uml".
 ---
 
 # UML

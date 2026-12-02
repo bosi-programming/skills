@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Write or change the settings folder (.bosi-skills/, one file per skill) the skills in this plugin read for their defaults, such as where notes, recipe cards, reviews, UML sources and NFR docs go, run modes, ship-pr titles and gates, and open-restaurant repo maps, states and models. Use when the user wants to set up or change these defaults, says "setup", or asks where a skill saves its files. Also moves an old single .bosi-skills.md into the folder.
+description: "Write or change the settings folder (.bosi-skills/, one file per skill) holding the defaults these skills read: where files go, run modes, gates, repo maps, states and models. Use when the user wants these defaults set or changed, says \"setup\", or asks where a skill saves files. Also moves an old .bosi-skills.md into the folder."
 ---
 
 Writes `.bosi-skills/`, the folder the other skills here read their defaults
