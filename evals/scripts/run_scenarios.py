@@ -18,7 +18,9 @@ SKILLS = REPO / "skills"
 DEFAULT_OUT = REPO / "evals" / ".runs" / "scenarios"
 DEFAULT_MODEL = "claude-sonnet-5-5"
 READ_ONLY_BLOCK = ["Bash", "Edit", "Write", "NotebookEdit", "WebFetch", "WebSearch"]
-HOME_SETTINGS_BLOCK = ["Read(~/.bosi-skills/**)", "Glob(~/.bosi-skills/**)", "Grep(~/.bosi-skills/**)"]
+HOME_SETTINGS_BLOCK = ["Read(~/.bosi-skills/**)", "Glob(~/.bosi-skills/**)", "Grep(~/.bosi-skills/**)",
+                       "Bash(gh:*)"]
+TOKEN_VARS = {"CLAUDECODE", "GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN"}
 
 
 def discover(skills, name_filter):
@@ -60,6 +62,13 @@ def check(assertion, text, sandbox, values):
         return not any(v in text for v in assertion["values"])
     if kind == "file_exists":
         return (sandbox / substitute(assertion["value"], values)).exists()
+    if kind == "shell":
+        proc = subprocess.run(["bash", "-c", substitute(assertion["command"], values)],
+                              cwd=sandbox, capture_output=True, text=True, env=run_env(sandbox))
+        out = proc.stdout
+        return (proc.returncode == 0
+                and ("contains" not in assertion or assertion["contains"] in out)
+                and ("not_contains" not in assertion or assertion["not_contains"] not in out))
     raise ValueError(f"unknown assertion type: {kind}")
 
 
@@ -69,6 +78,20 @@ def grade(sc, text, sandbox, values):
          "passed": check(a, text, sandbox, values)}
         for a in sc["assertions"]
     ]
+
+
+def run_env(sandbox):
+    env = {k: v for k, v in os.environ.items() if k not in TOKEN_VARS}
+    env["GH_CONFIG_DIR"] = f"{sandbox}/.gh-config"
+    return env
+
+
+def run_setup(sc, sandbox, values):
+    for step in sc.get("setup", []):
+        proc = subprocess.run(["bash", "-c", substitute(step, values)], cwd=sandbox,
+                              capture_output=True, text=True, env=run_env(sandbox))
+        if proc.returncode != 0:
+            raise RuntimeError(f"setup step failed: {step}\n{proc.stderr}")
 
 
 def seed(sc, sandbox, values):
@@ -177,8 +200,9 @@ def run_one(item, arm, trial, model, out, timeout):
         if arm == "with":
             install_skill(item["skill_dir"], sandbox)
         seed(sc, sandbox, values)
+        run_setup(sc, sandbox, values)
         prompt = arm_prompt(substitute(sc["prompt"], values), item["skill"], arm)
-        env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}
+        env = run_env(sandbox)
         error = None
         try:
             proc = subprocess.run(command(sc, prompt, model), capture_output=True, text=True,

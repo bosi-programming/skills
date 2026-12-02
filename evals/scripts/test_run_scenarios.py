@@ -12,6 +12,8 @@ from run_scenarios import (
     discover,
     grade,
     install_skill,
+    run_env,
+    run_setup,
     seed,
     substitute,
     tool_calls,
@@ -72,6 +74,43 @@ class Grade(unittest.TestCase):
             self.check({"type": "regex", "value": "x"}, "x")
 
 
+class Shell(unittest.TestCase):
+    def test_passes_on_exit_zero(self):
+        with tempfile.TemporaryDirectory() as d:
+            a = {"type": "shell", "command": "test -d {SANDBOX}"}
+            self.assertTrue(grade(scenario(assertions=[a]), "", Path(d), {"SANDBOX": d})[0]["passed"])
+            a = {"type": "shell", "command": "test -e nope"}
+            self.assertFalse(grade(scenario(assertions=[a]), "", Path(d), {})[0]["passed"])
+
+    def test_checks_stdout(self):
+        with tempfile.TemporaryDirectory() as d:
+            a = {"type": "shell", "command": "echo 'revert(x): y [PROJ-99]'", "contains": "[PROJ-99]"}
+            self.assertTrue(grade(scenario(assertions=[a]), "", Path(d), {})[0]["passed"])
+            a = {"type": "shell", "command": "echo '[PROJ-12]'", "not_contains": "[PROJ-12]"}
+            self.assertFalse(grade(scenario(assertions=[a]), "", Path(d), {})[0]["passed"])
+
+
+class Setup(unittest.TestCase):
+    def test_runs_in_the_sandbox_with_placeholders(self):
+        with tempfile.TemporaryDirectory() as d:
+            run_setup(scenario(setup=["mkdir web", "echo {DATE} > web/a"]), Path(d), {"DATE": "2026-12-02"})
+            self.assertEqual((Path(d) / "web" / "a").read_text().strip(), "2026-12-02")
+
+    def test_a_failing_step_raises(self):
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(RuntimeError):
+                run_setup(scenario(setup=["false"]), Path(d), {})
+
+
+class Env(unittest.TestCase):
+    def test_gh_is_logged_out(self):
+        env = run_env(Path("/tmp/sb"))
+        self.assertEqual(env["GH_CONFIG_DIR"], "/tmp/sb/.gh-config")
+        self.assertNotIn("GH_TOKEN", env)
+        self.assertNotIn("GITHUB_TOKEN", env)
+        self.assertNotIn("CLAUDECODE", env)
+
+
 class Seed(unittest.TestCase):
     def test_writes_seed_files_with_placeholders(self):
         with tempfile.TemporaryDirectory() as d:
@@ -101,6 +140,10 @@ class Command(unittest.TestCase):
         self.assertIn("--disallowed-tools", cmd)
         self.assertIn("Write", cmd)
         self.assertIn("--strict-mcp-config", cmd)
+
+    def test_gh_is_always_denied(self):
+        for sc in (scenario(), scenario(allow_tools=["Bash(git:*)"])):
+            self.assertIn("Bash(gh:*)", command(sc, "p", "m"))
 
     def test_allow_tools_are_passed(self):
         cmd = command(scenario(allow_tools=["Write", "Bash(ls:*)"]), "p", "m")
