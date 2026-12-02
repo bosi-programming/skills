@@ -63,6 +63,7 @@ check_all("keeps-chunking", block(skill, "## 1a. Pick up the next chunk", r"^## 
 
 headless = block(skill, "## Headless", r"^## ")
 check_all("keeps-headless", headless, "`runNext: prepare-pr`", "unattended:", "draft", "### Ending a run")
+check_all("review-next-skips-ci-wait", block(skill, "## 5. Wait for CI", r"^## "), "review runs next", "returns once the pr is open", "after its review")
 check_all("hands-off", skill, "`../code-docs/SKILL.md`")
 
 broken = []

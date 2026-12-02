@@ -107,9 +107,10 @@ gate stage a unit reaches that it takes its own recommendation.
 For the Plating unit, add this to that prompt: open the PR ready for review,
 never as a draft, and leave it that way. This overrides Plating's draft rule
 for deferred CI checks and its Headless rule that opens drafts and never
-promotes them. CI still gets waited on and fixed as Plating's section 5 says.
-Skip Plating's section 2: section 5 below reviews the diff right after this
-unit. Tell it also to move the task, in the tracker the card came from, to
+promotes them. Skip Plating's section 2 and skip Plating's section 5: the
+review runs next, so the unit returns once the PR is open, without waiting on
+CI. Section 5 below reviews the diff right after this unit and waits for CI
+after it. Tell it also to move the task, in the tracker the card came from, to
 `recipe-relay.reviewState`, default `In Review`, once the PR is open; an empty
 value skips the move.
 
@@ -229,6 +230,12 @@ Load, read completely and execute `../../quality/review-fix/SKILL.md` on the car
 Once `review-fix` returns, run the refactor unit on the PR's branch before
 `code-docs` starts: `review-fix` writes code, so `refactor` follows it. It
 pushes its commits to the open PR.
+
+After `refactor` returns, one sub-agent waits for CI on the PR and fixes it
+as `prepare-pr`'s section 5 says (`../prepare-pr/SKILL.md`), taking each fix
+without asking, and promotes nothing: the PR is already ready for review.
+`code-docs` starts once CI is green or the sub-agent stops on a fix that needs
+a person.
 
 ## 6. Close down
 

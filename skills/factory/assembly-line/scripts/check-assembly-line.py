@@ -91,6 +91,8 @@ check_all("ui-review-stage", block(skill, "### UI review", r"^##"),
           "`../../quality/ui-review/SKILL.md`", "`{scratch}/ui-review/`", "`assembly-line.uiReviewerModel`", "`inconclusive`")
 check_all("review-fix-stage", block(skill, "### Review and fix", r"^##"),
           "`../../quality/review-fix/SKILL.md`", "`assembly-line.codingModel`", "`assembly-line.routineModel`")
+check_all("prepare-pr-skips-ci-wait", run, "skip its section 5", "returns once the pr is open")
+check_all("ci-after-review", block(skill, "### Review and fix", r"^##"), "waits for ci", "`prepare-pr`'s section 5", "`assembly-line.codingModel`")
 check_all("security-review-in-session", run, "`judge`, `ui-review`, `security-review` and `review-fix`", "in this session")
 check_all("security-review-run-log", block(skill, "### Run log", r"^##"),
           "`judge`, `ui-review`, `security-review` and `review-fix`", "`--tokens`")

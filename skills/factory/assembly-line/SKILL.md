@@ -75,7 +75,7 @@ Each stage runs in its own sub-agent, a `general-purpose` one with full tool acc
 
 Models: `assembly-line.codingModel` for test writers, code writers and the fix agent; `assembly-line.routineModel` for `prepare-pr` and `code-docs`. Hand both to `review-fix`, in place of the `recipe-relay` model keys, and `assembly-line.uiReviewerModel` to `ui-review`.
 
-`prepare-pr` opens the PR ready for review, never as a draft, and leaves it that way. This overrides its draft rule for deferred CI checks and its Headless rule that opens drafts. Tell it to skip its own review step, since `review-fix` reviews the diff, and to move the task, in the tracker the card came from, to `assembly-line.reviewState` once the PR is open.
+`prepare-pr` opens the PR ready for review, never as a draft, and leaves it that way. This overrides its draft rule for deferred CI checks and its Headless rule that opens drafts. Tell it to skip its own review step, since `review-fix` reviews the diff, and to skip its section 5, so it returns once the PR is open and the review starts without waiting on CI, and to move the task, in the tracker the card came from, to `assembly-line.reviewState` once the PR is open.
 
 A `{"parallel": ["test", "code"]}` group follows _Cooking in parallel_ below. Any other parallel group starts every branch at once and ends when all end.
 
@@ -120,6 +120,8 @@ Tell the latest `code` before it to screenshot into `{scratch}/ui-review/` once 
 When `prepare-pr` returns with a PR open, the branch holds the code. Run `review-fix` at once, whatever the card's `status` or `runStatus`; do not wait for `code-docs` or for `runStatus: terminal`. If the run stopped on `blocked` or `needs-input`, skip it.
 
 Load, read completely and execute `../../quality/review-fix/SKILL.md` on the card in this session, handing it the project rules above, `assembly-line.codingModel` for its fix sub-agent and `assembly-line.routineModel` for its review sub-agent.
+
+Once `review-fix` returns, one sub-agent on `assembly-line.codingModel` waits for CI on the PR and fixes it as `prepare-pr`'s section 5 says (`../prepare-pr/SKILL.md`), taking each fix without asking and promoting nothing. The next step starts once CI is green or the sub-agent stops on a fix that needs a person.
 
 ### Gates
 

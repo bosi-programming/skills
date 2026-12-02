@@ -127,6 +127,11 @@ Monitor the checks; if any fail, diagnose, propose a fix, apply it once
 approved, push, and re-monitor. Repeat until everything's green. Once it is,
 promote a draft PR to ready.
 
+When a driver's prompt says its review runs next, skip this section: the
+stage returns once the PR is open, so the review starts without waiting on
+CI. The driver waits for CI after its review, since the review's fixes push
+new commits that CI has to run on anyway.
+
 ## 6. Get it in front of reviewers
 
 Record the PR link wherever the task's source lives, if it has one, marking

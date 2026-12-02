@@ -64,6 +64,13 @@ gaps += [p for p in ("stops what it brought up",) if p not in flatten(shots)]
 gaps += [p for p in ("stalled", "30 minutes", "`relay: stalled", "once", "`runstatus: blocked`") if p not in lowered_close]
 check("close-down", not gaps, f"missing: {gaps}")
 
+plating = flatten(block(skill, "## 2. Run one unit per sub-agent", r"^## "))
+review_flat = flatten(review)
+ci = [p for p in ("skip plating's section 5", "returns once the pr is open") if p not in plating]
+ci += [p for p in ("waits for ci", "after `refactor`", "`prepare-pr`'s section 5") if p not in review_flat]
+ci += [p for p in ("ci still gets waited on",) if p in plating]
+check("review-before-ci", not ci, f"wrong: {ci}")
+
 validate = block(read(README), "## Validate a change", r"^## ")
 check("readme-validate-command", "check-no-pause.py" in validate, "README must list check-no-pause.py")
 

@@ -33,7 +33,7 @@
         "scripts/test_validate_line.py",
         "scripts/validate-line.py"
       ],
-      "version": "4921c826fe91"
+      "version": "2f079b42a34b"
     },
     {
       "name": "code",
@@ -156,7 +156,7 @@
         "scripts/check-prepare-pr.py",
         "stage.json"
       ],
-      "version": "b0faccc36952"
+      "version": "0c9b27657aa7"
     },
     {
       "name": "proof",
@@ -186,7 +186,7 @@
         "scripts/check-split-cooking.py",
         "scripts/check-ui-review.py"
       ],
-      "version": "859eeb029ec5"
+      "version": "d01544d0a83e"
     },
     {
       "name": "refactor",
