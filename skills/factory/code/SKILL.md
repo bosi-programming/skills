@@ -52,7 +52,7 @@ branch, it is the code writer. It runs sections 1 and 2 only, minus the step
 that runs the tests: it never opens a test file, and it does not add tests. It
 writes the code, commits only the files it wrote, with `git commit -- <paths>`,
 so a test file the test writer staged stays out, and returns. The
-driver runs this skill again once both writers are done, from step 3 of
+driver runs this skill again once both writers are done, from step 2 of
 section 2, to make the tests pass and run the rest of the stage.
 
 ## 1. Find the standards
@@ -72,16 +72,15 @@ case in `## TDD Test Mapping` and saw each one fail.
 
 Work through the Implementation Plan one step at a time. For each step:
 
-1. Say what's about to change.
-2. Make the implementation change, holding it against the standards found
+1. Make the implementation change, holding it against the standards found
    above as you write, not as an afterpass once it's done.
-3. Run the tests this step maps to (from `## TDD Test Mapping`) and confirm
+2. Run the tests this step maps to (from `## TDD Test Mapping`) and confirm
    they now pass. Fix the code, not the test, unless the test contradicts
    `## Interfaces` or the Acceptance Criteria. If a gap turns up — behavior
    the existing tests don't cover — write a test for it, confirm it fails,
    then close the gap, and add the case to `## TDD Test Mapping`.
-4. Commit.
-5. If anything deviated from the plan or needed a judgement call, append it
+3. Commit.
+4. If anything deviated from the plan or needed a judgement call, append it
    to a running decisions log — don't stop, keep implementing. If the plan
    itself needs to change, update the relevant work card section rather
    than quietly drifting from what it says.

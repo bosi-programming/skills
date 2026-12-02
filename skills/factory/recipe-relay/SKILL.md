@@ -161,7 +161,7 @@ session runs on.
 3. **Fix and taste.** Once both writers of every repo return, one sub-agent
    loads `code` (`../code/SKILL.md`) again, as the section 2 prompt says,
    with the tests and code already in place on `{branch}`. It starts at
-   step 3 of `code`'s section 2: run the tests, make the red ones pass by
+   step 2 of `code`'s section 2: run the tests, make the red ones pass by
    fixing the code, not the test, unless the test contradicts `## Interfaces`
    or the Acceptance Criteria. Then it runs the rest of `code`. Tell it to
    skip `code`'s section 5: section 5 below runs the one review, right after
