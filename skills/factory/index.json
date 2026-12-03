@@ -49,7 +49,7 @@
         "scripts/check-code.py",
         "stage.json"
       ],
-      "version": "ee9d181eb666"
+      "version": "3e8a1e769565"
     },
     {
       "name": "code-docs",
@@ -226,13 +226,14 @@
         "SKILL.md",
         "evals/scenario-01.json",
         "evals/scenario-02.json",
+        "evals/scenario-03.json",
         "scripts/check-learnings.py",
         "scripts/check-no-pause.py",
         "scripts/check-review-evidence.py",
         "scripts/check-split-cooking.py",
         "scripts/check-ui-review.py"
       ],
-      "version": "b421b4de7758"
+      "version": "a8b0722e87a2"
     },
     {
       "name": "refactor",

@@ -114,7 +114,11 @@ def run_env(sandbox, sc=None):
 def guard_home_settings(sandbox):
     path = sandbox / ".claude" / "settings.json"
     settings = json.loads(path.read_text()) if path.exists() else {}
-    hook = {"type": "command", "command": f"python3 -I {Path(__file__).resolve().with_name('home_settings_guard.py')}"}
+    guard = path.parent / "home_settings_guard.py"
+    guard.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(Path(__file__).resolve().with_name("home_settings_guard.py"), guard)
+    repo = Path(__file__).resolve().parents[2]
+    hook = {"type": "command", "command": f"python3 -I {guard} {repo}"}
     settings.setdefault("hooks", {}).setdefault("PreToolUse", []).append({"matcher": "*", "hooks": [hook]})
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(settings, indent=2))

@@ -103,9 +103,11 @@ through to the review.
 
 ## 5. Run the review
 
-Invoke the `better-code-review` skill (Skill tool) against the change. Its
-report is input to this stage, not the end of it: in the same turn, triage
-its findings by axis without waiting for the user, then go on to section 6:
+Run `better-code-review` with `--headless` against the change in a sub-agent,
+and take its report back as the sub-agent's result. With no sub-agent tool,
+invoke it here (Skill tool). The report is input to this stage, not its end:
+in the same turn, triage its findings by axis without waiting for the user,
+then go on to section 6:
 
 - **Standards** — better-code-review already separates hard violations
   (documented-standard breaches) from judgement calls (baseline-smell
@@ -173,10 +175,10 @@ In a headless run (`../feature-recipe/references/headless.md`, which the driver 
 - Section 5's scope-creep findings are logged with `unattended:` and the code
   they describe stays where it is. Deleting work on a recommendation is a
   one-way door, and a run stops for those rather than opening them.
-- Sections 6 to 11 are unchanged: detect the project's own checks, scope them
-  to the change, fix what fails, write `## Quality Gate Results` — including
-  what was deferred to CI and why — and update the frontmatter.
-- Section 12 does not apply. This stage does not stop at its own boundary: it
+- Sections 6 and 7 are unchanged: run the scoped checks, fix what fails,
+  write `## Quality Gate Results` — including what was deferred to CI and
+  why — and update the frontmatter.
+- Section 8 does not apply. This stage does not stop at its own boundary: it
   loads, reads completely and executes `../refactor/SKILL.md`, and the run
   continues through `refactor`, `prepare-pr` and Documentation. A run stops at the
   recipe's end or at a one-way door, never at a stage boundary.

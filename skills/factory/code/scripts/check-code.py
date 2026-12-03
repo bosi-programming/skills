@@ -87,7 +87,8 @@ check_all("tests-come-from-test", block(skill, "## 2. Write the code", r"^## "),
 check_all("beside-test", block(skill, "## Beside test", r"^## "), "`git commit -- <paths>`")
 
 review = block(skill, "## 5. Run the review", r"^## ")
-check_all("review-gate", review, "`better-code-review`", "`Reviewed:`", "`Not verified:`")
+check_all("review-gate", review, "`better-code-review`", "`--headless`", "`Reviewed:`", "`Not verified:`")
+check_all("headless-sections", block(skill, "## Headless", r"^## "), "Sections 6 and 7", "Section 8")
 check_all("hard-gate", skill)
 
 check_all("checks-step", block(skill, "## 6. Run the project's checks", r"^## "), "`Reviewed:`", "`## Quality Gate Results`")

@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """PreToolUse hook for scenario trials: deny any call that reaches the
-settings folder in the real $HOME, so a trial runs on defaults."""
+settings folder or ~/.claude in the real $HOME, so a trial runs on defaults
+and a without-arm run cannot read the installed skills. Each argument is one
+more path to deny, such as the skills repo."""
 
 import json
 import sys
 from pathlib import Path
 
-HOME_FORMS = (f"{Path.home()}/.bosi-skills", "~/.bosi-skills", "$HOME/.bosi-skills", "${HOME}/.bosi-skills")
+HOME_DIRS = (".bosi-skills", ".claude")
+HOME_FORMS = tuple(f"{root}/{d}" for d in HOME_DIRS for root in (str(Path.home()), "~", "$HOME", "${HOME}"))
 
 
 def strings(value):
@@ -22,11 +25,12 @@ def strings(value):
 
 def main():
     event = json.load(sys.stdin)
-    if any(form in s for s in strings(event.get("tool_input", {})) for form in HOME_FORMS):
+    forms = HOME_FORMS + tuple(sys.argv[1:])
+    if any(form in s for s in strings(event.get("tool_input", {})) for form in forms):
         print(json.dumps({"hookSpecificOutput": {
             "hookEventName": "PreToolUse",
             "permissionDecision": "deny",
-            "permissionDecisionReason": "This run has no settings folder in $HOME. Use the project's .bosi-skills/ or the defaults.",
+            "permissionDecisionReason": "This run cannot read $HOME/.bosi-skills or $HOME/.claude. Use the project's files or the defaults.",
         }}))
 
 
