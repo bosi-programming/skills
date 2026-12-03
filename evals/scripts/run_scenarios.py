@@ -100,16 +100,28 @@ def grade(sc, text, sandbox, values):
     ]
 
 
-def run_env(sandbox):
+def run_env(sandbox, sc=None):
     env = {k: v for k, v in os.environ.items() if k not in TOKEN_VARS}
     env["GH_CONFIG_DIR"] = f"{sandbox}/.gh-config"
+    dirs = [str(sandbox / d) for d in (sc or {}).get("path", [])]
+    if dirs:
+        env["PATH"] = ":".join(dirs + [env.get("PATH", "")])
     return env
+
+
+def guard_home_settings(sandbox):
+    path = sandbox / ".claude" / "settings.json"
+    settings = json.loads(path.read_text()) if path.exists() else {}
+    hook = {"type": "command", "command": f"python3 -I {Path(__file__).resolve().with_name('home_settings_guard.py')}"}
+    settings.setdefault("hooks", {}).setdefault("PreToolUse", []).append({"matcher": "*", "hooks": [hook]})
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(settings, indent=2))
 
 
 def run_setup(sc, sandbox, values):
     for step in sc.get("setup", []):
         proc = subprocess.run(["bash", "-c", substitute(step, values)], cwd=sandbox,
-                              capture_output=True, text=True, env=run_env(sandbox))
+                              capture_output=True, text=True, env=run_env(sandbox, sc))
         if proc.returncode != 0:
             raise RuntimeError(f"setup step failed: {step}\n{proc.stderr}")
 
@@ -238,9 +250,10 @@ def run_one(item, arm, trial, model, out, timeout):
         elif arm == "with":
             install_skill(item["skill_dir"], sandbox)
         seed(sc, sandbox, values)
+        guard_home_settings(sandbox)
         run_setup(sc, sandbox, values)
         prompt = arm_prompt(substitute(sc["prompt"], values), item["skill"], arm, PLUGIN if tree else None)
-        env = run_env(sandbox)
+        env = run_env(sandbox, sc)
         error = None
         try:
             proc = subprocess.run(command(sc, prompt, model, plugin_dir), capture_output=True, text=True,

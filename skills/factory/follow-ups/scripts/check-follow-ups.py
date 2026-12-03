@@ -106,6 +106,7 @@ check_all(
 check_all(
     "searches-first",
     block(skill, "## 2. Search the tracker first", r"^## "),
+    "`- none — no open items on the card`",
     "`Source:`",
     "`runStatus: blocked`",
     "`blocked`",

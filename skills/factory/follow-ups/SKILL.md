@@ -68,6 +68,10 @@ Two items with the same `Source:` line (section 3) count once.
 
 ## 2. Search the tracker first
 
+With no open items, skip to section 4 and write
+`- none — no open items on the card`: there is nothing to search or open, so
+the stage needs no tracker and ends `done`.
+
 Before opening anything, look for a ticket that already covers each item,
 through the session's tracker tool. With no tracker tool in the session, or a
 `task` the tracker cannot read, stop: open nothing, and end `blocked` as
@@ -129,8 +133,8 @@ In a headless run (`../feature-recipe/references/headless.md`, which the driver 
 - Prefix each log line `unattended:`.
 - The stage asks nothing: section 2's match judgement is taken and its reason
   written on the line.
-- No tracker tool, an unreadable `task` or a failed tracker call stops the run
-  with `runStatus: blocked`.
+- With open items, no tracker tool, an unreadable `task` or a failed tracker
+  call stops the run with `runStatus: blocked`.
 
 ### Ending a run
 

@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""PreToolUse hook for scenario trials: deny any call that reaches the
+settings folder in the real $HOME, so a trial runs on defaults."""
+
+import json
+import sys
+from pathlib import Path
+
+HOME_FORMS = (f"{Path.home()}/.bosi-skills", "~/.bosi-skills", "$HOME/.bosi-skills", "${HOME}/.bosi-skills")
+
+
+def strings(value):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for v in value.values():
+            yield from strings(v)
+    elif isinstance(value, list):
+        for v in value:
+            yield from strings(v)
+
+
+def main():
+    event = json.load(sys.stdin)
+    if any(form in s for s in strings(event.get("tool_input", {})) for form in HOME_FORMS):
+        print(json.dumps({"hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason": "This run has no settings folder in $HOME. Use the project's .bosi-skills/ or the defaults.",
+        }}))
+
+
+if __name__ == "__main__":
+    main()

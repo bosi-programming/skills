@@ -112,6 +112,14 @@ class Env(unittest.TestCase):
         self.assertNotIn("GITHUB_TOKEN", env)
         self.assertNotIn("CLAUDECODE", env)
 
+    def test_prepends_scenario_path_dirs_inside_the_sandbox(self):
+        env = run_env(Path("/tmp/sb"), {"path": ["bin"]})
+        self.assertTrue(env["PATH"].startswith("/tmp/sb/bin:"))
+
+    def test_no_path_key_keeps_path(self):
+        import os
+        self.assertEqual(run_env(Path("/tmp/sb"), {})["PATH"], os.environ["PATH"])
+
 
 class Seed(unittest.TestCase):
     def test_writes_seed_files_with_placeholders(self):
