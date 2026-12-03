@@ -312,7 +312,10 @@ def cost_summary(results):
         out[arm] = {"trials": len(flat), "mean": sum(flat) / len(flat)}
     with_, without = costs.get("with", {}), costs.get("without", {})
     shared = sorted(set(with_) & set(without))
-    mean = lambda cs: sum(cs) / len(cs)
+
+    def mean(cs):
+        return sum(cs) / len(cs)
+
     base = sum(mean(without[k]) for k in shared)
     out["paired"] = len(shared)
     out["ratio"] = sum(mean(with_[k]) for k in shared) / base if shared and base else None

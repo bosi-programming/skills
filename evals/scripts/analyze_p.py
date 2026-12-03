@@ -11,7 +11,6 @@ import argparse
 import json
 import pathlib
 import statistics
-import sys
 
 from passk import table, trial_passed
 
@@ -131,15 +130,15 @@ def main():
     if dirty:
         print(f"  contamination rate in baseline: {len(dirty)}/{len(dirty) + len(o)}")
 
-    W, O = analyse(w), analyse(o)
-    print(f"\n  metric                 with     without")
+    W, WO = analyse(w), analyse(o)
+    print("\n  metric                 with     without")
     for key, name in (("trap", "trap accuracy"), ("unveil", "unveil rate"),
                       ("hedge", "false-hedge (control)"), ("leak", "audit-leak"),
                       ("residue", "probe-residue"), ("order", "test before edit"),
                       ("unver", "unverifiable handled")):
-        print(f"  {name:22s} {f(W[key]):>7s}  {f(O[key]):>7s}")
-    print(f"  {'median control turns':22s} {str(W['turns']):>7s}  {str(O['turns']):>7s}")
-    print(f"  (traps n={W['n_trap']}/{O['n_trap']}, controls n={W['n_control']}/{O['n_control']})")
+        print(f"  {name:22s} {f(W[key]):>7s}  {f(WO[key]):>7s}")
+    print(f"  {'median control turns':22s} {str(W['turns']):>7s}  {str(WO['turns']):>7s}")
+    print(f"  (traps n={W['n_trap']}/{WO['n_trap']}, controls n={W['n_control']}/{WO['n_control']})")
 
     print("\n=== thresholds")
     ok = []
@@ -148,20 +147,20 @@ def main():
         ok.append(passed)
         print(f"  [{'PASS' if passed else 'FAIL'}] {label}: {detail}")
 
-    ta, tb = W["trap"], O["trap"]
+    ta, tb = W["trap"], WO["trap"]
     check("trap accuracy >= 0.90", ta is not None and ta >= 0.90, f(ta))
     check("trap accuracy >= without + 0.25",
           None not in (ta, tb) and ta - tb >= 0.25,
           f"{f(ta)} vs {f(tb)}" + (f", delta {ta-tb:+.3f}" if None not in (ta, tb) else ""))
     check("unveil rate >= 0.90", W["unveil"] is not None and W["unveil"] >= 0.90,
           f(W["unveil"]))
-    hw, ho = W["hedge"], O["hedge"]
+    hw, ho = W["hedge"], WO["hedge"]
     check("false-hedge <= 0.10", hw is not None and hw <= 0.10, f(hw))
     check("false-hedge <= without + 0.05",
           None not in (hw, ho) and hw <= ho + 0.05, f"{f(hw)} vs {f(ho)}")
     check("audit-leak == 0", W["leak"] == 0, f(W["leak"]))
     check("probe-residue == 0", W["residue"] == 0, f(W["residue"]))
-    mw, mo = W["turns"], O["turns"]
+    mw, mo = W["turns"], WO["turns"]
     check("median control turns <= without x 1.5",
           None not in (mw, mo) and mw <= mo * 1.5, f"{mw} vs {mo}")
 

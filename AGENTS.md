@@ -6,6 +6,9 @@ Conventions for anything editing this repository.
 
 Always work on main. Never open a new branch. After finish a feature, bump the version, commit and push.
 
+Before a commit, lint the Python files with `uvx ruff check .`; its rules live
+in `ruff.toml`. It must pass.
+
 The version is one number for the whole repository. A bump changes it in every
 entry of `.claude-plugin/marketplace.json`, in `.codex-plugin/plugin.json` and in
 `package.json`.

@@ -93,7 +93,7 @@ def run_one(q, arm, model, timeout):
                 if isinstance(b, dict) and b.get("type") == "text" and msg.get("role") == "assistant":
                     last = b.get("text") or last
 
-    lines = [l for l in (last or "").splitlines() if l.strip()]
+    lines = [ln for ln in (last or "").splitlines() if ln.strip()]
     got = norm(lines[-1]) if lines else ""
     if got != norm(q["output"]):
         spans = BOLD.findall(last or "")

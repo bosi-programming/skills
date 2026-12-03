@@ -1,0 +1,7 @@
+extend-exclude = ["evals/.runs", "evals/.local"]
+
+[lint]
+select = ["E4", "E7", "E9", "F"]
+
+[lint.per-file-ignores]
+"skills/foundations/summarize-llm-response/evals/score.py" = ["E402"]

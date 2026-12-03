@@ -153,11 +153,14 @@ def cmd_sample(args):
 def cmd_score(args):
     items = {x["id"]: x for x in json.loads((args.out / "items.json").read_text())}
     labels = json.loads(pathlib.Path(args.labels).read_text())
-    labeled = [dict(items[l["id"]], human=bool(l["human"])) for l in labels if l["id"] in items]
+    labeled = [dict(items[lb["id"]], human=bool(lb["human"])) for lb in labels if lb["id"] in items]
     parts = split(labeled, args.seed)
     rows = parts[args.split]
     r = rates(rows)
-    fmt = lambda v: "n/a" if v is None else f"{v:.3f}"
+
+    def fmt(v):
+        return "n/a" if v is None else f"{v:.3f}"
+
     print(f"labelled {len(labeled)}; train {len(parts['train'])}, dev {len(parts['dev'])}, test {len(parts['test'])}")
     print(f"{args.split}: TPR {fmt(r['tpr'])} (n={r['n_pass']})  TNR {fmt(r['tnr'])} (n={r['n_fail']})")
     if args.split == "test":

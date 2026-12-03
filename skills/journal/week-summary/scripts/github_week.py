@@ -83,7 +83,7 @@ def authored(start, end, errors):
 
 def reviews(start, end, login, errors):
     try:
-        found = search(f"--reviewed-by=@me", f"--updated={start}..{end}", fields=PR_FIELDS + ",author")
+        found = search("--reviewed-by=@me", f"--updated={start}..{end}", fields=PR_FIELDS + ",author")
     except RuntimeError as error:
         errors.append(str(error))
         found = []

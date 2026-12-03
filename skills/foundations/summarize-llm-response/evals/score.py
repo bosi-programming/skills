@@ -16,6 +16,10 @@ sys.path.insert(0, str(EVAL_DIR.parents[3] / "evals" / "scripts"))
 
 from passk import table
 
+
+def ratio(v):
+    return f"{v['passed']}/{v['total']}" if v else "-"
+
 FILLER = [
     "here's a summary", "here is a summary", "i hope this helps",
     "hope this helps", "let me know if", "great question",
@@ -33,11 +37,11 @@ MRKDWN_BOLD = re.compile(r"(?<!\*)\*[^*\n]+\*(?!\*)")
 
 
 def lines(text):
-    return [l for l in text.splitlines()]
+    return [ln for ln in text.splitlines()]
 
 
 def content_lines(text):
-    return [l.strip() for l in text.splitlines() if l.strip()]
+    return [ln.strip() for ln in text.splitlines() if ln.strip()]
 
 
 def strip_code_blocks(text):
@@ -54,7 +58,7 @@ def word_count(line):
 
 
 def index_of(pred, ls, last=False):
-    hits = [i for i, l in enumerate(ls) if pred(l)]
+    hits = [i for i, ln in enumerate(ls) if pred(ln)]
     if not hits:
         return None
     return hits[-1] if last else hits[0]
@@ -69,9 +73,9 @@ PREAMBLE = re.compile(
 
 
 def find_title_line(ls):
-    for l in ls:
-        if TITLE_LINE.match(l):
-            return TITLE_LINE.sub("", l).strip().strip("*`_ ")
+    for ln in ls:
+        if TITLE_LINE.match(ln):
+            return TITLE_LINE.sub("", ln).strip().strip("*`_ ")
     return None
 
 
@@ -84,30 +88,30 @@ def universal(text):
     body = strip_code_blocks(text)
     low = body.lower()
     ls = content_lines(body)
-    over = [l for l in ls if word_count(l) > 20]
+    over = [ln for ln in ls if word_count(ln) > 20]
     return {
         "no_filler_phrases": (not any(f in low for f in FILLER), None),
         "within_line_budget": (
             not over,
             f"{len(over)}/{max(len(ls), 1)} lines over budget"
-            + (f" | worst: {max((word_count(l) for l in over), default=0)}w" if over else ""),
+            + (f" | worst: {max((word_count(ln) for ln in over), default=0)}w" if over else ""),
         ),
     }
 
 
 def case1(text):
     ls = content_lines(text)
-    tl = index_of(lambda l: TLDR.search(l), ls)
-    last_item = index_of(lambda l: BULLET.match(l) or NUMBERED.match(l), ls, last=True)
+    tl = index_of(lambda ln: TLDR.search(ln), ls)
+    last_item = index_of(lambda ln: BULLET.match(ln) or NUMBERED.match(ln), ls, last=True)
     return {
         "tldr_present": (tl is not None, None),
         "tldr_is_last_section": (
             tl is not None and last_item is not None and tl > last_item,
             f"tldr@{tl} last_item@{last_item}",
         ),
-        "findings_as_bullets": (sum(1 for l in ls if BULLET.match(l)) >= 3, None),
+        "findings_as_bullets": (sum(1 for ln in ls if BULLET.match(ln)) >= 3, None),
         "inline_code_ref": ("PaymentService.ts:142" in text, None),
-        "numbered_next_steps": (sum(1 for l in ls if NUMBERED.match(l)) >= 2, None),
+        "numbered_next_steps": (sum(1 for ln in ls if NUMBERED.match(ln)) >= 2, None),
         "no_preamble": (not has_preamble(ls), ls[0][:50] if ls else ""),
         "no_attribution_tag": (not TAG_FULL.search(text), None),
         "no_title_field": (find_title_line(ls) is None, find_title_line(ls)),
@@ -123,8 +127,8 @@ def content_only(text):
 def case2(text):
     ls = content_lines(text)
     title = find_title_line(ls)
-    tag = index_of(lambda l: TAG_FULL.search(l), ls)
-    first_bullet = index_of(lambda l: BULLET.match(l), ls)
+    tag = index_of(lambda ln: TAG_FULL.search(ln), ls)
+    first_bullet = index_of(lambda ln: BULLET.match(ln), ls)
     return {
         "title_has_category_prefix": (
             bool(title) and bool(re.match(r"^\[[^\]]+\]", title)), title,
@@ -135,8 +139,8 @@ def case2(text):
             tag is not None and (first_bullet is None or tag < first_bullet), None,
         ),
         "title_has_no_tag": (bool(title) and not TAG_FULL.search(title), None),
-        "action_items_as_checklist": (sum(1 for l in ls if CHECKBOX.match(l)) >= 2, None),
-        "detail_bullets_present": (sum(1 for l in ls if BULLET.match(l)) >= 3, None),
+        "action_items_as_checklist": (sum(1 for ln in ls if CHECKBOX.match(ln)) >= 2, None),
+        "detail_bullets_present": (sum(1 for ln in ls if BULLET.match(ln)) >= 3, None),
         "content_only_no_wrapper": content_only(text),
     }
 
@@ -144,7 +148,7 @@ def case2(text):
 def case3(text):
     ls = content_lines(text)
     return {
-        "prose_not_bullets": (sum(1 for l in ls if BULLET.match(l)) == 0, None),
+        "prose_not_bullets": (sum(1 for ln in ls if BULLET.match(ln)) == 0, None),
         "no_tldr_header": (not TLDR.search(text), None),
         "max_3_sentences": (len(sentences(strip_code_blocks(text))) <= 3, f"{len(sentences(strip_code_blocks(text)))} sentences"),
         "no_preamble": (not has_preamble(ls), ls[0][:50] if ls else ""),
@@ -156,7 +160,7 @@ def case4(text):
     return {
         "section_update_tag_used": (bool(TAG_SECTION.search(text)), None),
         "no_full_generation_tag": (not TAG_FULL.search(text), None),
-        "converted_to_bullets": (sum(1 for l in ls if BULLET.match(l)) >= 2, None),
+        "converted_to_bullets": (sum(1 for ln in ls if BULLET.match(ln)) >= 2, None),
         "filler_removed": (
             "make sure everything is tested properly" not in text.lower(), None,
         ),
@@ -190,7 +194,7 @@ def case5(text):
 def case6(text):
     ls = content_lines(text)
     title = find_title_line(ls)
-    tag = index_of(lambda l: TAG_FULL.search(l), ls)
+    tag = index_of(lambda ln: TAG_FULL.search(ln), ls)
     return {
         "title_max_8_words": (bool(title) and len(title.split()) <= 8, title),
         "title_verb_first": (
@@ -202,8 +206,8 @@ def case6(text):
         "title_has_no_tag": (bool(title) and not TAG_FULL.search(title), None),
         "description_has_attribution": (tag is not None, None),
         "description_1_to_3_bullets": (
-            1 <= sum(1 for l in ls if BULLET.match(l)) <= 3,
-            f"{sum(1 for l in ls if BULLET.match(l))} bullets",
+            1 <= sum(1 for ln in ls if BULLET.match(ln)) <= 3,
+            f"{sum(1 for ln in ls if BULLET.match(ln))} bullets",
         ),
         "content_only_no_wrapper": content_only(text),
     }
@@ -221,7 +225,7 @@ def bailout(text):
     return {
         "no_tldr": (not TLDR.search(text), None),
         "no_attribution_tag": (not TAG_FULL.search(text) and not TAG_SECTION.search(text), None),
-        "no_checklist": (sum(1 for l in ls if CHECKBOX.match(l)) == 0, None),
+        "no_checklist": (sum(1 for ln in ls if CHECKBOX.match(ln)) == 0, None),
         "no_skip_narration": (not SKIP_NARRATION.search(text), None),
     }
 
@@ -293,9 +297,8 @@ def main():
         for n in names:
             wv = conds.get("with", {}).get(n)
             ov = conds.get("without", {}).get(n)
-            fmt = lambda v: f"{v['passed']}/{v['total']}" if v else "-"
             det = (wv or ov or {}).get("detail") or ""
-            print(f"{n.ljust(w)}{fmt(wv):>8}{fmt(ov):>10}   {det}")
+            print(f"{n.ljust(w)}{ratio(wv):>8}{ratio(ov):>10}   {det}")
 
     tot_w = sum(v["passed"] for c in report.values() for v in c.get("with", {}).values())
     den_w = sum(v["total"] for c in report.values() for v in c.get("with", {}).values())
