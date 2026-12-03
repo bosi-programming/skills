@@ -46,12 +46,14 @@
         "assets/bosi-skills/week-summary.md",
         "assets/bosi-skills/weekly-planning.md",
         "assets/bosi-skills/work-summary.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
         "references/config.md",
         "scripts/check-config.py",
         "scripts/split-config.py",
         "scripts/test_split_config.py"
       ],
-      "version": "6ccb89742c25"
+      "version": "5451edaf069c"
     },
     {
       "name": "summarize-llm-response",

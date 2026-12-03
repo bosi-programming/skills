@@ -4,10 +4,13 @@
       "name": "a11y-check",
       "files": [
         "SKILL.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
+        "evals/scenario-03.json",
         "scripts/check-a11y-check.py",
         "stage.json"
       ],
-      "version": "1f30a416e6fa"
+      "version": "750c8b0f2650"
     },
     {
       "name": "better-code-review",
@@ -15,6 +18,8 @@
         "SKILL.md",
         "assets/refs-template.html",
         "assets/report-template.html",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
         "references/headless.md",
         "references/page.md",
         "references/slack.md",
@@ -25,7 +30,7 @@
         "scripts/render_page.py",
         "scripts/test_render_page.py"
       ],
-      "version": "beec0694d2da"
+      "version": "a6083e7c79f8"
     },
     {
       "name": "code-standards",
@@ -36,37 +41,46 @@
         "Testing/Tests.md",
         "Typescript/Exports.md",
         "Typescript/Imports.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
+        "evals/scenario-03.json",
         "scripts/check-tooling-rule.py"
       ],
-      "version": "66a44d424772"
+      "version": "32d0f13c1a3b"
     },
     {
       "name": "review-fix",
       "files": [
         "SKILL.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
         "scripts/check-review-fix.py",
         "stage.json"
       ],
-      "version": "5934e8628c27"
+      "version": "9b92481d1c0d"
     },
     {
       "name": "security-review",
       "files": [
         "SKILL.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
         "references/checks.md",
         "scripts/check-security-review.py",
         "stage.json"
       ],
-      "version": "646fc09378da"
+      "version": "f4e95e878f34"
     },
     {
       "name": "ui-review",
       "files": [
         "SKILL.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
         "scripts/check-ui-review.py",
         "stage.json"
       ],
-      "version": "f9430a17f134"
+      "version": "3cfb2185f1bb"
     }
   ]
 }

@@ -4,6 +4,9 @@
       "name": "architecture-rules",
       "files": [
         "SKILL.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
+        "evals/scenario-03.json",
         "references/areas.md",
         "references/enforcement.md",
         "references/rules-template.md",
@@ -11,25 +14,29 @@
         "scripts/import-graph.py",
         "scripts/test_import_graph.py"
       ],
-      "version": "7c274e051014"
+      "version": "c596ab141788"
     },
     {
       "name": "non-functional-requirements",
       "files": [
         "SKILL.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
         "references/iso-quality-models.md",
         "references/nfr-template.md",
         "references/observability.md",
         "references/review-workflow.md",
         "references/standards.md"
       ],
-      "version": "f716ceba8deb"
+      "version": "18618876255a"
     },
     {
       "name": "uml",
       "files": [
         "SKILL.md",
         "evals/evals.json",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
         "references/activity.md",
         "references/class.md",
         "references/component.md",
@@ -76,7 +83,7 @@
         "scripts/uml.mjs",
         "scripts/uml.test.mjs"
       ],
-      "version": "5c80a68266a0"
+      "version": "045f939be673"
     }
   ]
 }

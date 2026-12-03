@@ -55,44 +55,57 @@
       "name": "code-docs",
       "files": [
         "SKILL.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
         "scripts/check-code-docs.py",
         "stage.json"
       ],
-      "version": "b52d4dc48ce5"
+      "version": "f81acb97f497"
     },
     {
       "name": "contract",
       "files": [
         "SKILL.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
         "scripts/check-contract.py",
         "stage.json"
       ],
-      "version": "1293c499e3f8"
+      "version": "90eac968139f"
     },
     {
       "name": "design-gate",
       "files": [
         "SKILL.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
+        "evals/scenario-03.json",
         "scripts/check-design-gate.py",
         "scripts/test_check_design_gate.py",
         "stage.json"
       ],
-      "version": "da7e88fbed30"
+      "version": "d17cd38c072c"
     },
     {
       "name": "evaluate-ticket",
       "files": [
         "SKILL.md",
         "dependencies/grill-me.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
+        "evals/scenario-03.json",
         "scripts/check-evaluate-ticket.py",
         "stage.json"
       ],
-      "version": "3281668ac8ad"
+      "version": "553b50d24788"
     },
     {
       "name": "feature-recipe",
       "files": [
         "SKILL.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
+        "evals/scenario-03.json",
         "phases/phase-0-start.md",
         "references/headless.md",
         "references/recipe-card-template.md",
@@ -101,43 +114,53 @@
         "scripts/check-pr-screenshots.py",
         "scripts/check-tasting-evidence.py"
       ],
-      "version": "937b6091fb91"
+      "version": "e964be972d8e"
     },
     {
       "name": "follow-ups",
       "files": [
         "SKILL.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
         "scripts/check-follow-ups.py",
         "stage.json"
       ],
-      "version": "b4b84531b051"
+      "version": "3577e2f40622"
     },
     {
       "name": "integrate",
       "files": [
         "SKILL.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
         "scripts/check-integrate.py",
         "stage.json"
       ],
-      "version": "9f2f6d69ecdb"
+      "version": "3eb8c1ea75e6"
     },
     {
       "name": "judge",
       "files": [
         "SKILL.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
+        "evals/scenario-03.json",
         "scripts/check-judge.py",
         "stage.json"
       ],
-      "version": "74fa6e80c20d"
+      "version": "62f6f5835aa1"
     },
     {
       "name": "merge",
       "files": [
         "SKILL.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
+        "evals/scenario-03.json",
         "scripts/check-merge.py",
         "stage.json"
       ],
-      "version": "2e1f37997882"
+      "version": "c13471d8df00"
     },
     {
       "name": "open-restaurant",
@@ -154,37 +177,48 @@
       "name": "plan-code",
       "files": [
         "SKILL.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
+        "evals/scenario-03.json",
         "scripts/check-plan-code.py",
         "stage.json"
       ],
-      "version": "c41de3f621ce"
+      "version": "a9d3adae1bc0"
     },
     {
       "name": "prepare-pr",
       "files": [
         "SKILL.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
+        "evals/scenario-03.json",
         "scripts/check-prepare-pr.py",
         "stage.json"
       ],
-      "version": "ba65459bc3f2"
+      "version": "78dc0196ecf3"
     },
     {
       "name": "proof",
       "files": [
         "SKILL.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
         "scripts/check-proof.py",
         "stage.json"
       ],
-      "version": "6d5499f4ef48"
+      "version": "da272d1b0342"
     },
     {
       "name": "qa",
       "files": [
         "SKILL.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
+        "evals/scenario-03.json",
         "scripts/check-qa.py",
         "stage.json"
       ],
-      "version": "2ca395939ad2"
+      "version": "8726a485c33b"
     },
     {
       "name": "recipe-relay",
@@ -204,37 +238,47 @@
       "name": "refactor",
       "files": [
         "SKILL.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
         "scripts/check-refactor.py",
         "stage.json"
       ],
-      "version": "c6f9e35e0652"
+      "version": "1409ca059258"
     },
     {
       "name": "reproduce",
       "files": [
         "SKILL.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
         "scripts/check-reproduce.py",
         "stage.json"
       ],
-      "version": "9a16380af2e1"
+      "version": "1c6272db0568"
     },
     {
       "name": "research",
       "files": [
         "SKILL.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
+        "evals/scenario-03.json",
         "scripts/check-research.py",
         "stage.json"
       ],
-      "version": "d2f777b1b7c9"
+      "version": "22ed9d9bd33d"
     },
     {
       "name": "review-request",
       "files": [
         "SKILL.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
+        "evals/scenario-03.json",
         "scripts/check-review-request.py",
         "stage.json"
       ],
-      "version": "65468b43bfc9"
+      "version": "82abc66907d8"
     },
     {
       "name": "ship-pr",
@@ -252,10 +296,12 @@
       "name": "test",
       "files": [
         "SKILL.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json",
         "scripts/check-test.py",
         "stage.json"
       ],
-      "version": "caa421252401"
+      "version": "b83d377ecbc0"
     }
   ]
 }
