@@ -20,6 +20,8 @@ DEFAULT_MODEL = "claude-sonnet-5-5"
 READ_ONLY_BLOCK = ["Bash", "Edit", "Write", "NotebookEdit", "WebFetch", "WebSearch"]
 HOME_SETTINGS_BLOCK = ["Read(~/.bosi-skills/**)", "Glob(~/.bosi-skills/**)", "Grep(~/.bosi-skills/**)",
                        "Bash(gh:*)"]
+AGENT_NOTE = ("The sub-agent tool, Agent, is deferred in this session. Load it with ToolSearch, "
+              "query \"select:Agent\", before the first time a task calls for a sub-agent.")
 TOKEN_VARS = {"CLAUDECODE", "GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN"}
 
 
@@ -47,7 +49,7 @@ def arm_prompt(prompt, skill, arm, namespace=None):
     invoked = prompt.startswith(slash + " ") or prompt == slash
     body = prompt[len(slash):].lstrip() if invoked else prompt
     if arm != "with":
-        return body
+        return " " + body if body.startswith("-") else body
     if namespace:
         return f"/{namespace}:{skill} {body}"
     return prompt if invoked else f"{slash} {prompt}"
@@ -165,6 +167,8 @@ def command(sc, prompt, model, plugin_dir=None):
     ]
     if plugin_dir:
         cmd += ["--plugin-dir", str(plugin_dir)]
+    if "Agent" in sc.get("allow_tools", []):
+        cmd += ["--append-system-prompt", AGENT_NOTE]
     if sc.get("allow_tools"):
         cmd += ["--allowed-tools", *sc["allow_tools"]]
         cmd += ["--disallowed-tools", *HOME_SETTINGS_BLOCK]

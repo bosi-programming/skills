@@ -46,12 +46,14 @@ python3 evals/scripts/run_scenarios.py --report-only
 - `"install": "tree"` installs the whole `skills/` tree as a plugin named `bosi` through `--plugin-dir`, so links like `../../foundations/setup/` resolve; the `with` arm then calls `/bosi:<skill>`. Use it for a skill that reads other skills' files.
 - `setup` is a list of shell steps run in the sandbox before the trial, such as building a git repo with a local bare remote. A failing step stops the trial.
 - A `shell` assertion runs `command` in the sandbox after the trial. It passes on exit 0, and on `contains` / `not_contains` against stdout when given. Use it to check what the skill did, not what it said: a commit header, a branch that was or was not pushed.
+- A scenario that allows `Agent` gets a system note pointing the run at `ToolSearch`: in `claude -p` the sub-agent tool is deferred, and without the note the run reviews in one context and says it has no sub-agent tool.
+- Trials run in parallel and share `/tmp`. A run that writes a fixed `/tmp` path can read another trial's file; when a scenario fails that way, rerun it with `--jobs 1`.
 - `gh` is always denied and runs logged out (`GH_CONFIG_DIR` points into the sandbox, token variables are dropped), so no trial can reach GitHub.
 - Each trial keeps `transcript.jsonl`, `output.md` and `result.json` under `evals/.runs/scenarios/<model>/<skill>/<scenario>/<arm>/trial<N>/`. Reruns skip trials that already have a result.
 
 ## Baseline
 
-`evals/baseline.json` keeps, per model, skill and scenario, the passes, trial count and mean cost of the `with` arm, so a later edit has something to beat after `evals/.runs/` is gone. Rebuild it from run folders, oldest first; a later folder replaces a scenario's trials whole:
+`evals/baseline.json` keeps, per model, skill, scenario and arm, the passes, trial count and mean cost, so a later edit has something to beat after `evals/.runs/` is gone. Rebuild it from run folders, oldest first; a later folder replaces a scenario's trials whole:
 
 ```bash
 python3 evals/scripts/baseline.py evals/.runs/scenarios-base evals/.runs/scenarios-after

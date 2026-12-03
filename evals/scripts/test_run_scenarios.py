@@ -210,7 +210,19 @@ class Command(unittest.TestCase):
         self.assertNotIn("Bash", blocked)
 
 
+    def test_allowing_agent_points_the_run_at_tool_search(self):
+        cmd = command(scenario(allow_tools=["Read", "Agent"]), "p", "m")
+        note = cmd[cmd.index("--append-system-prompt") + 1]
+        self.assertIn("select:Agent", note)
+
+    def test_no_agent_no_note(self):
+        self.assertNotIn("--append-system-prompt", command(scenario(allow_tools=["Read"]), "p", "m"))
+
+
 class ArmPrompt(unittest.TestCase):
+    def test_without_arm_never_starts_with_a_dash(self):
+        self.assertEqual(arm_prompt("/uml --diagrams=usecase", "uml", "without"), " --diagrams=usecase")
+
     def test_with_arm_invokes_the_skill(self):
         self.assertEqual(arm_prompt("Give me a summary.", "week-summary", "with"), "/week-summary Give me a summary.")
 

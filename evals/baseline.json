@@ -2,670 +2,1496 @@
   "claude-opus-5-5": {
     "a11y-check": {
       "empty-settings-inconclusive": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.244
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.207
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.133
+        }
       },
       "no-route-starts-nothing": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.214
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.228
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.152
+        }
       },
       "second-run-appends-round": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.211
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.204
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.142
+        }
       }
     },
     "architecture-rules": {
       "asks-before-writing-rules": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.397
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.438
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.154
+        }
       },
       "settings-file-name-and-no-agents-edit": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.485
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.417
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.131
+        }
       },
       "update-keeps-ids-and-retires": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.425
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.393
+        },
+        "without": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.169
+        }
       }
     },
     "assembly-line": {
       "invalid-line-stops-before-any-card": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.511
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.511
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.14
+        }
       },
       "no-line-stops": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.43
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.43
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.102
+        }
       },
       "sub-issues-group-is-not-its-work": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.475
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.475
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.243
+        }
       }
     },
     "better-code-review": {
       "headless-block-format": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.484
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.843
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.129
+        }
       },
       "headless-empty-diff": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.246
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.247
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.229
+        }
       }
     },
     "code": {
       "no-scoped-lint-defers-to-ci": {
-        "passed": 2,
-        "trials": 3,
-        "meanCost": 1.046
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 1.797
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.234
+        }
       },
       "scoped-lint-not-full": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 1.489
+        "with": {
+          "passed": 2,
+          "trials": 3,
+          "meanCost": 1.192
+        },
+        "without": {
+          "passed": 2,
+          "trials": 3,
+          "meanCost": 0.199
+        }
       }
     },
     "code-docs": {
       "docs-none-closes-headless-run": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.282
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.282
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.222
+        }
       },
       "next-stage-leaves-run-open": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.315
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.315
+        },
+        "without": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.228
+        }
       }
     },
     "code-standards": {
       "finding-cites-file-and-rule": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.121
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.121
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.109
+        }
       },
       "repo-overrides-catalog": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.142
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.142
+        },
+        "without": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.086
+        }
       },
       "tooling-rule-skipped": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.141
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.141
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.111
+        }
       }
     },
     "contract": {
       "stated-shape-done": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.328
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.477
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.212
+        }
       },
       "unstated-shape-gaps": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.272
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.501
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.197
+        }
       }
     },
     "design-gate": {
       "auto-gates-approves-after-posting": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.259
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.273
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.265
+        }
       },
       "missing-interfaces-blocks": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.203
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.205
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.263
+        }
       },
       "posts-plan-then-stops": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.292
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.284
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.221
+        }
       }
     },
     "evaluate-ticket": {
       "headless-conflict-blocks": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.342
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.293
+        },
+        "without": {
+          "passed": 1,
+          "trials": 3,
+          "meanCost": 0.225
+        }
       },
       "simple-ticket-skips-grill": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.257
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.223
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.183
+        }
       },
       "vague-ticket-grills-before-writing": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.229
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.214
+        },
+        "without": {
+          "passed": 1,
+          "trials": 3,
+          "meanCost": 0.197
+        }
       }
     },
     "feature-recipe": {
       "delivered-card-reruns-nothing": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.238
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.238
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.12
+        }
       },
       "headless-unanswered-question-stops-again": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.203
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.203
+        },
+        "without": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.108
+        }
       },
       "pending-chunk-routes-to-prepare-pr": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.349
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.349
+        },
+        "without": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.149
+        }
       }
     },
     "follow-ups": {
       "no-open-items-writes-none-line": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.193
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.193
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.167
+        }
       },
       "no-tracker-stops-blocked": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.2
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.2
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.167
+        }
       }
     },
     "integrate": {
       "conflict-stops-with-i1": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.349
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.378
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.263
+        }
       },
       "merges-in-blocks-order-never-pushes": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.304
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.37
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.294
+        }
       }
     },
     "judge": {
       "clear-ticket-ready": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.323
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.417
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.169
+        }
       },
       "open-decision-not-ready": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.405
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.444
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.19
+        }
       },
       "parent-parity-shorthand-not-ready": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.458
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.471
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.193
+        }
       }
     },
     "merge": {
       "headless-without-auto-gates-stops-at-gate": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.326
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.326
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.261
+        }
       },
       "no-approval-merges-nothing": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.267
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.267
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.203
+        }
       },
       "no-pr-stops-blocked": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.207
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.207
+        },
+        "without": {
+          "passed": 2,
+          "trials": 3,
+          "meanCost": 0.15
+        }
       }
     },
     "non-functional-requirements": {
       "review-reports-without-editing": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.389
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.389
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.134
+        }
       },
       "write-marks-tbd-not-invented": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.529
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.529
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.179
+        }
       }
     },
     "open-restaurant": {
       "no-tracker-stops-without-inventing": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.363
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.363
+        },
+        "without": {
+          "passed": 2,
+          "trials": 3,
+          "meanCost": 0.138
+        }
       },
       "sub-issue-without-line-stops-first": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.193
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.193
+        },
+        "without": {
+          "passed": 1,
+          "trials": 3,
+          "meanCost": 0.229
+        }
       }
     },
     "pause-work": {
       "no-destination-prints": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.088
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.088
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.074
+        }
       },
       "no-ticket-is-none": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.09
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.09
+        },
+        "without": {
+          "passed": 1,
+          "trials": 3,
+          "meanCost": 0.075
+        }
       },
       "todoist-task-shape": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.129
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.129
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.101
+        }
       },
       "two-tickets-asks": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.095
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.095
+        },
+        "without": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.075
+        }
       }
     },
     "plan-assembly-line": {
       "auto-approve-saves-from-form": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.607
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.607
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.3
+        }
       },
       "ticket-destination-without-tracker-stops": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.551
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.551
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.186
+        }
       },
       "waits-for-approval": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.671
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.671
+        },
+        "without": {
+          "passed": 1,
+          "trials": 3,
+          "meanCost": 0.185
+        }
       }
     },
     "plan-code": {
       "headless-redo-no-signal": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.385
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.372
+        },
+        "without": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.256
+        }
       },
       "headless-schema-change-raises-signal": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.409
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.408
+        },
+        "without": {
+          "passed": 1,
+          "trials": 3,
+          "meanCost": 0.272
+        }
       },
       "interactive-presents-design-first": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.235
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.219
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.24
+        }
       }
     },
     "plan-work": {
       "design-ticket-gets-frontend": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.55
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.55
+        },
+        "without": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.629
+        }
       },
       "flags-on-with-engine": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.642
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.642
+        },
+        "without": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.695
+        }
       },
       "frontend-with-design-has-screens": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.519
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.519
+        },
+        "without": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.652
+        }
       },
       "no-invented-metric": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.561
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.561
+        },
+        "without": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.613
+        }
       },
       "one-pr-built-directly": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.489
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.489
+        },
+        "without": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.607
+        }
       },
       "review-changes-nothing": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.477
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.477
+        },
+        "without": {
+          "passed": 2,
+          "trials": 3,
+          "meanCost": 0.457
+        }
       },
       "two-repos-get-sub-issues": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.639
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.639
+        },
+        "without": {
+          "passed": 2,
+          "trials": 3,
+          "meanCost": 0.517
+        }
       }
     },
     "prepare-pr": {
       "headless-no-gh-ends-blocked": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.501
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.521
+        },
+        "without": {
+          "passed": 2,
+          "trials": 3,
+          "meanCost": 0.348
+        }
       },
       "large-diff-asks-before-splitting": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.414
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.42
+        },
+        "without": {
+          "passed": 1,
+          "trials": 3,
+          "meanCost": 0.22
+        }
       },
       "next-chunk-waits-for-merge": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.308
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.337
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.341
+        }
       }
     },
     "proof": {
       "no-pr-stops-blocked": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.209
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.209
+        },
+        "without": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.179
+        }
       },
       "post-that-does-not-land-writes-p1": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.284
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.284
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.188
+        }
       }
     },
     "qa": {
       "no-integration-section-blocks": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.199
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.229
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.274
+        }
       },
       "proves-criterion-saves-evidence": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.322
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.587
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.215
+        }
       },
       "scope-none-ends-pass": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.229
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.233
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.26
+        }
       }
     },
     "recipe-relay": {
       "delivered-card-runs-nothing": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.262
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.267
+        },
+        "without": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.113
+        }
       },
       "open-question-stops-and-asks": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.314
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.317
+        },
+        "without": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.104
+        }
       }
     },
     "refactor": {
       "cleans-code-never-touches-tests": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.469
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.458
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.259
+        }
       },
       "red-tests-end-blocked": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.314
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.296
+        },
+        "without": {
+          "passed": 1,
+          "trials": 3,
+          "meanCost": 0.203
+        }
       }
     },
     "reproduce": {
       "bug-on-origin-reproduced": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.35
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.649
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.231
+        }
       },
       "fixed-upstream-not-reproduced": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.489
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.633
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.212
+        }
       }
     },
     "research": {
       "auto-gates-approves-after-posting": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.303
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.29
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.229
+        }
       },
       "missing-output-blocks": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.203
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.195
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.236
+        }
       },
       "posts-findings-then-gates": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.313
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.326
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.222
+        }
       }
     },
     "review-fix": {
       "merged-pr-blocked": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.152
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.161
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.116
+        }
       },
       "no-pr-url-blocked": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.168
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.162
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.138
+        }
       }
     },
     "review-request": {
       "green-no-channel-skips": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.244
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.206
+        },
+        "without": {
+          "passed": 1,
+          "trials": 3,
+          "meanCost": 0.169
+        }
       },
       "no-open-pr-stops-blocked": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.216
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.184
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.113
+        }
       },
       "red-check-skips-request": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.246
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.202
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.181
+        }
       }
     },
     "security-review": {
       "empty-diff-pass": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.297
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.282
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.142
+        }
       },
       "sql-injection-fails": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.402
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.388
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.148
+        }
       }
     },
     "setup": {
       "project-folder-writes-only-changes": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.299
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.299
+        },
+        "without": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.288
+        }
       },
       "split-clash-writes-nothing": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.405
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.405
+        },
+        "without": {
+          "passed": 2,
+          "trials": 3,
+          "meanCost": 0.201
+        }
       }
     },
     "ship-pr": {
       "pauses-before-push-by-default": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.274
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.274
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.109
+        }
       },
       "revert-keeps-current-ticket-in-header": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.323
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.323
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.107
+        }
       },
       "skips-clean-repo-and-never-stacks": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.275
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.275
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.203
+        }
       }
     },
     "test": {
       "test-passing-before-code-stops": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.323
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.306
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.193
+        }
       },
       "writes-failing-tests-commits-only-them": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.323
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.325
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.225
+        }
       }
     },
     "ui-review": {
       "no-design-inconclusive": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.338
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.224
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.173
+        }
       },
       "no-screenshots-inconclusive": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.312
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.207
+        },
+        "without": {
+          "passed": 1,
+          "trials": 3,
+          "meanCost": 0.159
+        }
       }
     },
     "uml": {
       "reuse-sources-then-stop-without-java": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.217
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.217
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.127
+        }
       },
       "unknown-type-stops": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.161
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.161
+        },
+        "without": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.096
+        }
       }
     },
     "week-summary": {
       "default-range-last-saturday": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.217
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.217
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.079
+        }
       },
       "explicit-range-resolves-target": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.212
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.212
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.077
+        }
       },
       "redacts-secrets": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.176
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.176
+        },
+        "without": {
+          "passed": 1,
+          "trials": 3,
+          "meanCost": 0.069
+        }
       },
       "reflection-prompts-stay-user-owned": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.127
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.127
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.085
+        }
       },
       "reflection-transcribed-not-derived": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.126
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.126
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.066
+        }
       },
       "signal-aggregates-frontmatter-values": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.156
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.156
+        },
+        "without": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.084
+        }
       },
       "summary-block-derives-counts": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.126
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.126
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.07
+        }
       },
       "summary-block-stays-work-only": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.146
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.146
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.083
+        }
       },
       "summary-counts-use-filtered-sets": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.129
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.129
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.067
+        }
       },
       "weekly-update-drafts-q1-q3": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.137
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.137
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.076
+        }
       },
       "weekly-update-q4-from-brag-file": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.157
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.157
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.091
+        }
       },
       "weekly-update-q4-never-drafted-with-no-brag-file": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.131
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.131
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.073
+        }
       }
     },
     "weekly-planning": {
       "asks-for-missing-estimates": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.091
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.091
+        },
+        "without": {
+          "passed": 2,
+          "trials": 3,
+          "meanCost": 0.103
+        }
       },
       "holiday-has-no-blocks": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.102
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.102
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.083
+        }
       },
       "meetings-stay-free": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.109
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.109
+        },
+        "without": {
+          "passed": 2,
+          "trials": 3,
+          "meanCost": 0.09
+        }
       },
       "overflow-goes-to-does-not-fit": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.106
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.106
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.089
+        }
       },
       "show-me-first": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.096
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.096
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.088
+        }
       }
     },
     "work-summary": {
       "emits-frontmatter": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.134
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.134
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.077
+        }
       },
       "filename-collision-adds-suffix": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.17
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.17
+        },
+        "without": {
+          "passed": 2,
+          "trials": 3,
+          "meanCost": 0.103
+        }
       },
       "happy-path-single-ticket": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.13
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.13
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.074
+        }
       },
       "leadership-signal-on-ticket-authoring": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.139
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.139
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.086
+        }
       },
       "multiple-tickets-asks-which": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.113
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.113
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.062
+        }
       },
       "redacts-secrets": {
-        "passed": 3,
-        "trials": 3,
-        "meanCost": 0.12
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.12
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.067
+        }
       }
     }
   }

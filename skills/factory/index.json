@@ -49,7 +49,7 @@
         "scripts/check-code.py",
         "stage.json"
       ],
-      "version": "840ddcb00216"
+      "version": "ee9d181eb666"
     },
     {
       "name": "code-docs",
@@ -232,7 +232,7 @@
         "scripts/check-split-cooking.py",
         "scripts/check-ui-review.py"
       ],
-      "version": "dc73e9ea5e26"
+      "version": "b421b4de7758"
     },
     {
       "name": "refactor",

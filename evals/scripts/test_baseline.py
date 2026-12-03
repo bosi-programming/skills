@@ -24,16 +24,32 @@ class Summarize(unittest.TestCase):
             trial(root, "code", "a", 1, True, 1.0)
             trial(root, "code", "a", 2, False, 3.0)
             out = summarize([root])
-            self.assertEqual(out["claude-opus-5-5"]["code"]["a"], {"passed": 1, "trials": 2, "meanCost": 2.0})
+            self.assertEqual(out["claude-opus-5-5"]["code"]["a"]["with"], {"passed": 1, "trials": 2, "meanCost": 2.0})
 
-    def test_drops_errors_settings_reads_and_other_arms(self):
+    def test_drops_errors_and_settings_reads(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             trial(root, "code", "a", 1, True, 1.0)
             trial(root, "code", "a", 2, False, 1.0, error="timeout")
             trial(root, "code", "a", 3, False, 1.0, touched=True)
-            trial(root, "code", "a", 1, False, 1.0, arm="without")
-            self.assertEqual(summarize([root])["claude-opus-5-5"]["code"]["a"]["trials"], 1)
+            self.assertEqual(summarize([root])["claude-opus-5-5"]["code"]["a"]["with"]["trials"], 1)
+
+    def test_keeps_each_arm_apart(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            trial(root, "code", "a", 1, True, 1.0)
+            trial(root, "code", "a", 1, False, 0.5, arm="without")
+            out = summarize([root])["claude-opus-5-5"]["code"]["a"]
+            self.assertEqual(out["with"]["passed"], 1)
+            self.assertEqual(out["without"], {"passed": 0, "trials": 1, "meanCost": 0.5})
+
+    def test_a_later_run_of_one_arm_keeps_the_other(self):
+        with tempfile.TemporaryDirectory() as d:
+            old, new = Path(d) / "old", Path(d) / "new"
+            trial(old, "code", "a", 1, True, 1.0)
+            trial(new, "code", "a", 1, False, 0.5, arm="without")
+            out = summarize([old, new])["claude-opus-5-5"]["code"]["a"]
+            self.assertEqual(set(out), {"with", "without"})
 
     def test_a_later_run_replaces_a_scenario_whole(self):
         with tempfile.TemporaryDirectory() as d:
@@ -43,8 +59,8 @@ class Summarize(unittest.TestCase):
             trial(old, "code", "b", 1, True, 1.0)
             trial(new, "code", "a", 1, True, 2.0)
             out = summarize([old, new])["claude-opus-5-5"]["code"]
-            self.assertEqual(out["a"], {"passed": 1, "trials": 1, "meanCost": 2.0})
-            self.assertEqual(out["b"]["passed"], 1)
+            self.assertEqual(out["a"]["with"], {"passed": 1, "trials": 1, "meanCost": 2.0})
+            self.assertEqual(out["b"]["with"]["passed"], 1)
 
     def test_only_scenarios_that_still_exist(self):
         with tempfile.TemporaryDirectory() as d:

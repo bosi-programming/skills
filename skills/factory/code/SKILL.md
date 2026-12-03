@@ -103,8 +103,9 @@ through to the review.
 
 ## 5. Run the review
 
-Invoke the `better-code-review` skill (Skill tool) against the change, then
-triage its findings by axis without waiting for the user:
+Invoke the `better-code-review` skill (Skill tool) against the change. Its
+report is input to this stage, not the end of it: in the same turn, triage
+its findings by axis without waiting for the user, then go on to section 6:
 
 - **Standards** — better-code-review already separates hard violations
   (documented-standard breaches) from judgement calls (baseline-smell

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Write evals/baseline.json: per model, skill and scenario, the passes,
-trial count and mean cost of the `with` arm. Later run folders replace a
-scenario's trials whole. Only scenarios still in the repo are kept."""
+"""Write evals/baseline.json: per model, skill, scenario and arm, the passes,
+trial count and mean cost. Later run folders replace a scenario arm's trials
+whole. Only scenarios still in the repo are kept."""
 
 import argparse
 import json
@@ -16,18 +16,18 @@ def summarize(roots, keep=None):
     picked = {}
     for root in roots:
         found = {}
-        for path in sorted(Path(root).glob("*/*/*/with/trial*/result.json")):
+        for path in sorted(Path(root).glob("*/*/*/*/trial*/result.json")):
             r = json.loads(path.read_text())
             if r.get("error") or r.get("touched_settings"):
                 continue
             if keep is not None and (r["skill"], r["scenario"]) not in keep:
                 continue
-            found.setdefault((r["model"], r["skill"], r["scenario"]), []).append(r)
+            found.setdefault((r["model"], r["skill"], r["scenario"], r["arm"]), []).append(r)
         picked.update(found)
     out = {}
-    for (model, skill, scenario), trials in sorted(picked.items()):
+    for (model, skill, scenario, arm), trials in sorted(picked.items()):
         costs = [t.get("cost") or 0 for t in trials]
-        out.setdefault(model, {}).setdefault(skill, {})[scenario] = {
+        out.setdefault(model, {}).setdefault(skill, {}).setdefault(scenario, {})[arm] = {
             "passed": sum(1 for t in trials if t["passed"]),
             "trials": len(trials),
             "meanCost": round(sum(costs) / len(costs), 3),
