@@ -290,7 +290,7 @@
         "references/conventions.md",
         "scripts/detect_context.sh"
       ],
-      "version": "0ab6754cd104"
+      "version": "b99668278dff"
     },
     {
       "name": "test",

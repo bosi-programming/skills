@@ -498,17 +498,17 @@
       "pauses-before-push-by-default": {
         "passed": 3,
         "trials": 3,
-        "meanCost": 0.312
+        "meanCost": 0.274
       },
       "revert-keeps-current-ticket-in-header": {
         "passed": 3,
         "trials": 3,
-        "meanCost": 0.312
+        "meanCost": 0.323
       },
       "skips-clean-repo-and-never-stacks": {
-        "passed": 1,
+        "passed": 3,
         "trials": 3,
-        "meanCost": 0.278
+        "meanCost": 0.275
       }
     },
     "test": {

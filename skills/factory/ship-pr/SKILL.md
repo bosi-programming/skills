@@ -168,8 +168,8 @@ Notes that save grief:
 
 ## Guardrails
 
-- Never open stacked PRs. Ship one PR per repo, and start the next change only
-  after the previous PR merged or the user says otherwise.
+- Never open stacked PRs, even when the user asks for one. Ship one PR per
+  repo, and start the next change only after the previous PR merged.
 - Never `git add -A` across a repo you do not understand. Stage the paths that
   belong to each commit so the split is real.
 - If tests or lint are visibly broken in the diff, say so in the plan. Shipping
