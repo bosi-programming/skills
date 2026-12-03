@@ -49,6 +49,14 @@ python3 evals/scripts/run_scenarios.py --report-only
 - `gh` is always denied and runs logged out (`GH_CONFIG_DIR` points into the sandbox, token variables are dropped), so no trial can reach GitHub.
 - Each trial keeps `transcript.jsonl`, `output.md` and `result.json` under `evals/.runs/scenarios/<model>/<skill>/<scenario>/<arm>/trial<N>/`. Reruns skip trials that already have a result.
 
+## Baseline
+
+`evals/baseline.json` keeps, per model, skill and scenario, the passes, trial count and mean cost of the `with` arm, so a later edit has something to beat after `evals/.runs/` is gone. Rebuild it from run folders, oldest first; a later folder replaces a scenario's trials whole:
+
+```bash
+python3 evals/scripts/baseline.py evals/.runs/scenarios-base evals/.runs/scenarios-after
+```
+
 ## Judge validation
 
 The Suite A `llm` graders are a Haiku judge with three votes. To check them against a person:
