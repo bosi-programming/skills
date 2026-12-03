@@ -46,6 +46,7 @@ python3 evals/scripts/run_scenarios.py --report-only
 - `"install": "tree"` installs the whole `skills/` tree as a plugin named `bosi` through `--plugin-dir`, so links like `../../foundations/setup/` resolve; the `with` arm then calls `/bosi:<skill>`. Use it for a skill that reads other skills' files.
 - `setup` is a list of shell steps run in the sandbox before the trial, such as building a git repo with a local bare remote. A failing step stops the trial.
 - A `shell` assertion runs `command` in the sandbox after the trial. It passes on exit 0, and on `contains` / `not_contains` against stdout when given. Use it to check what the skill did, not what it said: a commit header, a branch that was or was not pushed.
+- A `tool_called` assertion passes when the run called the tool named in `value` at least `min` times (default 1) without an error, such as `Agent` for a skill that must hand a unit to a sub-agent.
 - A scenario that allows `Agent` gets a system note pointing the run at `ToolSearch`: in `claude -p` the sub-agent tool is deferred, and without the note the run reviews in one context and says it has no sub-agent tool.
 - Trials run in parallel and share `/tmp`. A run that writes a fixed `/tmp` path can read another trial's file; when a scenario fails that way, rerun it with `--jobs 1`.
 - `gh` is always denied and runs logged out (`GH_CONFIG_DIR` points into the sandbox, token variables are dropped), so no trial can reach GitHub.

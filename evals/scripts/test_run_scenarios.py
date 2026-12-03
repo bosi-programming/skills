@@ -71,6 +71,19 @@ class Grade(unittest.TestCase):
             r = grade(scenario(assertions=[a]), "", Path(d), {"DATE": "2026-12-02"})
             self.assertFalse(r[0]["passed"])
 
+    def test_tool_called_counts_calls_by_name(self):
+        a = {"type": "tool_called", "value": "Agent", "min": 2}
+        two = [{"name": "Agent", "input": {}, "error": False}, {"name": "Read", "input": {}, "error": False},
+               {"name": "Agent", "input": {}, "error": False}]
+        self.assertTrue(grade(scenario(assertions=[a]), "", Path("."), {}, two)[0]["passed"])
+        self.assertFalse(grade(scenario(assertions=[a]), "", Path("."), {}, two[:2])[0]["passed"])
+
+    def test_tool_called_defaults_to_one_and_skips_errors(self):
+        a = {"type": "tool_called", "value": "Agent"}
+        failed = [{"name": "Agent", "input": {}, "error": True}]
+        self.assertFalse(grade(scenario(assertions=[a]), "", Path("."), {}, failed)[0]["passed"])
+        self.assertFalse(grade(scenario(assertions=[a]), "", Path("."), {})[0]["passed"])
+
     def test_unknown_type_fails_loudly(self):
         with self.assertRaises(ValueError):
             self.check({"type": "regex", "value": "x"}, "x")

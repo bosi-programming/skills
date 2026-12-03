@@ -1,29 +1,29 @@
 ---
 name: plan-work
 description: Plan a feature into tracker tickets (project, milestones, issues and sub- issues, or one ticket), checked against a planning standard and a lint and written after approval; or review planned tickets and change nothing. Works with any tracker. Use to plan or break down a feature, write or reformat a ticket, or check tickets.
+
 argument-hint: "[plan|review] <feature, spec, link, or ticket/project>"
+
 ---
 
 # Plan Work
 
 Goal: tickets a builder, human or agent, can pick up and finish with no
-follow-up questions. The rules for a good ticket sit in a separate standard
-(`./references/standard.md`, or the team's own); this file only says what to do
-in which order.
+follow-up questions. The rules for a good ticket live in the standard
+(`./references/standard.md`, or the team's own). This file says only what to do
+in which order. Where the two disagree, follow the standard and tell the user
+this file needs fixing.
 
-If this file ever contradicts the standard, follow the standard and tell the
-user this file needs fixing.
-
-The letters below (A to H) name sections of the bundled standard. With a team
-standard, cite its own section names in their place.
+Letters A to H name sections of the bundled standard. With a team standard,
+cite its own section names instead.
 
 ## Settings
 
 Look up each key as `../../foundations/setup/references/config.md` describes: the current
 folder's `.bosi-skills/plan-work.md`, then the one in `$HOME`, then the default.
 
-- `plan-work.standard`: where the team keeps its standard, as a path, a URL or
-  `owner/repo@ref:path`. Default `''` means `./references/standard.md`.
+- `plan-work.standard`: path, URL or `owner/repo@ref:path` of the team's
+  standard. Default `''` means `./references/standard.md`.
 - `plan-work.lint`: the command that lints a plan. Default `''` means the
   bundled lint for the bundled standard, and no lint for a team standard.
 - `plan-work.team`: the tracker team or project for new tickets. Default `''`
@@ -32,62 +32,45 @@ folder's `.bosi-skills/plan-work.md`, then the one in `$HOME`, then the default.
   no labels.
 - `plan-work.repos`: the repos this work can touch. Default `[]` means read
   them off the sources.
-- `plan-work.featureFlags`: `true` ships each new Feature behind a flag.
+- `plan-work.featureFlags`: `true` ships each new Feature behind a flag (F).
   Default `false`.
-- `plan-work.flagEngine`: the flag tool to name. Default `''` means write
-  "feature flag" and ask.
+- `plan-work.flagEngine`: the flag tool to name (F). Default `''`.
 - `plan-work.role`: `engineer` or `other`. Default `''` means ask at the end.
 
-Rules a team adds on top of the standard go in the body of
-`.bosi-skills/plan-work.md`, its `## Guidance` and `## Learnings`. Apply them
-as if they were part of the standard.
+The body of `.bosi-skills/plan-work.md` (`## Guidance`, `## Learnings`) holds
+team rules. Treat them as part of the standard.
 
 ## Pick a mode
 
-`plan` or `review` as the first word decides. With neither, read the request:
+`plan` or `review` as the first word decides. Otherwise read the request:
+build, split, write or rework tickets is **plan** (one ticket is a small plan);
+audit, check or "is this OK" is **review**, which reads only. If it could be
+either ("look at ABC-12"), ask.
 
-- **plan**: build, split, write, rewrite or reorganize tickets. A single ticket
-  is just a small plan.
-- **review**: audit, check, "is this OK". Reads only.
+When the size the user named (ticket or project) disagrees with G, say so
+before you go on.
 
-If the request could go either way ("look at ABC-12"), ask which. After a
-review, switch to plan only if the user asks for fixes.
+## Load the standard first
 
-People often name the wrong size: they say "a ticket" when it needs a project,
-or "a project" when one ticket will do. Standard G settles it; when it
-disagrees with the request, tell the user before you continue.
+Read the whole standard before you plan or judge: the bundled file, the path,
+the URL, or for `owner/repo@ref:path`
+`gh api repos/<owner>/<repo>/contents/<path>?ref=<ref> --jq .content | base64 -d`.
+Note its source and ref for the report. If it fails to load, report the error
+and stop: rules from memory only look compliant.
 
-## Get the standard first
+## Checks
 
-Load the full standard before you plan or judge anything:
+The same list serves a draft and tickets already saved. Cite the letter with
+every result.
 
-- no `plan-work.standard`: read `./references/standard.md`;
-- a file path: read it;
-- a URL: fetch it;
-- `owner/repo@ref:path`: `gh api repos/<owner>/<repo>/contents/<path>?ref=<ref> --jq .content | base64 -d`.
-
-Keep a note of the source and its ref for the draft and the report. If loading
-fails, report the error and stop. A plan made from a remembered version of the
-rules only looks compliant.
-
-## What gets checked
-
-The same list applies to a fresh draft and to tickets already in the tracker.
-Cite the standard's letter with every result.
-
-1. **Size and split:** project or ticket (G), milestones (G), split or not
-   (D), one repo per piece (D).
-2. **Kind:** each piece is Feature, Bug, Enablement or Design, with its block
-   (C).
-3. **Body:** each heading the template asks for, filled from a source (B),
-   with nothing left from H's list.
-4. **Criteria:** line format, numbering, tags, tag level, a reason on every
-   `[manual]` (A).
-5. **Extra work:** every line of E the change triggers.
-6. **Flags:** F, read with the two flag settings.
-7. **Links:** each wait is a `blocked by`, with no loops, and nothing linking
-   sub-issues of different tickets (D).
-8. **Team rules:** the body of `.bosi-skills/plan-work.md`, if there is one.
+1. Size and split: G, D.
+2. Kind and its block: C.
+3. Body headings, each filled from a source: B, with nothing from H left.
+4. Criteria format and tags: A.
+5. Every line of E the change triggers.
+6. Flags: F.
+7. `blocked by` links, no loops: D.
+8. Team rules from `.bosi-skills/plan-work.md`.
 
 **Lint.** For the bundled standard, put the whole plan in one JSON file and
 run the bundled lint. `$SKILL_DIR` is this `SKILL.md`'s folder:
@@ -96,207 +79,130 @@ run the bundled lint. `$SKILL_DIR` is this `SKILL.md`'s folder:
 python3 "$SKILL_DIR/scripts/check_plan.py" [--feature-flags] plan.json
 ```
 
-The lint always checks each flag a ticket declares under `### Feature flags`:
-a flag-off criterion and a removal ticket. Add `--feature-flags` only when
-`plan-work.featureFlags` is `true`; it also makes every Feature declare a
-flag. The JSON is `{"issues": [...]}`: per top-level ticket an
-`identifier`, `title`, `description`, `blockedBy` (other top-level tickets)
-and `children`. Each child has `identifier`, `title`, `description` and
-`blockedBy` (siblings only). Bodies go in as full Markdown. Before the
-tracker has ids, make some up (`NEW-1`, `NEW-2`). Output is
-`{ready, gaps: [{issue, rule, message}]}`. The exit code is `0` when ready,
-`1` when there are gaps, and `2` when the input is broken. For a team
-standard, run `plan-work.lint` when set, and otherwise write
+Pass `--feature-flags` only when `plan-work.featureFlags` is `true`. The JSON
+is `{"issues": [...]}`: per top-level ticket `identifier`, `title`,
+`description` (full Markdown), `blockedBy` (other top-level tickets) and
+`children`; each child has `identifier`, `title`, `description` and
+`blockedBy` (siblings only). Before the tracker has ids, use `NEW-1`, `NEW-2`.
+Output is `{ready, gaps: [{issue, rule, message}]}`; exit `0` ready, `1` gaps,
+`2` broken input. For a team standard, run `plan-work.lint`, or write
 `Lint: not run (team standard, no lint set)`.
 
-A clean lint is not a clean plan. The script can't judge most of the list
-above.
+A clean lint is not a clean plan: most checks are yours.
 
 ## Plan
 
 ### 1. Understand
 
-Take in every source before you think about shape:
+Read every source end to end before you think about shape: the request and
+earlier choices in this session, linked specs, designs and threads, the ticket
+being reworked with its comments, and the repo's docs and code on the default
+branch. A source you can't open becomes a question, marked unread.
 
-- the request and everything said earlier in this session, including choices
-  the user already made;
-- linked specs, PRDs, mock-ups, chat threads and pages;
-- the ticket or project being reworked, with its comments;
-- the repo's docs and code on the default branch.
+For screen work, open the files that will change and list each state they can
+show; A and B say what each one needs. Never point at a design frame you
+haven't opened.
 
-Read sources end to end. Anything you can't open goes in the questions,
-marked unread.
+Search the tracker and docs for the same work. If some exists, show the
+matches with links and how much they cover, and let the user choose: plan
+fresh, rework them, or review them first.
 
-For anything with a screen, open the files that will change. Specs name pages,
-not what's on them. List each state the code can show (empty, loading, error,
-dialog, banner, tooltip); standard A turns each into a criterion.
-
-When a design exists for screen work, get its link and a screenshot of each
-changed screen as it is today and as designed. Both go in `## Design`
-(standard B). Screenshots you can't get become questions; never point at a
-frame you haven't opened.
-
-Then search the tracker and the docs for the same work. If some already
-exists, don't draft yet. Show the matches with links and say how much of the
-request they already cover. Then let the user choose: plan fresh anyway,
-rework the existing tickets, or review them first. Skip the stop only when the
-user already chose, and still list what you found.
-
-Write nothing a source doesn't back: no user stories, criteria, payloads,
-mock-up links, metric names, flag names or customer names of your own. Each
-hole becomes a question.
+Write nothing a source doesn't back (stories, criteria, payloads, links,
+metrics, flag names, customers). Each hole is a question.
 
 ### 2. Shape
 
-Settle these in order; each depends on the last:
+Settle in order: ticket or project (G), milestones (G), split (D, with
+`plan-work.repos`), kind of each piece (C), flags (F), extra work (E),
+`blocked by` links. A Design ticket needs its frontend ticket: search the
+tracker for it before planning a new one. If you can't tell whether two pieces
+share state, ask.
 
-1. Ticket or project (G).
-2. Milestones if it is a project that ships more than once, clean-up last (G).
-3. Split each ticket or not (D), using `plan-work.repos` or the repos the
-   sources name. If you can't tell whether two pieces share state, ask.
-4. Kind of each piece (C). A Design ticket always lands in a frontend ticket.
-   Search the tracker for the one that will build it. If it exists, name it in
-   `Frontend ticket:` and plan an edit that adds the `## Design` section (or a
-   `No design yet` line until the design is done). If none exists, plan a new
-   frontend ticket, `blocked by` the design ticket.
-5. Flags (F): with `featureFlags` on, each new Feature gets one; with it off,
-   only the flags a source asks for. Each flag gets a removal ticket (in the
-   clean-up milestone when there is one), naming `plan-work.flagEngine`.
-6. Extra work (E). Go down the whole list; most plans miss items here.
-7. `blocked by` links.
-
-Give each choice a one-line reason with its letter. When the plan is a project
-or holds more than five items, show just the tree and reasons and wait for a
-yes. Bodies are the expensive part, and a dropped milestone would throw them
-away.
+Give each choice a one-line reason with its letter. For a project, or more
+than five items, show the tree and reasons and wait for a yes before writing
+bodies.
 
 ### 3. Draft
 
-Fill each item from the templates in standard B. Open every ticket and
-sub-issue body with the line Planned with `plan-work`., above `## What`.
-
-Where a fact is missing, put `[[gap Qn: what is missing]]` in the body and add
-`Qn` to the questions. Use that form for every hole, so a search finds them
-all and nothing half-written reaches the tracker by accident.
-
-Run the checks above, then the lint, and fix everything they flag. Anything
-you can't fix without a source becomes a question naming the item and the
-rule.
+Fill each item from the B templates, with its C block. Mark each missing fact
+`[[gap Qn: what is missing]]` and add `Qn` to the questions. Run the checks,
+then the lint, and fix what they flag; what needs a source becomes a question
+naming the item and rule.
 
 ### 4. Show
 
-Present it in four parts, then wait:
+Then wait:
 
-1. **Tree:** project, milestones, tickets, sub-issues, each with title, kind,
-   labels (`plan-work.labels`) and `blocked by`, plus a short reason per choice.
-2. **Bodies:** each one in the reply, exactly as it will be saved, not only in
-   `plan.json`: the person approves what they read. When reworking, tag each
-   item new, changed or unchanged, and show the diff.
-3. **Questions:** numbered, one fact each, each tied to its item. Only the
-   `[[gap Qn: …]]` marker goes in a body, never the question itself.
-4. **Sources of the rules:** the standard and ref, and the lint result or why
-   it did not run.
+1. **Tree:** each item with title, kind, labels (`plan-work.labels`),
+   `blocked by` and its reasons.
+2. **Bodies:** each in full in the reply, every heading included, exactly as
+   it will be saved, not only in `plan.json` and not as a summary: the person
+   approves what they read. When reworking,
+   tag each new, changed or unchanged, with the diff.
+3. **Questions:** numbered, one fact each, tied to its item.
+4. **Rules used:** the standard and ref, and the lint result or why it did not
+   run.
 
-Approval comes before any write. Rework and show again as many times as the
-user asks. An item with a `[[gap …]]` is never saved, even on request; say what
-it still lacks. The others can go.
+Nothing is saved before approval. An item with a `[[gap …]]` is never saved,
+even on request.
 
 ### 5. Save
 
-Use whatever tracker tool the session has. Team or project comes from
-`plan-work.team`; if that is empty, ask.
+Use the session's tracker tool and `plan-work.team` (empty: ask). Map
+sub-issues, milestones and `blocked by` to what the tracker has, show that map
+in step 4, and ask when nothing fits. Save in this order:
 
-Save every body with the line Planned with `plan-work`. under the attribution line,
-above `## What`.
-
-Not every tracker has sub-issues, milestones or `blocked by`. Map each to what
-the tracker offers (an epic or parent link, a label or version, a task list or
-a "depends on" link), show that map in step 4, and ask when nothing fits. Save in an order where every id exists
-before something needs it:
-
-1. Labels: turn each name in `plan-work.labels` into the tracker's id first.
-   Names with emoji or extra spaces often won't match as text. If one doesn't
-   resolve, stop and say so; never save the item bare.
+1. Resolve each `plan-work.labels` name to its id. If one doesn't resolve,
+   stop and say so.
 2. Project, then milestones in shipping order.
-3. Tickets, then their sub-issues, in the same project and milestone.
-4. `blocked by` links last. A sub-issue waiting on another ticket's sub-issue
-   gets no link itself; link the two tickets.
+3. Tickets, then sub-issues.
+4. `blocked by` links.
 
-When reworking, apply only what was approved. Leave titles, labels, links,
-owners and states alone unless the plan changes them. If the tool replaces all
-labels at once, add and remove one at a time. Don't delete or cancel anything;
-suggest it and leave it to the user.
+When reworking, change only what was approved. If the tool replaces all labels
+at once, add and remove one at a time. Delete or cancel nothing; suggest it.
 
 ### 6. Check what landed
 
-1. Fetch every saved item back from the tracker with sub-issues, labels and
-   links. Work from what the tracker returns, not from your draft: saving can
-   change text.
-2. Build the lint JSON from that and run the lint.
-3. List every gap with item and rule. Only then say whether the plan is ready,
-   and never call it ready without this pass.
-
-Reply with a link per item, laid out like the tree, and what was not saved and
-why.
+Fetch every saved item back, build the lint JSON from what the tracker returns,
+and run the lint. List every gap with item and rule before calling the plan
+ready. Reply with a link per item, laid out as the tree, and what was not saved
+and why.
 
 ### 7. Hand off
 
-The skills that will build each ticket (its line) go in a comment on the
-ticket, or in a local file. `plan-assembly-line` writes it; this skill
-doesn't.
-
-Where the line goes is `assembly-line.lineDestination` (`ticket`; read as
-`../../foundations/setup/references/config.md` says, under `assembly-line:`): `ticket` posts
-a comment, `file` writes the local file `assembly-line.lineFile` names
-(`{cardsDir}/{ticket}.line.json`). When handing off, offer both and recommend
-the setting's value; pass the choice to `plan-assembly-line`.
+`plan-assembly-line` picks the skills that build each ticket. It writes them
+where `assembly-line.lineDestination` (`ticket`) says: a ticket comment, or for
+`file` the file `assembly-line.lineFile` names
+(`{cardsDir}/{ticket}.line.json`); both are read as
+`../../foundations/setup/references/config.md` says. Offer both, recommend the
+setting's value, and pass the choice on.
 
 - `role: engineer`: run `plan-assembly-line` on the new tickets.
-- `role: other`: stop, and say an engineer still has to pick the line.
-- no role: ask once whether to do it now.
+- `role: other`: stop; an engineer still has to pick the line.
+- no role: ask once.
 
-If `plan-assembly-line` isn't installed, say so and stop there. The tickets are
-saved, and the line can come later.
+If `plan-assembly-line` isn't installed, say so and stop.
 
 ## Review
 
-Reads only. It writes nothing to the tracker, not even a comment, unless the
-user asks once the report is out.
+Reads only. Write nothing to the tracker, not even a comment, unless the user
+asks after the report.
 
-### 1. Read
+1. **Read** everything first: for a ticket, its sub-issues, labels, links both
+   ways, comments, project and milestone; for a project, its description,
+   milestones and every item. Use as few calls as the tool allows. Some
+   problems only show across items.
+2. **Judge** each item in its role (ticket with sub-issues, ticket built
+   directly, sub-issue), as saved, with the checks and the lint. What the
+   tracker doesn't record is unknown and gets a question.
+3. **Report** with `./references/review-report.md`, to the letter. Each
+   finding ends with a **Proposed change** holding the exact text to save; a
+   missing fact points to its question.
 
-- **One ticket:** the ticket, its sub-issues, labels, links in both
-  directions, comments, and its project and milestone if any.
-- **A project:** its summary and description, milestones, every ticket and
-  sub-issue, their labels and links.
-
-Fetch in as few calls as the tool allows, for example one list query by
-parent or project that returns bodies, labels, states and parents. Finish
-reading before judging. Some problems only appear across items: a milestone
-cut by layer, a wait with no link, one mistake on every sub-issue.
-
-### 2. Judge
-
-Decide what each item is before judging it: a ticket with sub-issues, a ticket
-built directly, or a sub-issue. The same body passes in one role and fails in
-another. Then run the checks and the lint. Judge the text as saved, not what
-the author likely meant. If a check depends on something the tracker doesn't
-record, mark it unknown and add a question.
-
-### 3. Report
-
-Open `./references/review-report.md` and follow it to the letter: same
-sections, same order, same severities and operations, nothing added. Each
-finding ends with a **Proposed change** holding the exact text to save, built
-from the item, its sources and the templates. If a fact is missing, point to
-the question that asks for it instead of making it up.
-
-If the user wants the fixes made, go to plan mode with the report as the
-source. Its proposed changes are the plan, and the approval in step 4 still
-comes before any save.
+For fixes, switch to plan mode with the report as the source; step 4's
+approval still applies.
 
 ## Output
 
 Pass drafts and reports through `summarize-llm-response` when the session has
-it; it adds the attribution line the tracker expects. Write bodies plainly:
-short sentences, active voice, no filler.
+it. Write bodies plainly: short sentences, active voice.

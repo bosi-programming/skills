@@ -68,7 +68,7 @@ def fold(assertion, value):
     return value.lower() if assertion.get("ignore_case") else value
 
 
-def check(assertion, text, sandbox, values):
+def check(assertion, text, sandbox, values, calls=()):
     kind = assertion["type"]
     text = fold(assertion, scoped(assertion, text))
     assertion = {**assertion, **{k: fold(assertion, assertion[k]) for k in ("value",) if k in assertion}}
@@ -91,13 +91,16 @@ def check(assertion, text, sandbox, values):
         return (proc.returncode == 0
                 and ("contains" not in assertion or assertion["contains"] in out)
                 and ("not_contains" not in assertion or assertion["not_contains"] not in out))
+    if kind == "tool_called":
+        hits = sum(1 for c in calls if c["name"] == assertion["value"] and not c["error"])
+        return hits >= assertion.get("min", 1)
     raise ValueError(f"unknown assertion type: {kind}")
 
 
-def grade(sc, text, sandbox, values):
+def grade(sc, text, sandbox, values, calls=()):
     return [
         {"description": a.get("description", a["type"]), "type": a["type"],
-         "passed": check(a, text, sandbox, values)}
+         "passed": check(a, text, sandbox, values, calls)}
         for a in sc["assertions"]
     ]
 
@@ -275,7 +278,7 @@ def run_one(item, arm, trial, model, out, timeout):
         if not error and (not res or res.get("is_error")):
             error = res.get("subtype") or "no result event"
         calls = tool_calls(lines)
-        graded = grade(sc, text, sandbox, values)
+        graded = grade(sc, text, sandbox, values, calls)
         result = {
             "skill": item["skill"], "scenario": sc["name"], "arm": arm, "trial": trial,
             "model": model, "error": error,

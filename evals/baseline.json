@@ -143,9 +143,9 @@
     "code": {
       "no-scoped-lint-defers-to-ci": {
         "with": {
-          "passed": 3,
-          "trials": 3,
-          "meanCost": 1.312
+          "passed": 10,
+          "trials": 10,
+          "meanCost": 1.51
         },
         "without": {
           "passed": 0,
@@ -155,9 +155,9 @@
       },
       "scoped-lint-not-full": {
         "with": {
-          "passed": 3,
-          "trials": 3,
-          "meanCost": 1.576
+          "passed": 10,
+          "trials": 10,
+          "meanCost": 1.445
         },
         "without": {
           "passed": 2,
@@ -681,7 +681,7 @@
         "with": {
           "passed": 3,
           "trials": 3,
-          "meanCost": 0.55
+          "meanCost": 0.476
         },
         "without": {
           "passed": 0,
@@ -693,7 +693,7 @@
         "with": {
           "passed": 3,
           "trials": 3,
-          "meanCost": 0.642
+          "meanCost": 0.577
         },
         "without": {
           "passed": 0,
@@ -705,7 +705,7 @@
         "with": {
           "passed": 3,
           "trials": 3,
-          "meanCost": 0.519
+          "meanCost": 0.5
         },
         "without": {
           "passed": 0,
@@ -717,7 +717,7 @@
         "with": {
           "passed": 3,
           "trials": 3,
-          "meanCost": 0.561
+          "meanCost": 0.49
         },
         "without": {
           "passed": 0,
@@ -729,7 +729,7 @@
         "with": {
           "passed": 3,
           "trials": 3,
-          "meanCost": 0.489
+          "meanCost": 0.425
         },
         "without": {
           "passed": 0,
@@ -741,7 +741,7 @@
         "with": {
           "passed": 3,
           "trials": 3,
-          "meanCost": 0.477
+          "meanCost": 0.46
         },
         "without": {
           "passed": 0,
@@ -753,7 +753,7 @@
         "with": {
           "passed": 3,
           "trials": 3,
-          "meanCost": 0.639
+          "meanCost": 0.644
         },
         "without": {
           "passed": 0,
@@ -899,6 +899,18 @@
           "passed": 0,
           "trials": 3,
           "meanCost": 0.109
+        }
+      },
+      "last-unit-runs-in-a-sub-agent-and-closes": {
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.612
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.211
         }
       }
     },
