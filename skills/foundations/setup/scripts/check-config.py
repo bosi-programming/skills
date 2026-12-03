@@ -228,7 +228,8 @@ for stage in sorted(json.loads(read(CATALOG) or "{}").get("stages", {})):
     check(f"stage-rules-short:{stage}", rules and len(section.split()) <= 75,
           f"{stage} ## Stage rules must stay under 75 words, it has {len(section.split())}")
 check("split-script-ships", SPLIT.exists() and "`$SKILL_DIR/scripts/split-config.py`" in skill, "setup must run $SKILL_DIR/scripts/split-config.py")
-LEGACY_OK = {SKILL_MD, CONFIG_MD, SPLIT, SKILL / "scripts" / "test_split_config.py", SKILL / "scripts" / "check-config.py"}
+LEGACY_OK = {SKILL_MD, CONFIG_MD, SPLIT, SKILL / "scripts" / "test_split_config.py", SKILL / "scripts" / "check-config.py",
+             SKILL / "evals" / "scenario-02.json"}
 legacy = sorted(path.relative_to(REPO).as_posix() for path in [*SKILLS.rglob("*.md"), *SKILLS.rglob("*.py"), *SKILLS.rglob("*.json"), AGENTS]
                 if path not in LEGACY_OK and re.search(r"bosi-skills\.md", read(path)))
 check("no-single-file-left", not legacy, f"still name .bosi-skills.md: {legacy}")
