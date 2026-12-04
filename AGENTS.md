@@ -6,8 +6,10 @@ Conventions for anything editing this repository.
 
 Always work on main. Never open a new branch. After finish a feature, bump the version, commit and push.
 
-Before a commit, lint the Python files with `uvx ruff check .`; its rules live
-in `ruff.toml`. It must pass.
+`.githooks/pre-commit` runs before each commit: `uvx ruff check .` (rules in
+`ruff.toml`), every skill checker, every Python test and
+`opencode/build-index.py`. Turn it on once per clone with
+`git config core.hooksPath .githooks`. A commit goes in only when it passes.
 
 The version is one number for the whole repository. A bump changes it in every
 entry of `.claude-plugin/marketplace.json`, in `.codex-plugin/plugin.json` and in

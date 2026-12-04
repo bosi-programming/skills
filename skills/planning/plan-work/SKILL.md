@@ -124,7 +124,8 @@ bodies.
 
 ### 3. Draft
 
-Fill each item from the B templates, with its C block. Mark each missing fact
+Fill each item from the B templates, with its C block. Open every body with
+the line Planned with `plan-work`. above `## What`. Mark each missing fact
 `[[gap Qn: what is missing]]` and add `Qn` to the questions. Run the checks,
 then the lint, and fix what they flag; what needs a source becomes a question
 naming the item and rule.
@@ -148,7 +149,9 @@ even on request.
 
 ### 5. Save
 
-Use the session's tracker tool and `plan-work.team` (empty: ask). Map
+Use the session's tracker tool and `plan-work.team` (empty: ask). Save every
+body with the line Planned with `plan-work`. under the attribution line, above
+`## What`. Map
 sub-issues, milestones and `blocked by` to what the tracker has, show that map
 in step 4, and ask when nothing fits. Save in this order:
 

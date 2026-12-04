@@ -30,7 +30,7 @@
         "scripts/check_plan.py",
         "scripts/test_check_plan.py"
       ],
-      "version": "b3e01176ebab"
+      "version": "11a4dd12fe2c"
     },
     {
       "name": "weekly-planning",

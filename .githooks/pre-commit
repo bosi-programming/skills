@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -u
+cd "$(git rev-parse --show-toplevel)"
+failed=0
+
+step() {
+  local name=$1; shift
+  if ! out=$("$@" 2>&1); then
+    echo "pre-commit: $name failed"
+    echo "$out" | grep -E "FAIL|Error|error|rror:" | head -20
+    failed=1
+  fi
+}
+
+step "ruff" uvx ruff check .
+step "check-checkers" python3 scripts/check-checkers.py
+for checker in $(git ls-files 'skills/*check-*.py' 'skills/*check_*.py'); do
+  case "$checker" in
+    */check-stage-spec.py|*/check_plan.py) continue ;;
+  esac
+  step "$checker" python3 "$checker"
+done
+for test in $(git ls-files 'scripts/test_*.py' 'evals/scripts/test_*.py' 'skills/*test_*.py' | grep -v /fixture/); do
+  step "$test" bash -c "cd '$(dirname "$test")' && python3 -m unittest '$(basename "$test" .py)'"
+done
+
+python3 opencode/build-index.py >/dev/null
+if ! git diff --quiet -- 'skills/*/index.json'; then
+  echo "pre-commit: skills/*/index.json was stale; it is rebuilt now, stage it and commit again"
+  failed=1
+fi
+
+exit $failed
