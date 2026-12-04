@@ -112,6 +112,18 @@
           "trials": 3,
           "meanCost": 0.243
         }
+      },
+      "runs-stages-and-stops-at-the-gate": {
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 1.88
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.204
+        }
       }
     },
     "better-code-review": {

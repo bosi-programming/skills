@@ -7,6 +7,7 @@
         "evals/scenario-01.json",
         "evals/scenario-02.json",
         "evals/scenario-03.json",
+        "evals/scenario-04.json",
         "references/catalog.json",
         "references/line-format.md",
         "references/lines/bug.json",
@@ -38,7 +39,7 @@
         "scripts/test_validate_line.py",
         "scripts/validate-line.py"
       ],
-      "version": "e68bd8e140c5"
+      "version": "3e5b90c7db9e"
     },
     {
       "name": "code",
