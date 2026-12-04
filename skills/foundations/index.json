@@ -53,7 +53,7 @@
         "scripts/split-config.py",
         "scripts/test_split_config.py"
       ],
-      "version": "5451edaf069c"
+      "version": "a5b2a924d067"
     },
     {
       "name": "summarize-llm-response",
@@ -584,7 +584,7 @@
         "evals/trigger.py",
         "evals/trigger_cases.json"
       ],
-      "version": "684d8e62af47"
+      "version": "251151d27b21"
     }
   ]
 }

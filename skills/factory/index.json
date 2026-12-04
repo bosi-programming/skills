@@ -228,13 +228,14 @@
         "evals/scenario-02.json",
         "evals/scenario-03.json",
         "evals/scenario-04.json",
+        "evals/scenario-05.json",
         "scripts/check-learnings.py",
         "scripts/check-no-pause.py",
         "scripts/check-review-evidence.py",
         "scripts/check-split-cooking.py",
         "scripts/check-ui-review.py"
       ],
-      "version": "19240b91ac65"
+      "version": "d74c2b5fdda3"
     },
     {
       "name": "refactor",

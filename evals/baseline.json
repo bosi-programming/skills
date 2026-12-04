@@ -912,6 +912,18 @@
           "trials": 3,
           "meanCost": 0.211
         }
+      },
+      "cooking-splits-tests-from-code": {
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 2.292
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.31
+        }
       }
     },
     "refactor": {

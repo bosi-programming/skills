@@ -238,10 +238,11 @@ def touched_settings(calls, sandbox):
 
 
 def final(lines):
+    last = {}
     for ev in events(lines):
         if ev.get("type") == "result":
-            return ev
-    return {}
+            last = ev
+    return last
 
 
 def run_one(item, arm, trial, model, out, timeout):

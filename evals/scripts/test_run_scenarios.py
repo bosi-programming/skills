@@ -11,6 +11,7 @@ from run_scenarios import (
     command,
     cost_summary,
     discover,
+    final,
     grade,
     install_skill,
     install_tree,
@@ -292,6 +293,12 @@ class Transcript(unittest.TestCase):
         self.assertTrue(touched_settings(calls, Path("/tmp/sb")))
         calls = tool_calls(self.lines({"command": "cat $HOME/.bosi-skills/work-summary.md"}))
         self.assertTrue(touched_settings(calls, Path("/tmp/sb")))
+
+    def test_final_is_the_last_result_event(self):
+        lines = [json.dumps({"type": "result", "result": "writers running"}),
+                 json.dumps({"type": "assistant", "message": {"content": []}}),
+                 json.dumps({"type": "result", "result": "relay stopped"})]
+        self.assertEqual(final(lines)["result"], "relay stopped")
 
     def test_settings_inside_the_sandbox_are_fine(self):
         calls = tool_calls(self.lines({"file_path": "/tmp/sb/.bosi-skills/x.md"}))
