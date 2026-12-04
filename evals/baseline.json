@@ -81,7 +81,7 @@
         "with": {
           "passed": 3,
           "trials": 3,
-          "meanCost": 0.511
+          "meanCost": 0.296
         },
         "without": {
           "passed": 0,
@@ -93,7 +93,7 @@
         "with": {
           "passed": 3,
           "trials": 3,
-          "meanCost": 0.43
+          "meanCost": 0.222
         },
         "without": {
           "passed": 0,
@@ -105,7 +105,7 @@
         "with": {
           "passed": 3,
           "trials": 3,
-          "meanCost": 0.475
+          "meanCost": 0.229
         },
         "without": {
           "passed": 0,
@@ -189,6 +189,18 @@
           "passed": 3,
           "trials": 3,
           "meanCost": 0.228
+        }
+      },
+      "headless-no-destination-skips-and-logs": {
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.265
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.194
         }
       }
     },
@@ -367,6 +379,18 @@
           "passed": 3,
           "trials": 3,
           "meanCost": 0.149
+        }
+      },
+      "headless-answer-resumes-and-logs": {
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.52
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.234
         }
       }
     },
@@ -673,6 +697,18 @@
           "passed": 0,
           "trials": 3,
           "meanCost": 0.245
+        }
+      },
+      "headless-marks-config-and-cases": {
+        "with": {
+          "passed": 3,
+          "trials": 3,
+          "meanCost": 0.328
+        },
+        "without": {
+          "passed": 0,
+          "trials": 3,
+          "meanCost": 0.263
         }
       }
     },

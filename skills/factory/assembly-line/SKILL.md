@@ -5,13 +5,13 @@ description: "Run the stages a ticket's line names, from its line comment or lin
 
 # Assembly Line
 
-Runs a ticket's line: the ordered stages its line comment names. It changes no stage's files. This session orchestrates; each stage runs in a sub-agent told to take every checkpoint's own recommendation, so this chat gets one line per stage, not a design question.
+Runs a ticket's line, the ordered stages its line comment names, without changing any stage's files. This session orchestrates; each stage runs in a sub-agent that takes every checkpoint's own recommendation, so this chat gets one line per stage.
 
 ## Input
 
 One or more ticket ids, and optionally `--auto` or `--no-auto`. Several tickets run one after another, in the order given: read and follow `./references/queue.md`. A parent with sub-issues is the work of `open-restaurant`.
 
-With neither flag, auto gates are on. Under `open-restaurant` the caller always passes one, and its choice wins. The mode holds for the whole run; a resume keeps it, read from the card's `## Decisions` line `line: auto gates on|off`, logged once when the run starts.
+With neither flag, auto gates are on; under `open-restaurant` the caller's flag wins. Log `line: auto gates on|off` to `## Decisions` once at the start; a resume reads the mode from there.
 
 ## Settings
 
@@ -29,11 +29,11 @@ Read the keys below as `../../foundations/setup/references/config.md` says: look
 
 An empty model keeps the model this session runs on.
 
-Project rules come from the body of `.bosi-skills/assembly-line.md`, its `## Guidance` and `## Learnings`, else from the body of `.bosi-skills/recipe-relay.md`. Paste them word for word under a `Project rules:` line at the end of every sub-agent prompt this skill writes, before any `Stage rules:`. A rule there beats a stage's default, never a stop condition in section 6.
+Project rules are the body of `.bosi-skills/assembly-line.md` (`## Guidance`, `## Learnings`), else of `.bosi-skills/recipe-relay.md`. Paste them word for word under a `Project rules:` line at the end of every sub-agent prompt, before any `Stage rules:`. They beat a stage's default, never a stop condition in section 6.
 
 ## 1. Read the line
 
-Read the line before any card exists. First the line file: the path `assembly-line.lineFile` names, with `{cardsDir}` and `{ticket}` filled in, holding the line's JSON object alone. Then, through the tracker tool, the ticket's line comment created last: the one whose json block parses to an object whose `"format"` is `assembly-line/1`. When both exist, the file wins. `./references/line-format.md` says what a line holds.
+Read the line before any card exists: the line file at `assembly-line.lineFile` (`{cardsDir}` and `{ticket}` filled in), else the ticket's latest line comment, the one whose json block has `"format"` `assembly-line/1`. The file wins when both exist. `./references/line-format.md` says what a line holds.
 
 Stop and write nothing, naming `plan-assembly-line`, when:
 
@@ -47,25 +47,25 @@ Write the line's JSON to `{scratch}/line.json` and validate it before any stage 
 python3 "$SKILL_DIR/scripts/validate-line.py" {scratch}/line.json
 ```
 
-When the output of `$SKILL_DIR/scripts/validate-line.py` has `"valid"` false, stop, write nothing, name each error's `stage` and `rule` (for a stage that lacks what it takes, the missing stage), and point the user to `plan-assembly-line`. When the line has `from`, use the validator's `"line"`, the expanded line, from here on, and check the `{"group": "sub-issues"}` stop on it.
+When `$SKILL_DIR/scripts/validate-line.py` returns `"valid"` false, stop, write nothing, name each error's `stage` and `rule` (or the missing stage), and point to `plan-assembly-line`. For a line with `from`, use the validator's expanded `"line"` from here on and check the `{"group": "sub-issues"}` stop on it.
 
-Work out `kind` once, from the block the ticket's body carries: `## Bug report` is `Bug`; `## Why this shape` or `## Removes` is `Enablement`; `## Design deliverable` is `Design`; `## Before → after` is `Feature`; none of them is `null`.
+Set `kind` once from the ticket body: `## Bug report` is `Bug`; `## Why this shape` or `## Removes` is `Enablement`; `## Design deliverable` is `Design`; `## Before → after` is `Feature`; none is `null`.
 
 ## 2. Find or make the card
 
-Follow `../feature-recipe/phases/phase-0-start.md` in this session, only up to the point it has a card, as an interactive invocation: take the task from what the user already said, don't write `runMode` to the card, and ignore its routing. Log the link to the line comment, or the path of the line file, to `## Decisions`, prefixed `line:`.
+Follow `../feature-recipe/phases/phase-0-start.md` in this session only until it has a card, as an interactive invocation: take the task from what the user said, don't write `runMode`, ignore its routing. Log the line comment's link, or the line file's path, to `## Decisions` as `line:`.
 
 ## 3. Run each stage
 
-A step is one top-level item of the line: a stage name, a stage object (its `with` keys go into the prompt), or a parallel group. Run the steps one at a time.
+A step is one top-level item of the line: a stage name, a stage object (its `with` keys go into the prompt), or a parallel group. Run steps one at a time.
 
-Each stage runs in its own `general-purpose` sub-agent with full tool access, given the _Stage prompt_ below. `judge`, `ui-review`, `security-review` and `review-fix` run in this session instead, because they spawn their own sub-agents; hand each of them their own `Stage rules:` to paste into every sub-agent prompt they write.
+Each stage runs in its own `general-purpose` sub-agent with the _Stage prompt_ below. `judge`, `ui-review`, `security-review` and `review-fix` run in this session instead, since they spawn their own sub-agents; hand each their own `Stage rules:` to paste into every sub-agent prompt they write.
 
-Models: `assembly-line.codingModel` for test writers, code writers and the fix agent; `assembly-line.routineModel` for `prepare-pr` and `code-docs`. Hand both to `review-fix`, in place of the `recipe-relay` model keys, and `assembly-line.uiReviewerModel` to `ui-review`.
+Models: `assembly-line.codingModel` for writers and the fix agent; `assembly-line.routineModel` for `prepare-pr` and `code-docs`. Hand both to `review-fix` in place of the `recipe-relay` keys, and `assembly-line.uiReviewerModel` to `ui-review`.
 
-`prepare-pr` opens the PR ready for review, never as a draft, overriding its draft rule for deferred CI checks and its Headless rule that opens drafts. Tell it to skip its own review step, since `review-fix` reviews the diff; to skip its section 5, so it returns once the PR is open; and to move the task, in the tracker the card came from, to `assembly-line.reviewState` once the PR is open.
+`prepare-pr` opens the PR ready for review, never as a draft, whatever its own draft rules say. Tell it to skip its own review step (`review-fix` reviews the diff), to skip its section 5 so it returns once the PR is open, and then to move the task to `assembly-line.reviewState` in the tracker the card came from.
 
-A `{"parallel": ["test", "code"]}` group follows _Cooking in parallel_ below. Any other parallel group starts every branch at once and ends when all end.
+A `{"parallel": ["test", "code"]}` group follows _Cooking in parallel_. Any other parallel group starts every branch at once and ends when all end.
 
 ### Stage prompt
 
@@ -74,55 +74,55 @@ A `{"parallel": ["test", "code"]}` group follows _Cooking in parallel_ below. An
 > When a step follows this one, add the line `Next stage: <stage>` as its own line at the end of this prompt, after `Auto gates: on` and before `Project rules:`, naming the next step's stage (a parallel group's stages joined by `, `). `code-docs` reads it to leave `status` and `runStatus` to the stage that ends the line. The last step gets no such line.
 > Do not read `../feature-recipe/references/headless.md`: this prompt holds what you need from it. Stop and return control once the stage's closing section is written. Do not set `runMode` on the card. Never merge, delete work written on purpose, force-push, rewrite history, run an irreversible migration, or change credentials or production. At one of those, or at a question with no reasonable default, stop: write an entry to `## Open Questions` with an id, the question, the options and your recommendation; set `runStatus` to `needs-input` for a one-way door or `blocked` when something external must change; set `runQuestion` to the id; leave `runNext`, `phase` and `phasesCompleted` alone; and log the stop to `## Decisions`. Return at most 100 words on what got decided, and end the reply with `Verdict:` and the stage's verdict. The rest stays on the card.
 
-Before each stage, read its `.bosi-skills/<stage>.md` with `cat .bosi-skills/<stage>.md ~/.bosi-skills/<stage>.md 2>/dev/null` and take the body, its `## Guidance` and `## Learnings`. Paste it word for word under a `Stage rules:` line at the end of the stage's prompt, after `Project rules:`. In _Cooking in parallel_, the test writer gets the rules of `test`, and the code writer and the fix agent those of `code`. A stage rule beats the stage's default, never a stop condition in section 6; a project rule beats a stage rule.
+Before each stage, read `.bosi-skills/<stage>.md` with `cat .bosi-skills/<stage>.md ~/.bosi-skills/<stage>.md 2>/dev/null` and paste its body word for word under a `Stage rules:` line at the end of the prompt, after `Project rules:`. In _Cooking in parallel_, the test writer gets `test`'s rules; the code writer and the fix agent get `code`'s. A stage rule beats the stage's default, never a stop condition in section 6; a project rule beats a stage rule.
 
 ### Cooking in parallel
 
-Tests and code get written at the same time, by agents that cannot see each other's work. Run these steps every time a `test` and `code` group comes up, even when the task touches one repo. Each test writer, code writer and fix agent runs on `assembly-line.codingModel`.
+Tests and code get written at once, by agents that cannot see each other's work. Run these steps every time a `test` and `code` group comes up, even for one repo, each agent on `assembly-line.codingModel`.
 
-1. **Interfaces.** Section 4 of `plan-code` writes `## Interfaces` to the card before either writer starts: for each repo the plan touches, the public names, their signatures and their files. Both writers code to that section and nothing else. A plan too vague to name them stops the run with `runStatus: needs-input`. A card resumed at Cooking with no such section gets one sub-agent that runs that section of `plan-code`.
-2. **Writers.** Before spawning any writer, log each repo's `HEAD` to `## Decisions` as `line: parallel base <repo> <sha>`; a resume reads it there. For each repo, spawn its test writer and its code writer at once, both on the same branch and worktree: the repo's own checkout, on `{branch}`. Start every pair before waiting on any. Each writer commits only its own files, with `git commit -- <paths>`, and retries a commit that hits `index.lock`.
-   - The **test writer** loads `test` (`../test/SKILL.md`) with the stage prompt, limited to its repo. It reads the Acceptance Criteria, Testing Strategy, `## TDD Test Mapping` and `## Interfaces`, and opens no file the code writer touches. It writes the tests, runs them and confirms they fail; an import error for a name that does not exist yet counts as a fail. It commits and marks each case written in `## TDD Test Mapping`. A test that already passes stays in and gets logged to `## Decisions` as `line:`, with its name. It stops after `test`'s section 3. Its reply lists each test file as one `Test: <path> — <command>` line, the command running that file alone and printing TAP where the runner can (`node --test --test-reporter=tap <file>`). A test that must hold without the code, such as a regression case on an existing name, goes in a file that does not import the new names.
-   - The **code writer** loads `code` (`../code/SKILL.md`) with the stage prompt, limited to its repo, as its _Beside test_ section says. It reads the Solution, Implementation Plan, Config changes and `## Interfaces`, and opens no test file. It writes the code and commits, without adding tests, holding to `code`'s standards and plan-drift rules, minus the step that runs the tests.
-3. **Prove red.** Once both writers return, prove each new test fails without the code. For each repo, write `{scratch}/<ticket>/prove-red-<repo>.json` with `repo`, `base` (the `line: parallel base` sha), `tests` (the `path` and `command` of each `Test:` line) and `exclude` (tracked paths that are not code, such as the work card), then run `prove-red.py`:
+1. **Interfaces.** `plan-code`'s section 4 writes `## Interfaces` before either writer starts: per repo, the public names, signatures and files. Both writers code to that section alone. A plan too vague to name them stops the run with `runStatus: needs-input`. A card resumed at Cooking without the section gets one sub-agent that runs that section of `plan-code`.
+2. **Writers.** First log each repo's `HEAD` to `## Decisions` as `line: parallel base <repo> <sha>`. For each repo, spawn its test writer and its code writer at once, both on the same branch and worktree: the repo's own checkout, on `{branch}`. Start every pair before waiting on any. Each writer commits only its own files with `git commit -- <paths>`, retrying on `index.lock`.
+   - The **test writer** loads `test` (`../test/SKILL.md`) with the stage prompt, limited to its repo. It reads the Acceptance Criteria, Testing Strategy, `## TDD Test Mapping` and `## Interfaces`, and opens no file the code writer touches. It writes the tests and confirms they fail (an import error for a name not yet written counts), commits, and marks each case written. A test that already passes stays in, logged to `## Decisions` as `line:` with its name. It stops after `test`'s section 3. Its reply gives one `Test: <path> — <command>` line per test file, the command running that file alone and printing TAP where it can (`node --test --test-reporter=tap <file>`). A test that must hold without the code, such as a regression case on an existing name, goes in a file that does not import the new names.
+   - The **code writer** loads `code` (`../code/SKILL.md`) with the stage prompt, limited to its repo, as its _Beside test_ section says. It reads the Solution, Implementation Plan, Config changes and `## Interfaces`, opens no test file, and writes and commits the code without tests, under `code`'s standards and plan-drift rules, minus running the tests.
+3. **Prove red.** Once both writers return, prove each new test fails without the code. Per repo, write `{scratch}/<ticket>/prove-red-<repo>.json` with `repo`, `base` (the `line: parallel base` sha), `tests` (`path` and `command` of each `Test:` line) and `exclude` (tracked non-code paths, such as the card), then run `prove-red.py`:
 
    ```bash
    python3 "$SKILL_DIR/scripts/prove-red.py" "{scratch}/<ticket>/prove-red-<repo>.json"
    ```
 
-   Its report gives each test file a `verdict` (`red` or `weak`), its TAP results and a `weak` list. Log to `## Decisions`:
-   - `line: red <path> — <n> of <m> fail without the code`, or `line: red <path> — fails without the code` when the file prints no TAP.
-   - `line: weak <entry> passes without the code`, one for each `weak` entry. A weak test stays in, and the fix and taste agent is not told to change it. A file whose import fails reports as one red test, so a weak test hides in a file that imports a new name.
-   - On exit 2 the script touched nothing: log `line: prove red skipped <repo>: <error>` and go on.
-   - On exit 1 a code path still differs from `HEAD`: write an `## Open Questions` entry naming the paths, set `runStatus: blocked`, and stop the line.
-4. **Fix and taste.** The `code` that follows the group is the fix and taste agent: one sub-agent loads `code` (`../code/SKILL.md`) again with the stage prompt, tests and code already on `{branch}`. It starts at step 2 of `code`'s section 2: run the tests and make the red ones pass by fixing the code, not the test, unless the test contradicts `## Interfaces` or the Acceptance Criteria. Then it runs the rest of `code`, skipping `code`'s section 5, since `review-fix` runs the one review after `prepare-pr`. `code` runs every project check itself, and those checks stay its hard gate.
+   It reports each test file's `verdict` (`red` or `weak`), its TAP results and a `weak` list. Log to `## Decisions`:
+   - `line: red <path> — <n> of <m> fail without the code`, or `line: red <path> — fails without the code` without TAP.
+   - `line: weak <entry> passes without the code` per `weak` entry. A weak test stays in, and nobody tells the fix agent to change it. A file whose import fails counts as one red test, so a weak test hides in a file that imports a new name.
+   - Exit 2 touched nothing: log `line: prove red skipped <repo>: <error>` and go on.
+   - Exit 1 means a code path still differs from `HEAD`: write an `## Open Questions` entry naming the paths, set `runStatus: blocked`, and stop.
+4. **Fix and taste.** The `code` after the group is the fix and taste agent: one sub-agent loads `code` (`../code/SKILL.md`) again with the stage prompt, on `{branch}`. It starts at step 2 of `code`'s section 2: make the red tests pass by fixing the code, not the test, unless the test contradicts `## Interfaces` or the Acceptance Criteria. Then it runs the rest of `code`, skipping `code`'s section 5 (`review-fix` reviews after `prepare-pr`). `code`'s project checks stay its hard gate.
 
 ### UI review
 
 Load, read completely and execute `../../quality/ui-review/SKILL.md` on the card in this session, handing it the project rules and the model `assembly-line.uiReviewerModel` names.
 
-Tell the latest `code` before it to screenshot into `{scratch}/ui-review/` once its checks pass: it clears the folder, brings the change up the way the project already does, screenshots every state of the changed surface the Acceptance Criteria name, then stops what it brought up. When it cannot bring the surface up, its summary says `none: <reason>`: the verdict is `inconclusive`, no reviewer starts, the reason goes on the card as `line:`, and the run moves on.
+Tell the latest `code` before it to screenshot into `{scratch}/ui-review/` once its checks pass: clear the folder, bring the change up the way the project does, screenshot every state the Acceptance Criteria name, then stop what it started. If it cannot, its summary says `none: <reason>`: the verdict is `inconclusive`, no reviewer starts, the reason goes on the card as `line:`, and the run moves on.
 
 ### Review and fix
 
-When `prepare-pr` returns with a PR open, run `review-fix` at once, whatever the card's `status` or `runStatus`; do not wait for `code-docs` or for `runStatus: terminal`. If the run stopped on `blocked` or `needs-input`, skip it.
+When `prepare-pr` returns with a PR open, run `review-fix` at once, whatever the card's `status` or `runStatus`, without waiting for `code-docs`. Skip it if the run stopped on `blocked` or `needs-input`.
 
 Load, read completely and execute `../../quality/review-fix/SKILL.md` on the card in this session, handing it the project rules, `assembly-line.codingModel` for its fix sub-agent and `assembly-line.routineModel` for its review sub-agent.
 
-Once `review-fix` returns, one sub-agent on `assembly-line.codingModel` waits for CI on the PR and fixes it as `prepare-pr`'s section 5 says (`../prepare-pr/SKILL.md`), taking each fix without asking and promoting nothing. The next step starts once CI is green or the sub-agent stops on a fix that needs a person.
+Then one sub-agent on `assembly-line.codingModel` waits for CI and fixes it as `prepare-pr`'s section 5 says (`../prepare-pr/SKILL.md`), without asking and promoting nothing. The next step starts once CI is green or the fix needs a person.
 
 ### Gates
 
-With auto gates on, follow _Auto gates_ below. With them off, a stage with `gate: human` in the catalog (`merge`, `research` and `design-gate`) runs up to its gate in a sub-agent, which stops at `runStatus: gate`. The run writes the question to `## Open Questions`, posts it in chat, and stops. Resumed with the person's approval, the gate stage runs in this session. For `merge`, use `assembly-line.doneState` in place of `open-restaurant.doneState`: it moves the ticket there once the merge lands. Approval of `research` resumes it with verdict `approved`, and the line ends there. Approval of `design-gate` resumes it with verdict `approved`, and the line continues. A request for changes resumes it with verdict `changes`, and the line goes back to the latest `plan-code`.
+With auto gates on, follow _Auto gates_. With them off, a `gate: human` stage in the catalog (`merge`, `research`, `design-gate`) runs to its gate in a sub-agent, which stops at `runStatus: gate`; write the question to `## Open Questions`, post it in chat, and stop. On approval, the gate stage resumes in this session: `merge` uses `assembly-line.doneState` in place of `open-restaurant.doneState`; `research` gets verdict `approved` and the line ends; `design-gate` gets `approved` and the line goes on. A request for changes resumes it with verdict `changes`, and the line goes back to the latest `plan-code`.
 
 When a run resumes after a gate or a `needs-input` stop, log the person's answer word for word as `line: gate answer <stage>: <answer>` to `## Decisions` before the stage resumes.
 
 ### Auto gates
 
-With auto gates on, each gate takes its own recommendation and the line goes on; under `open-restaurant` the caller's choice wins. Log each one as `line: auto-gate: <stage> <gate> took <choice>`.
+Each gate takes its own recommendation and the line goes on; under `open-restaurant` the caller's choice wins. Log each as `line: auto-gate: <stage> <gate> took <choice>`.
 
-- `design-gate`, `research` and `qa` run in their sub-agent, told `Auto gates: on`, and return a verdict, never `runStatus: gate`. `design-gate` returns `approved` and the line continues; `research` returns `approved` and the line ends; `qa` takes its `qa1` recommendation.
-- `merge` runs its steps up to its gate in a sub-agent told `Auto gates: on`, since the stage prompt forbids merging. When its `## Auto gates` section clears the PRs, run the merge in this session, with `assembly-line.doneState` in place of `open-restaurant.doneState`; otherwise stop at the gate as with auto gates off.
+- `design-gate`, `research` and `qa` run in their sub-agent, told `Auto gates: on`, and return a verdict, never `runStatus: gate`: `design-gate` `approved` goes on, `research` `approved` ends the line, `qa` takes its `qa1` recommendation.
+- `merge` runs to its gate in a sub-agent told `Auto gates: on` (the stage prompt forbids merging). When its `## Auto gates` section clears the PRs, run the merge in this session with `assembly-line.doneState` in place of `open-restaurant.doneState`; otherwise stop at the gate.
 - A failed merge stops at the gate, with the merged, failed and pending lists. Never retry it.
 - An unfinished park in `open-restaurant`, `blocked` and `needs-input` still stop the run.
 
@@ -134,30 +134,21 @@ Once the entry's `limit` is used up, its `past` decides: `needs-input` stops the
 
 ## 5. Move to the next stage
 
-When a step returns, log `line: step <n>/<total> <stage> <verdict>` to `## Decisions`, keep `runNext` on the stage in flight so Phase 0 can resume it, and start the next step without waiting for a reply, whatever the stage's own file recommends at its end. Post one line per stage to the user: what it produced and which stage starts next.
+When a step returns, log `line: step <n>/<total> <stage> <verdict>` to `## Decisions`, keep `runNext` on the stage in flight so Phase 0 can resume it, and start the next step without waiting, whatever the stage's file recommends. Post the user one line per stage: what it produced and what starts next.
 
-This session is the only writer of `line: step` and `line: return` lines. It writes one `line: step` line per step run, a go-back rerun included, after the step returns. A step that stops the run gets that one line, and not again when the stop is reported.
+This session is the only writer of `line: step` and `line: return` lines: one `line: step` line per step run, go-back reruns included, after it returns, and not again when a stop is reported.
 
-After each step, apply the signals the stages raised. Write the line in use to `{scratch}/line.json` (a `from` line as it is) and run `$SKILL_DIR/scripts/apply-signals.py` with `--done` set to the number of steps run: `python3 "$SKILL_DIR/scripts/apply-signals.py" <card> {scratch}/line.json --done <steps run>`. It reads `## Signals` on the card and applies the matching rows of `./references/signals.json` to the steps not yet run. A row is the approval: ask no approval. For each entry in `"applied"`, post a line comment on the ticket (a `## Assembly line` heading, a sentence naming the signal, the stage that raised it, its evidence and the stage added or removed, then the changed line's JSON in `stages` form), log a `line: signal` entry, `line: signal <signal> <raisedBy> -> <change> <stage> (<comment link>)`, to `## Decisions`, and run the rest from the report's `"line"`. When the run took its line from the line file, rewrite the line file with the changed line in `stages` form instead of posting a comment, and log its path in place of the comment link. For each entry in `"rejected"`, log `line: signal <signal> <raisedBy> rejected: <stage> <rule>` for each of its errors and keep the line. A resume reads the line file when it exists, else the line comment created last.
+After each step, apply the signals the stages raised: write the line in use to `{scratch}/line.json` (a `from` line as it is) and run `python3 "$SKILL_DIR/scripts/apply-signals.py" <card> {scratch}/line.json --done <steps run>`, with `--done` the number of steps run. `$SKILL_DIR/scripts/apply-signals.py` applies the rows of `./references/signals.json` that match the card's `## Signals` to the steps not yet run. A row is the approval: ask no approval. For each `"applied"` entry, post a line comment on the ticket (a `## Assembly line` heading, one sentence naming the signal, the stage that raised it, its evidence and the stage added or removed, then the changed line's JSON in `stages` form), log a `line: signal` entry, `line: signal <signal> <raisedBy> -> <change> <stage> (<comment link>)`, to `## Decisions`, and run the rest from the report's `"line"`. A line from the line file gets the file rewritten in `stages` form instead of a comment, and its path in place of the link. For each `"rejected"` entry, log `line: signal <signal> <raisedBy> rejected: <stage> <rule>` per error and keep the line. A resume reads the line file when it exists, else the latest line comment.
 
 ### Run log
 
-Note `startedAt` before each stage starts and `endedAt` when it returns, both from `date -u +%Y-%m-%dT%H:%M:%SZ`. After every stage run, before applying signals, append one line with `$SKILL_DIR/scripts/run-log.py` to the file `assembly-line.runLog` names. Go-back reruns and each parallel branch count as a stage run.
+Note `startedAt` and `endedAt` around each stage with `date -u +%Y-%m-%dT%H:%M:%SZ`. After every stage run (go-back reruns and parallel branches included), before applying signals, append one line with `$SKILL_DIR/scripts/run-log.py` to `assembly-line.runLog`.
 
 ```bash
 python3 "$SKILL_DIR/scripts/run-log.py" append --log <assembly-line.runLog> --ticket <id> --kind <kind> --line <from> --stage <stage> --started-at <iso> --ended-at <iso> --verdict <verdict> --loops <n> --tokens <n> --changed-by <signal>
 ```
 
-Leave out a flag whose value is `null` or the default.
-
-- `--log` is `assembly-line.runLog`.
-- `--kind` is the `kind` from section 1; `--line` is the line's `from` name, `null` for a line written out in `stages`.
-- `--loops` (`loops`): how many times this stage already ran in this run, `0` on its first run.
-- `--tokens` (`tokens`): the harness total for the stage's sub-agent; always left out for `judge`, `ui-review`, `security-review` and `review-fix`, which run in this session.
-- `--changed-by` (`changedBy`): the signal name from an `apply-signals.py` `"applied"` add entry for that stage.
-- `--verdict` is the stage's `Verdict:`, or its `runStatus` (`blocked`, `needs-input`, `gate`) when it stops without one.
-
-A failed append (exit 1 or 2) is logged to `## Decisions` as `line: run-log failed <stage>: <error>`, and the run goes on.
+Leave out a flag whose value is `null` or the default. `--log` is `assembly-line.runLog`; `--kind` is section 1's `kind`; `--line` is the line's `from` name, `null` for a `stages` line; `--loops` (`loops`) counts this stage's earlier runs; `--tokens` (`tokens`) is the sub-agent's harness total, left out for `judge`, `ui-review`, `security-review` and `review-fix`, which run in this session; `--changed-by` (`changedBy`) names the `"applied"` add signal for that stage; `--verdict` is the stage's `Verdict:`, or its `runStatus` when it stops without one. A failed append is logged as `line: run-log failed <stage>: <error>`, and the run goes on.
 
 ### Line board
 
@@ -167,9 +158,7 @@ After each run log append, run `$SKILL_DIR/scripts/board.py`. It writes nothing.
 python3 "$SKILL_DIR/scripts/board.py" --cards <feature-recipe.cardsDir> --log <assembly-line.runLog>
 ```
 
-- `--cards` is `feature-recipe.cardsDir` and `--log` is `assembly-line.runLog`; leave a flag out for its default.
-- It prints a ticket table of every running card, a stage table and a `Bottleneck:` line. When the ticket table lists more than one ticket, that step's report line names the command.
-- A failed board (exit 1 or 2) is logged to `## Decisions` as `line: board failed: <error>`, and the run goes on.
+`--cards` is `feature-recipe.cardsDir` and `--log` is `assembly-line.runLog`; leave a flag out for its default. It prints a ticket table, a stage table and a `Bottleneck:` line; with more than one ticket, that step's report line names the command. A failed board is logged as `line: board failed: <error>`, and the run goes on.
 
 ## 6. Stop conditions
 
@@ -179,7 +168,7 @@ Stop only at the line's end (`runStatus: terminal`), at a gate (`runStatus: gate
 
 While the run goes on, handle a stalled stage as `./references/stalls.md` says, with the prefix `line:`.
 
-At every stop, before the chat report, end every sub-agent and background shell this line started (`TaskStop` in Claude Code), a dev server brought up for screenshots included, and any process still running on a port or pid it noted. Leave alone what it did not start. Log `line: closed down <n> agents, <n> shells` to `## Decisions`, naming anything that would not stop, and put it in the chat report.
+At every stop, before the chat report, end every sub-agent and background shell this line started (`TaskStop` in Claude Code), dev servers for screenshots included, and any process on a port or pid it noted; leave alone what it did not start. Log `line: closed down <n> agents, <n> shells` to `## Decisions`, naming anything that would not stop, and put it in the report.
 
 ## 8. Learnings
 
@@ -189,4 +178,4 @@ After section 7, read `## Decisions` from after the last `line: learnings checke
 - each `line: gate answer` line: a person who corrected or redirected a stage;
 - a stage that stopped `blocked` or `needs-input` for a reason a rule would have prevented.
 
-A learning is a rule that would have prevented one of these. Write each to `## Learnings` of the `.bosi-skills/` file of the skill whose behaviour it changes, as `## Writing a learning` in `../../foundations/setup/references/config.md` says. Log `line: learning <file> <rule>` to `## Decisions` for each, and name each in the report. Then log `line: learnings checked`, even when it writes nothing. In a queue, run this per ticket.
+A learning is a rule that would have prevented one. Write each to `## Learnings` of the `.bosi-skills/` file of the skill it changes, as `## Writing a learning` in `../../foundations/setup/references/config.md` says, log `line: learning <file> <rule>` and name it in the report. Then log `line: learnings checked`, even when nothing was written. In a queue, run this per ticket.

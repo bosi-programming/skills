@@ -38,7 +38,7 @@
         "scripts/test_validate_line.py",
         "scripts/validate-line.py"
       ],
-      "version": "5f9293201efe"
+      "version": "e68bd8e140c5"
     },
     {
       "name": "code",
@@ -57,10 +57,11 @@
         "SKILL.md",
         "evals/scenario-01.json",
         "evals/scenario-02.json",
+        "evals/scenario-03.json",
         "scripts/check-code-docs.py",
         "stage.json"
       ],
-      "version": "f81acb97f497"
+      "version": "eef84b685328"
     },
     {
       "name": "contract",
@@ -106,6 +107,7 @@
         "evals/scenario-01.json",
         "evals/scenario-02.json",
         "evals/scenario-03.json",
+        "evals/scenario-04.json",
         "phases/phase-0-start.md",
         "references/headless.md",
         "references/recipe-card-template.md",
@@ -114,7 +116,7 @@
         "scripts/check-pr-screenshots.py",
         "scripts/check-tasting-evidence.py"
       ],
-      "version": "e964be972d8e"
+      "version": "3ea8f3b08db4"
     },
     {
       "name": "follow-ups",
@@ -180,10 +182,11 @@
         "evals/scenario-01.json",
         "evals/scenario-02.json",
         "evals/scenario-03.json",
+        "evals/scenario-04.json",
         "scripts/check-plan-code.py",
         "stage.json"
       ],
-      "version": "a9d3adae1bc0"
+      "version": "35b654824699"
     },
     {
       "name": "prepare-pr",
