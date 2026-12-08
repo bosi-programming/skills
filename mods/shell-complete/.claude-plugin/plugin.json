@@ -1,0 +1,5 @@
+{
+  "name": "shell-complete",
+  "version": "5.17.0",
+  "description": "Tab completion for commands, subcommands, flags and paths in the `!` shell mode, from bash and bash-completion."
+}
