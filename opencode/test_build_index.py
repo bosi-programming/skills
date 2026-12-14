@@ -1,4 +1,5 @@
 import importlib.util
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -36,6 +37,16 @@ class FilesOf(unittest.TestCase):
             before = build_index.version_of(skill)
             add_cache(skill)
             self.assertEqual(build_index.version_of(skill), before)
+
+
+class FilesOfGitTree(unittest.TestCase):
+    def test_skips_untracked_files(self):
+        with tempfile.TemporaryDirectory() as root:
+            skill = make_skill(root)
+            subprocess.run(["git", "init", "-q", root], check=True)
+            subprocess.run(["git", "-C", root, "add", "."], check=True)
+            (skill / "scripts" / "local-run.json").write_text("{}\n")
+            self.assertEqual(build_index.files_of(skill), ["SKILL.md", "scripts/check.py"])
 
 
 class IndexPerPlugin(unittest.TestCase):

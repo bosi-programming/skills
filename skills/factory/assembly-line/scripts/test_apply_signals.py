@@ -233,6 +233,22 @@ class ApplySignals(unittest.TestCase):
         self.assertEqual(second["line"], first["line"])
         self.assertEqual([entry["reason"] for entry in second["skipped"]], ["already-run"])
 
+    def test_add_of_a_stage_run_in_a_parallel_block_is_skipped(self):
+        rows = [{"signal": "s", "raisedBy": "code", "add": "test", "where": "after refactor"}]
+        line = line_of(FEATURE)
+        report = self.apply("s — code — x", line, 4, self.catalog_with(rows))
+        self.assertFalse(report["changed"])
+        self.assertEqual(report["line"], line)
+        self.assertEqual([entry["reason"] for entry in report["skipped"]], ["already-run"])
+
+    def test_add_of_a_stage_both_run_and_ahead_is_skipped_as_run(self):
+        rows = [{"signal": "s", "raisedBy": "code", "add": "refactor", "where": "after ui-review"}]
+        line = line_of(FEATURE)
+        report = self.apply("s — code — x", line, 6, self.catalog_with(rows))
+        self.assertFalse(report["changed"])
+        self.assertEqual(report["line"], line)
+        self.assertEqual([entry["reason"] for entry in report["skipped"]], ["already-run"])
+
     def test_schema_change_from_code_is_skipped(self):
         report = self.apply("schema-change — code — x", line_of(FEATURE), 3)
         self.assertFalse(report["changed"])

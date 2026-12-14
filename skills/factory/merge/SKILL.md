@@ -95,15 +95,17 @@ The stage is on only when its prompt holds the line `Auto gates: on`. With no
 such line it is off, and sections 2 and 3 run as written.
 
 When on, section 2 takes the recommendation instead of stopping. It approves
-when every PR not yet merged passes all three tests, and a fourth when the
-line ran a `proof` stage:
+when every PR not yet merged passes all three tests below, and the fourth
+when the line ran a `proof` stage:
 
 - `gh pr checks` on each PR shows every check passing, none pending or failing;
 - `gh pr view <pr> --json reviewDecision` is not `CHANGES_REQUESTED`;
 - section 1 found no unresolved thread;
-- with a `proof` verdict in `## Decisions`: that verdict is `done`, and the
-  PR's latest `## Proof` comment marks no criterion it owns as not met. A
-  criterion out of QA scope or still pending does not fail the test.
+- when `## Decisions` holds a `step <n>/<total> proof <verdict>` line, from
+  `line:` or `restaurant:`: the latest such line reads `done`, and the PR's
+  latest `## Proof` comment gives no criterion it owns as `fail`, or as
+  `inconclusive` or `not proved` inside QA scope. A manual criterion still
+  pending or one out of QA scope does not fail the test.
 
 Log `<prefix> auto-gate: merge gate took approve` to `## Decisions` (an `auto-gate:` line), then go on
 to section 3. When any PR fails a test, take no recommendation: stop at the

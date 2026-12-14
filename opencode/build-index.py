@@ -13,6 +13,7 @@ longer matches the tree, and prints which skills drifted.
 
 import hashlib
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -32,10 +33,22 @@ def plugin_dirs(root):
     return sorted((d for d in root.iterdir() if d.is_dir() and skill_dirs(d)), key=lambda d: d.name)
 
 
+def tracked_files(directory):
+    """Files git tracks under the directory, or None outside a git tree."""
+    run = subprocess.run(["git", "-C", str(directory), "ls-files", "--cached", "-z", "--", "."],
+                         capture_output=True, text=True)
+    if run.returncode != 0:
+        return None
+    return [directory / name for name in run.stdout.split("\0") if name]
+
+
 def files_of(directory):
     """Every file the skill carries, SKILL.md first, then paths in name order."""
+    found = tracked_files(directory)
+    if found is None:
+        found = directory.rglob("*")
     relative = sorted(p.relative_to(directory).as_posix()
-                      for p in directory.rglob("*")
+                      for p in found
                       if p.is_file() and "__pycache__" not in p.relative_to(directory).parts)
     return [SKILL_MD] + [path for path in relative if path != SKILL_MD]
 

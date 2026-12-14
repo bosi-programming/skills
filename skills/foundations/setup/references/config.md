@@ -201,10 +201,10 @@ what a stage did. A guess about what might help is not a learning.
    `~/.bosi-skills/` when it holds for every project. Make the file and the
    folder when they are missing, with only `## Guidance` and `## Learnings`.
 3. **Read first.** Read the file's `## Guidance` and `## Learnings`. When an
-   entry already says the same, write nothing, but the failure happened
-   anyway: name it in the run's report as a learning that did not work, and
-   propose moving it to `## Guidance` or turning it into a skill fix. When the new rule contradicts a
-   learning, replace that line. When it contradicts `## Guidance`, write
+   entry already says the same, write nothing. The failure came back anyway,
+   so name the entry in the run's report as a learning that did not work, and
+   propose moving it to `## Guidance` or turning it into a skill fix. When the
+   new rule contradicts a learning, replace that line. When it contradicts `## Guidance`, write
    nothing and name the conflict in the run's report: a person settles it.
 4. **Write one line** at the end of `## Learnings`:
    `- YYYY-MM-DD: <the rule, one sentence, as an order>. (<ticket>, <stage>)`.

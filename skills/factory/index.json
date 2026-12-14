@@ -39,7 +39,7 @@
         "scripts/test_validate_line.py",
         "scripts/validate-line.py"
       ],
-      "version": "44f04cde0c2a"
+      "version": "7b58f11c454a"
     },
     {
       "name": "code",
@@ -163,7 +163,7 @@
         "scripts/check-merge.py",
         "stage.json"
       ],
-      "version": "c6530c4ad6ca"
+      "version": "a18d52fad580"
     },
     {
       "name": "open-restaurant",
@@ -239,7 +239,7 @@
         "scripts/check-split-cooking.py",
         "scripts/check-ui-review.py"
       ],
-      "version": "d74c2b5fdda3"
+      "version": "a14060180359"
     },
     {
       "name": "refactor",

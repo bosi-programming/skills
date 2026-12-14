@@ -247,3 +247,7 @@ line per learning, never the frontmatter or `## Guidance`. Log
 `relay: learning <file> <rule>` to `## Decisions` for each, and name each in
 the report. Then log `relay: learnings checked`, even when it writes nothing,
 so a resumed run does not read the same lines again.
+
+End the report with one line, **Next for the factory**: the one learning or
+skill fix from this run that would have saved the most, or `none` when the run
+found nothing. One item, not a plan.
