@@ -188,18 +188,27 @@ factory skills write one when a run shows it: a stage that failed or went back
 for a reason a rule would have prevented, or a person at a gate who corrected
 what a stage did. A guess about what might help is not a learning.
 
-1. **Pick the file.** The learning goes in `.bosi-skills/<skill>.md` of the
+1. **Sort the cause.** When the cause is a preference of this person or
+   project, such as a folder, a tone or a team rule, write a learning as the
+   steps below say. When it is a defect in the skill's own text or bundled
+   script, one that would hit anyone who runs it, write no learning: put a
+   **skill fix** in the run's report, under `Skill fixes` after the learnings,
+   naming the file, what is wrong and the change you would make. The person
+   decides whether to open an issue or make the change.
+2. **Pick the file.** The learning goes in `.bosi-skills/<skill>.md` of the
    skill whose behaviour it changes, not of the skill that noticed it. It goes
    in the current folder's file when it holds for this project only, and in
    `~/.bosi-skills/` when it holds for every project. Make the file and the
    folder when they are missing, with only `## Guidance` and `## Learnings`.
-2. **Read first.** Read the file's `## Guidance` and `## Learnings`. When an
-   entry already says the same, write nothing. When the new rule contradicts a
+3. **Read first.** Read the file's `## Guidance` and `## Learnings`. When an
+   entry already says the same, write nothing, but the failure happened
+   anyway: name it in the run's report as a learning that did not work, and
+   propose moving it to `## Guidance` or turning it into a skill fix. When the new rule contradicts a
    learning, replace that line. When it contradicts `## Guidance`, write
    nothing and name the conflict in the run's report: a person settles it.
-3. **Write one line** at the end of `## Learnings`:
+4. **Write one line** at the end of `## Learnings`:
    `- YYYY-MM-DD: <the rule, one sentence, as an order>. (<ticket>, <stage>)`.
    Name no secret, credential or customer data.
-4. **Touch nothing else.** Never change the frontmatter or `## Guidance`.
-5. **Report it.** Name each learning written, and its file, in the run's
+5. **Touch nothing else.** Never change the frontmatter or `## Guidance`.
+6. **Report it.** Name each learning written, and its file, in the run's
    report, so a person can move it to `## Guidance` or delete it.

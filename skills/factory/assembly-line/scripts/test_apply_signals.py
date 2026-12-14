@@ -226,6 +226,13 @@ class ApplySignals(unittest.TestCase):
         self.assertEqual(second["line"], first["line"])
         self.assertEqual([entry["reason"] for entry in second["skipped"]], ["already-on-line"])
 
+    def test_add_of_a_stage_already_run_is_skipped(self):
+        first = self.apply(SCHEMA_LINE, line_of(FEATURE), 3)
+        second = self.apply(SCHEMA_LINE, first["line"], 5)
+        self.assertFalse(second["changed"])
+        self.assertEqual(second["line"], first["line"])
+        self.assertEqual([entry["reason"] for entry in second["skipped"]], ["already-run"])
+
     def test_schema_change_from_code_is_skipped(self):
         report = self.apply("schema-change — code — x", line_of(FEATURE), 3)
         self.assertFalse(report["changed"])

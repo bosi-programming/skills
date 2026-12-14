@@ -68,7 +68,9 @@ gate.
 
 Stop for a human unless auto gates are on: set `runStatus: gate` and `gate: merge` where the
 card has the field, write the pending list to `## Merge`, and report the PRs.
-Approval is a person's answer in chat in the session that resumes it; without
+For each PR not yet merged, add one line to the report: the file that holds the
+core of the change, and what the tests and the proof covered, so the person
+starts reading there instead of at the top of the diff. Approval is a person's answer in chat in the session that resumes it; without
 it the stage stays at the gate. On approval, go on to section 3.
 
 ## 3. Merge
@@ -93,11 +95,15 @@ The stage is on only when its prompt holds the line `Auto gates: on`. With no
 such line it is off, and sections 2 and 3 run as written.
 
 When on, section 2 takes the recommendation instead of stopping. It approves
-when every PR not yet merged passes all three tests:
+when every PR not yet merged passes all three tests, and a fourth when the
+line ran a `proof` stage:
 
 - `gh pr checks` on each PR shows every check passing, none pending or failing;
 - `gh pr view <pr> --json reviewDecision` is not `CHANGES_REQUESTED`;
-- section 1 found no unresolved thread.
+- section 1 found no unresolved thread;
+- with a `proof` verdict in `## Decisions`: that verdict is `done`, and the
+  PR's latest `## Proof` comment marks no criterion it owns as not met. A
+  criterion out of QA scope or still pending does not fail the test.
 
 Log `<prefix> auto-gate: merge gate took approve` to `## Decisions` (an `auto-gate:` line), then go on
 to section 3. When any PR fails a test, take no recommendation: stop at the

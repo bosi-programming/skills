@@ -204,6 +204,9 @@ def apply_row(signal, row, state, done, catalog, catalog_path, report):
         new_rest = remove_stage(rest, name)
     else:
         change, name = "add", row.get("add")
+        if name in names_in(head):
+            report["skipped"].append({**skipped, "reason": "already-run"})
+            return
         if name in names_in(rest):
             report["skipped"].append({**skipped, "reason": "already-on-line"})
             return

@@ -39,7 +39,7 @@
         "scripts/test_validate_line.py",
         "scripts/validate-line.py"
       ],
-      "version": "3e5b90c7db9e"
+      "version": "44f04cde0c2a"
     },
     {
       "name": "code",
@@ -163,7 +163,7 @@
         "scripts/check-merge.py",
         "stage.json"
       ],
-      "version": "c13471d8df00"
+      "version": "c6530c4ad6ca"
     },
     {
       "name": "open-restaurant",
@@ -174,7 +174,7 @@
         "references/early-unblock.md",
         "scripts/check-open-restaurant.py"
       ],
-      "version": "c2cc50b4c6fe"
+      "version": "1984256cd415"
     },
     {
       "name": "plan-code",

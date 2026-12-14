@@ -251,7 +251,8 @@ through its own line.
 In short bullets: each sub-issue with its PR and status; the unblock notes
 and any shape change after a handoff; each QA round's verdict; what proof
 leaves open; every `restaurant:` choice worth a look; the gate or question the
-run stopped at.
+run stopped at. End with one **Next for the factory** line for the whole run,
+picked from the ones each line's report gave.
 
 ## 9. Close down
 

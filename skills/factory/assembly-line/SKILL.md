@@ -179,3 +179,5 @@ After section 7, read `## Decisions` from after the last `line: learnings checke
 - a stage that stopped `blocked` or `needs-input` for a reason a rule would have prevented.
 
 A learning is a rule that would have prevented one. Write each to `## Learnings` of the `.bosi-skills/` file of the skill it changes, as `## Writing a learning` in `../../foundations/setup/references/config.md` says, log `line: learning <file> <rule>` and name it in the report. Then log `line: learnings checked`, even when nothing was written. In a queue, run this per ticket.
+
+End the report with one line, **Next for the factory**: the one learning or skill fix from this run that would have saved the most, or `none` when the run found nothing. One item, not a plan.
