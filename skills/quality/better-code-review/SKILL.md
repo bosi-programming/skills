@@ -122,7 +122,7 @@ Before the aggregate becomes a file, verify it yourself: open every file at the 
 Reading is the floor, not the ceiling. Verify by the rule in [`../../foundations/epistemic-action/SKILL.md`](../../foundations/epistemic-action/SKILL.md): only a run or a read of the source counts as evidence, and a run outranks a read. Tag every finding with the strongest evidence behind it: `ran`, `read`, or `no`.
 
 - **Run the project's checks.** Run the project's own test, lint and type-check commands at the reviewed commit, scoped to the change the way the project scopes them. A failure the diff caused is a finding on its axis. A pass settles the claims it covers. A command you could not run goes to `Not verified`, with the reason.
-- **Probe every `missing test` finding and every tautological test.** Add a throwaway worktree at the reviewed commit, `git worktree add --detach <scratch>/probe HEAD`, where `<scratch>` is a directory outside the repo: the session scratchpad, or `$(mktemp -d)`. If the tests cannot run there, say for want of installed dependencies, the probe goes to `Not verified` with the reason. For each finding, break the line it names (invert the condition, return a wrong value), run the tests that cover it, read the result, and restore the line before the next probe. Tests that stay green on broken code prove the finding: tag it `ran`. Tests that go red mean a test does catch it: cut the finding. When the probes are done, `git worktree remove --force <scratch>/probe`. Never probe in the user's working tree.
+- **Probe every `missing test` finding and every tautological test.** Add a throwaway worktree at the reviewed commit, `git worktree add --detach <scratch>/probe HEAD`, where `<scratch>` is a directory outside the repo: the session scratchpad, or `$(mktemp -d)`. If the tests cannot run there, say for want of installed dependencies, the probe goes to `Not verified` with the reason. For each finding, break the line it names (invert the condition, return a wrong value), run the tests that cover it, read the result, and restore the line before the next probe. Tests that stay green on broken code prove the finding: tag it `ran`. Tests that go red mean a test does catch it: cut the finding. When the probes are done, `git worktree remove --force <scratch>/probe`. Never probe in the user's working tree. A `--caller-tests` run skips these probes, as _Caller tests_ says.
 - **Record the conditions.** Note the commit SHA and branch every run and probe used. The page footer and the headless `Reviewed:` line carry them, so a reader can tell what a finding does not cover.
 
 ### 6. Render the HTML report
@@ -157,6 +157,17 @@ For a caller with nobody to answer questions: another skill, a sub-agent, an
 agent on a canvas. Start it with `--headless`, say "headless", or set
 `better-code-review.defaultMode` to `headless`; then read and follow
 `./references/headless.md`. It never asks and prints no HTML.
+
+## Caller tests
+
+For a caller that writes a failing test for every `missing test` finding before
+it fixes one, as `code` does. Start it with `--caller-tests`, alongside any
+mode. Step 5 skips the probes for `missing test` findings and tautological
+tests: the caller's failing test is the proof, and probing first does the same
+work twice. Tag those findings `read`, with `Verified: read — caller proves
+with a failing test`. Everything else in step 5 still runs: the project's
+checks, the read of every finding at its source, and every other `ran` tag.
+Run alone, without the flag, the review probes as step 5 says.
 
 ## Slack
 

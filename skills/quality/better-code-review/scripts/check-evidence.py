@@ -55,6 +55,12 @@ check_all("mutation-probe", step_five)
 check_all("probe-worktree", step_five)
 check_all("conditions-recorded", step_five)
 
+caller_tests = block(skill, "\n## Caller tests\n", r"^## ")
+check_all("caller-tests-flag", caller_tests, "`--caller-tests`", "`missing test`", "`read`",
+          "`Verified: read — caller proves with a failing test`")
+check_all("caller-tests-keeps-step-five", caller_tests, "step 5")
+check_all("probe-names-exception", step_five, "`--caller-tests`")
+
 check_all("headless-verified-levels", headless)
 check_all("headless-reviewed-line", headless)
 

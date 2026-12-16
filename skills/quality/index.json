@@ -30,7 +30,7 @@
         "scripts/render_page.py",
         "scripts/test_render_page.py"
       ],
-      "version": "a6083e7c79f8"
+      "version": "26870b07b185"
     },
     {
       "name": "code-standards",

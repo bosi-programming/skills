@@ -50,7 +50,7 @@
         "scripts/check-code.py",
         "stage.json"
       ],
-      "version": "3564ff58a1af"
+      "version": "c037e68fed14"
     },
     {
       "name": "code-docs",

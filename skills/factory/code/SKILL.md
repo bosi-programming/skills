@@ -103,7 +103,7 @@ through to the review.
 
 ## 5. Run the review
 
-Run `better-code-review` with `--headless` against the change in a sub-agent,
+Run `better-code-review` with `--headless` and `--caller-tests` against the change in a sub-agent,
 and take its report back as the sub-agent's result. With no sub-agent tool,
 invoke it here (Skill tool). The report is input to this stage, not its end:
 in the same turn, triage its findings by axis without waiting for the user,
@@ -119,7 +119,10 @@ then go on to section 6:
   to `## Quality Gate Results` for the user instead.
 - **Tests** — fix the hard violations and write each missing test, failing
   first where the behaviour allows it. Log judgement calls to
-  `## Quality Gate Results` rather than acting on them.
+  `## Quality Gate Results` rather than acting on them. With `--caller-tests`
+  the review did not probe its `missing test` findings, so that failing test
+  is the proof: a new test that already passes on the unchanged code means
+  the finding was wrong. Cut it and log the cut to `## Quality Gate Results`.
 
 The review already ran the project's scoped tests, lint and type-check at the
 commit on its `Reviewed:` line, and tags each finding `ran`, `read` or `no`.
@@ -180,7 +183,7 @@ In a headless run (`../feature-recipe/references/headless.md`, which the driver 
   from the card.
 - Section 4's check-in is taken, not asked: take the recommendation, log it to
   `## Decisions` prefixed `unattended:`, and keep going.
-- Section 5 runs `better-code-review` with `--headless`, so the review asks
+- Section 5 runs `better-code-review` with `--headless` and `--caller-tests`, so the review asks
   nothing and returns its findings as text.
 - Section 5's scope-creep findings are logged with `unattended:` and the code
   they describe stays where it is. Deleting work on a recommendation is a

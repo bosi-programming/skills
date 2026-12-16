@@ -97,6 +97,9 @@ check_all("close-writes-card", block(skill, "## 7. Close the stage", r"^## "), "
 check("no-edit-plan-section", "update the relevant work card section" not in flatten(skill),
       "section 2 still edits the card mid-stage")
 
+check_all("review-caller-tests", review, "`--caller-tests`")
+check_all("caller-proof", review, "`--caller-tests`", "`## Quality Gate Results`")
+
 check_all("checks-step", block(skill, "## 6. Run the project's checks", r"^## "), "`Reviewed:`", "`## Quality Gate Results`")
 check_all("stage-done-menu", block(skill, "## 8. Stage done", r"^## "), "`../refactor/SKILL.md`")
 
