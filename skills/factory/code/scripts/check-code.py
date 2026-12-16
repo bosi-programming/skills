@@ -91,6 +91,12 @@ check_all("review-gate", review, "`better-code-review`", "`--headless`", "`Revie
 check_all("headless-sections", block(skill, "## Headless", r"^## "), "Sections 6 and 7", "Section 8")
 check_all("hard-gate", skill)
 
+check_all("card-written-once", block(skill, "\n## Writing the card\n", r"^## "),
+          "one `Write`", "section 7", "never `Edit` the card")
+check_all("close-writes-card", block(skill, "## 7. Close the stage", r"^## "), "## Writing the card")
+check("no-edit-plan-section", "update the relevant work card section" not in flatten(skill),
+      "section 2 still edits the card mid-stage")
+
 check_all("checks-step", block(skill, "## 6. Run the project's checks", r"^## "), "`Reviewed:`", "`## Quality Gate Results`")
 check_all("stage-done-menu", block(skill, "## 8. Stage done", r"^## "), "`../refactor/SKILL.md`")
 

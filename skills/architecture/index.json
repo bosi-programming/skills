@@ -14,7 +14,7 @@
         "scripts/import-graph.py",
         "scripts/test_import_graph.py"
       ],
-      "version": "c596ab141788"
+      "version": "e07ef9e23075"
     },
     {
       "name": "non-functional-requirements",
@@ -83,7 +83,7 @@
         "scripts/uml.mjs",
         "scripts/uml.test.mjs"
       ],
-      "version": "670c9a40d880"
+      "version": "51472c46a291"
     }
   ]
 }

@@ -211,6 +211,11 @@ for path in sorted(SKILLS.glob("*/*/SKILL.md")) + [SKILLS / "factory" / "feature
         continue
     check(f"no-whole-config-read:{path.parent.name}/{path.name}", path.exists() and not WHOLE_READ.search(read(path)),
           "the skill lists its keys, so it must not open config.md")
+KEYS_AS = re.compile(r"keys? (?:below )?as\s+`(?:\.\./)+foundations/setup/references/config\.md`[^\n]*(?:\n(?!\n)[^\n]*)*")
+for path in sorted(SKILLS.glob("*/*/SKILL.md")):
+    paragraphs = [m.group(0) for m in KEYS_AS.finditer(read(path))]
+    check(f"inline-settings-read:{path.parent.name}", all("cat .bosi-skills/" in p for p in paragraphs),
+          "the sentence that links config.md must give the cat command, or the run opens config.md")
 check("config-says-read-by-group", "cat .bosi-skills/<group>.md ~/.bosi-skills/<group>.md 2>/dev/null" in config, "config.md must give the lookup that reads one group's file")
 check("config-learnings-rule", all(phrase in config for phrase in ["`## Guidance`", "`## Learnings`", "## Writing a learning"]),
       "config.md must name ## Guidance and ## Learnings and give the rule for writing a learning")

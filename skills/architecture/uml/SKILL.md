@@ -12,7 +12,9 @@ only from the script.
 
 ## Settings
 
-Read these keys as `../../foundations/setup/references/config.md` describes:
+Resolve these keys as `../../foundations/setup/references/config.md` says, without
+opening that file: `cat .bosi-skills/uml.md ~/.bosi-skills/uml.md 2>/dev/null`,
+current folder first, then `$HOME`, then the default:
 
 - `uml.outputDir`, default `docs/uml`. Folder, relative to the project root,
   for the `.puml` files and `uml.json`.

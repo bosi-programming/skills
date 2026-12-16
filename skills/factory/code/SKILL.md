@@ -82,8 +82,8 @@ Work through the Implementation Plan one step at a time. For each step:
 3. Commit.
 4. If anything deviated from the plan or needed a judgement call, append it
    to a running decisions log — don't stop, keep implementing. If the plan
-   itself needs to change, update the relevant work card section rather
-   than quietly drifting from what it says.
+   itself needs to change, note the new plan in that log rather than quietly
+   drifting from it; section 7 writes it to the card.
 
 Apply config changes from the Testing/Config sections of the card as they
 come up in the plan, and note what was changed.
@@ -139,7 +139,7 @@ run the checks again until each one passes or is deferred.
 
 ## 7. Close the stage
 
-Summarize what was implemented against the Implementation Plan. Write the
+Write the card once, as `## Writing the card` says. Summarize what was implemented against the Implementation Plan. Write the
 results — what passed, what's deferred to CI and why — to
 `## Quality Gate Results`. When the change touches no surface a person sees,
 write `no-screen-change — code — <evidence>` to `## Signals`. When the diff touches
@@ -148,6 +148,16 @@ bumps a dependency, write `touches-security — code — <evidence>` to `## Sign
 Append one line to `## Decisions`.
 Update the frontmatter — `phase: 'code'`, append `code` to `phasesCompleted` (once, even
 on a redo), `lastTouched`.
+
+## Writing the card
+
+Until section 7, keep every card change in the decisions log and in memory:
+the plan changes, test cases added, review results, check results, signals and
+decisions. Read the card again at section 7 and write it back with one `Write`
+that carries every section this stage changes and the frontmatter. Never `Edit`
+the card section by section; each edit is a turn. The one write before section
+7 is `runNext: code` in a headless run, so a run that dies mid-stage can be
+resumed.
 
 ## 8. Stage done
 

@@ -19,8 +19,9 @@ cite its own section names instead.
 
 ## Settings
 
-Look up each key as `../../foundations/setup/references/config.md` describes: the current
-folder's `.bosi-skills/plan-work.md`, then the one in `$HOME`, then the default.
+Resolve each key as `../../foundations/setup/references/config.md` says, without
+opening that file: `cat .bosi-skills/plan-work.md ~/.bosi-skills/plan-work.md 2>/dev/null`,
+current folder first, then `$HOME`, then the default:
 
 - `plan-work.standard`: path, URL or `owner/repo@ref:path` of the team's
   standard. Default `''` means `./references/standard.md`.

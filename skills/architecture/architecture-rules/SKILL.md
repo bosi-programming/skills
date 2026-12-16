@@ -11,7 +11,9 @@ LLM agents all read before they change the structure of the code.
 
 ## Settings
 
-Read this key as `../../foundations/setup/references/config.md` describes:
+Resolve this key as `../../foundations/setup/references/config.md` says, without
+opening that file: `cat .bosi-skills/architecture-rules.md ~/.bosi-skills/architecture-rules.md 2>/dev/null`,
+current folder first, then `$HOME`, then the default:
 
 - `architecture-rules.rulesFile`, default `ARCHITECTURE.md`. File name,
   relative to the root of the repo, app or library the rules cover.
