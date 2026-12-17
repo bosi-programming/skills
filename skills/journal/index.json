@@ -47,9 +47,10 @@
         "evals/scenario-03.json",
         "evals/scenario-04.json",
         "evals/scenario-05.json",
-        "evals/scenario-06.json"
+        "evals/scenario-06.json",
+        "evals/scenario-07.json"
       ],
-      "version": "328b7d57967a"
+      "version": "ad6bbf84cd69"
     }
   ]
 }

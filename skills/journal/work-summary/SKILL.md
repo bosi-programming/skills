@@ -25,9 +25,16 @@ current folder first, then `$HOME`, then the default:
 ## Rules
 
 - Write files only to {OUTPUT_DIR}, never anywhere else.
-- File names have no spaces. Sanitize the work name: replace every character
-  in `[ / : * ? " < > | ]` and all whitespace with a hyphen, collapse repeated
-  hyphens, and trim hyphens from both ends.
+- File names have no spaces, and nothing that ends a wikilink target. Sanitize
+  the work name in this order:
+  1. Replace `[` with `(` and `]` with `)`. Ticket titles often carry
+     brackets.
+  2. Replace each of these characters with a hyphen: `#` `^` `|` `/` `\` `:`
+     `*` `?` `"` `<` `>`, and all whitespace. Freshdesk ids carry `#`.
+  3. Collapse repeated hyphens and trim hyphens from both ends.
+
+  Example: `[BAO] FD#31619 Accounts missing` becomes
+  `(BAO)-FD-31619-Accounts-missing`.
 - Before writing, check whether the target exists (`test -f`). If it does, add
   a numeric suffix before the extension — `{DATE}-{WorkName}-2.md`, then `-3`
   — until the name is free.
