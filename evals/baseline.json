@@ -43,7 +43,7 @@
         "with": {
           "passed": 3,
           "trials": 3,
-          "meanCost": 0.438
+          "meanCost": 0.444
         },
         "without": {
           "passed": 0,
@@ -55,7 +55,7 @@
         "with": {
           "passed": 3,
           "trials": 3,
-          "meanCost": 0.417
+          "meanCost": 0.383
         },
         "without": {
           "passed": 0,
@@ -67,7 +67,7 @@
         "with": {
           "passed": 3,
           "trials": 3,
-          "meanCost": 0.393
+          "meanCost": 0.458
         },
         "without": {
           "passed": 3,
@@ -131,7 +131,7 @@
         "with": {
           "passed": 3,
           "trials": 3,
-          "meanCost": 0.843
+          "meanCost": 0.672
         },
         "without": {
           "passed": 0,
@@ -143,7 +143,7 @@
         "with": {
           "passed": 3,
           "trials": 3,
-          "meanCost": 0.247
+          "meanCost": 0.242
         },
         "without": {
           "passed": 0,
@@ -157,7 +157,7 @@
         "with": {
           "passed": 10,
           "trials": 10,
-          "meanCost": 1.51
+          "meanCost": 1.437
         },
         "without": {
           "passed": 0,
@@ -169,7 +169,7 @@
         "with": {
           "passed": 10,
           "trials": 10,
-          "meanCost": 1.445
+          "meanCost": 1.268
         },
         "without": {
           "passed": 2,
@@ -729,7 +729,7 @@
         "with": {
           "passed": 3,
           "trials": 3,
-          "meanCost": 0.476
+          "meanCost": 0.43
         },
         "without": {
           "passed": 0,
@@ -741,7 +741,7 @@
         "with": {
           "passed": 3,
           "trials": 3,
-          "meanCost": 0.577
+          "meanCost": 0.64
         },
         "without": {
           "passed": 0,
@@ -753,7 +753,7 @@
         "with": {
           "passed": 3,
           "trials": 3,
-          "meanCost": 0.5
+          "meanCost": 0.508
         },
         "without": {
           "passed": 0,
@@ -765,7 +765,7 @@
         "with": {
           "passed": 3,
           "trials": 3,
-          "meanCost": 0.49
+          "meanCost": 0.553
         },
         "without": {
           "passed": 0,
@@ -777,7 +777,7 @@
         "with": {
           "passed": 3,
           "trials": 3,
-          "meanCost": 0.425
+          "meanCost": 0.518
         },
         "without": {
           "passed": 0,
@@ -789,7 +789,7 @@
         "with": {
           "passed": 3,
           "trials": 3,
-          "meanCost": 0.46
+          "meanCost": 0.328
         },
         "without": {
           "passed": 0,
@@ -801,7 +801,7 @@
         "with": {
           "passed": 3,
           "trials": 3,
-          "meanCost": 0.644
+          "meanCost": 0.638
         },
         "without": {
           "passed": 0,
@@ -1275,7 +1275,7 @@
         "with": {
           "passed": 3,
           "trials": 3,
-          "meanCost": 0.217
+          "meanCost": 0.219
         },
         "without": {
           "passed": 0,
@@ -1287,7 +1287,7 @@
         "with": {
           "passed": 3,
           "trials": 3,
-          "meanCost": 0.161
+          "meanCost": 0.213
         },
         "without": {
           "passed": 3,
