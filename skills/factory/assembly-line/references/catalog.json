@@ -203,6 +203,7 @@
       "spec": "../assembly-line/references/stage-spec.md",
       "takes": [
         "task",
+        "prUrl",
         "## Open Questions",
         "## Quality Gate Results",
         "## Decisions"

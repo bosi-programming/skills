@@ -39,7 +39,7 @@
         "scripts/test_validate_line.py",
         "scripts/validate-line.py"
       ],
-      "version": "a68bcd86d697"
+      "version": "9b082758b759"
     },
     {
       "name": "code",
@@ -117,7 +117,7 @@
         "scripts/check-pr-screenshots.py",
         "scripts/check-tasting-evidence.py"
       ],
-      "version": "3ea8f3b08db4"
+      "version": "d817d55bbec7"
     },
     {
       "name": "follow-ups",
@@ -128,7 +128,7 @@
         "scripts/check-follow-ups.py",
         "stage.json"
       ],
-      "version": "be070fd10269"
+      "version": "d386449d5a84"
     },
     {
       "name": "integrate",
@@ -163,7 +163,7 @@
         "scripts/check-merge.py",
         "stage.json"
       ],
-      "version": "a18d52fad580"
+      "version": "805ab980b26d"
     },
     {
       "name": "open-restaurant",

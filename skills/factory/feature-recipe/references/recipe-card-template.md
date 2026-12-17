@@ -97,8 +97,10 @@ lastTouched: '<date>'
 
 ## Follow-ups
 
-<!-- written by follow-ups: one line per item a run left open,
-     - <kind> <ref> — <ticket> <url> — <opened | matched>, or
+<!-- written by follow-ups: one line per item the run left open,
+     - <kind> <ref> — fixed — <commit> for an item fixed in the same PR,
+     - <kind> <ref> — <ticket> <url> — <opened | updated | matched> — <why not fixed>
+       for the rest, all held in one ticket, or
      - none — no open items on the card. Rewritten whole on a rerun. -->
 ```
 

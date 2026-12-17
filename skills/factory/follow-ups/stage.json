@@ -1,6 +1,6 @@
 {
   "spec": "../assembly-line/references/stage-spec.md",
-  "takes": ["task", "## Open Questions", "## Quality Gate Results", "## Decisions"],
+  "takes": ["task", "prUrl", "## Open Questions", "## Quality Gate Results", "## Decisions"],
   "delivers": {
     "sections": ["## Follow-ups", "## Decisions"],
     "fields": ["lastTouched"],
