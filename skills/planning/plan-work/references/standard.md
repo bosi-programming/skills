@@ -90,7 +90,9 @@ No product signal? Replace the three Goal bullets with one:
 `- **No product metric:** <the gain, and how to tell it held>`. Use it only
 when the work changes nothing users do, such as a refactor or tooling. When a
 Feature should move a signal but no source names one, write
-`[[gap Qn: …]]` and ask.
+`[[gap Qn: …]]` and ask. When `plan-work.defaultMeasure` is set, a Feature
+with no signal of its own may use it in `**Where we see it:**` and
+`**After release:**` instead of a `[[gap]]` question.
 
 Put code, markup and literal words like `TODO` in backticks or a fenced
 block; the lint skips them when it looks for leftovers.
@@ -133,7 +135,9 @@ once on the ticket.
 One line per changed screen or state, so a reviewer can compare before and
 after without opening the design tool. When nothing looks different, write
 `- No visual change: <why>`. When the design does not exist yet, write
-`- No design yet: <design ticket id>`, and plan that design ticket (C).
+`- No design yet: <design ticket id>`, and plan that design ticket (C). When
+`plan-work.design` is `optional`, `- No design: <why>` is also allowed, for
+example "uses the component library defaults", and no design ticket is needed.
 
 **Titles.** A ticket with sub-issues gets a sentence a customer could read. A
 sub-issue, or a ticket built in one PR, gets the repo's PR title format.
@@ -198,6 +202,10 @@ Otherwise:
 - Link pieces with `blocked by` only where one truly waits on another. When a
   sub-issue waits on a sub-issue under a different ticket, link the two
   tickets instead.
+- In a monorepo, a vertical slice that touches two top-level folders (say
+  `api/` and `web/`) is still one repo. It stays one ticket with no
+  sub-issues when it fits one small PR. `## Repos and key paths` names the one
+  repo and lists key paths from both folders.
 - Write every detail a builder needs into the tickets themselves. Link a
   design doc for background if you like, but never as the only place a detail
   lives.
@@ -215,7 +223,8 @@ Some changes always bring extra work. Check every line:
   flow's existing tests still pass.
 - New or changed component: a `[story]` line per state.
 - Any screen change: `## Design` with the link and before/after screenshots,
-  or a design ticket that the frontend work waits on (B, C).
+  or a design ticket that the frontend work waits on (B, C). With
+  `plan-work.design` `optional`, `- No design: <why>` replaces both.
 - Behaviour a doc describes: a docs piece, or a line on the piece that edits
   the doc.
 - A claim about a product result: Goal & measure, each bullet backed by a

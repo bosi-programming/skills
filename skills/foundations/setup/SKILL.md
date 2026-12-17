@@ -140,9 +140,13 @@ the ones in `./references/config.md`:
     e. Repos the work may touch, or take them from the sources.
     f. Put every new Feature behind a feature flag: yes or no.
     g. The flag tool, such as a flag service or an env var, or ask.
-    h. Role: `engineer` hands the tickets to `plan-assembly-line` when
+    h. Whether a screen change must have a design: `required`, or
+       `optional` (a `No design` line is allowed).
+    i. A product signal the whole project shares, used when a Feature has
+       none of its own, or none.
+    j. Role: `engineer` hands the tickets to `plan-assembly-line` when
        planning ends, `other` stops there, or ask each time.
-    i. Any team rules for `## Guidance` of `plan-work.md`.
+    k. Any team rules for `## Guidance` of `plan-work.md`.
 16. `a11y-check`:
     a. The command that starts the app, or none.
     b. The URL the app answers on, or none.

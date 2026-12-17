@@ -10,6 +10,7 @@ ISSUE_SECTIONS = ["What", "Who notices and how", "Technical design", "Out of sco
 DELIVERABLE = "Design deliverable"
 DESIGN_TICKET_SECTIONS = ["What", "Who notices and how", DELIVERABLE, "Out of scope", "Acceptance criteria"]
 DESIGN_EXEMPT = re.compile(r"^- (No visual change|No design yet):", re.MULTILINE)
+NO_DESIGN = re.compile(r"^- No design:\s*\S", re.MULTILINE)
 FRONTEND_LINE = re.compile(r"^- Frontend ticket:\s*(\S+)", re.MULTILINE)
 PART_SECTIONS = ["What", "Technical design", "Repos and key paths", "Acceptance criteria"]
 REMOVAL_SECTION = "Removes"
@@ -65,8 +66,9 @@ def is_screen_work(body):
 
 
 class Linter:
-    def __init__(self, feature_flags):
+    def __init__(self, feature_flags, design_optional=False):
         self.feature_flags = feature_flags
+        self.design_optional = design_optional
         self.gaps = []
 
     def gap(self, item, rule, message):
@@ -115,8 +117,8 @@ class Linter:
     def design_refs(self, item, body):
         design = sections(body).get("Design")
         if design is None:
-            self.gap(item, "design-refs", "screen work needs ## Design: a design link and screenshots, or a No visual change / No design yet line")
-        elif not DESIGN_EXEMPT.search(design) and not (re.search(r"^- Link:", design, re.MULTILINE) and "![" in design):
+            self.gap(item, "design-refs", "screen work needs ## Design: a design link and screenshots, or a No visual change / No design yet line (or No design with plan-work.design optional)")
+        elif not DESIGN_EXEMPT.search(design) and not (self.design_optional and NO_DESIGN.search(design)) and not (re.search(r"^- Link:", design, re.MULTILINE) and "![" in design):
             self.gap(item, "design-refs", "## Design needs a `- Link:` line and screenshots (`![…](…)`) of each changed screen")
 
     def issue(self, story):
@@ -232,13 +234,13 @@ def validate(story):
             raise BadInput(f"{child['identifier']}: blockedBy must be a list")
 
 
-def lint(plan, feature_flags=False):
+def lint(plan, feature_flags=False, design_optional=False):
     issues = plan["issues"] if isinstance(plan, dict) and "issues" in plan else [plan]
     if not isinstance(issues, list):
         raise BadInput("issues must be a list")
     for story in issues:
         validate(story)
-    linter = Linter(feature_flags)
+    linter = Linter(feature_flags, design_optional)
     for story in issues:
         linter.issue(story)
     linter.cycles({story["identifier"]: list(story["blockedBy"]) for story in issues})
@@ -250,11 +252,12 @@ def lint(plan, feature_flags=False):
 def main():
     parser = argparse.ArgumentParser(description="Lint a plan-work plan against the bundled standard.")
     parser.add_argument("--feature-flags", action="store_true")
+    parser.add_argument("--design-optional", action="store_true")
     parser.add_argument("plan")
     args = parser.parse_args()
     try:
         with open(args.plan) as handle:
-            result = lint(json.load(handle), feature_flags=args.feature_flags)
+            result = lint(json.load(handle), feature_flags=args.feature_flags, design_optional=args.design_optional)
     except (OSError, ValueError, BadInput) as error:
         print(json.dumps({"error": str(error)}))
         sys.exit(2)

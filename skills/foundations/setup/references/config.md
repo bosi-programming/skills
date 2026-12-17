@@ -151,6 +151,8 @@ becomes that file's `## Guidance`, and prose above the first section goes to
 | `plan-work.repos` | `[]` | Repos the work may touch, used to split sub-issues. Empty means take them from the sources. |
 | `plan-work.featureFlags` | `false` | `true` puts every new Feature behind a flag, with a flag-off criterion, a turn-on criterion and a removal issue. `false` plans a flag only when a source asks for one. |
 | `plan-work.flagEngine` | `''` | The flag tool the tickets name, such as a flag service or an env var. Empty writes "feature flag" and asks which tool. |
+| `plan-work.design` | `required` | `required` makes every screen change carry a design link and screenshots, or a design ticket. `optional` also allows `- No design: <why>` in `## Design`, with no design ticket. |
+| `plan-work.defaultMeasure` | `''` | A product signal the whole project shares, such as "share of freed slots that get rebooked". A Feature with no signal of its own may use it in Goal & measure. Empty means ask. |
 | `plan-work.role` | `''` | `engineer` hands the new tickets to `plan-assembly-line` when planning ends; `other` stops there. Empty means ask once. |
 
 ## What the request says wins

@@ -281,6 +281,18 @@ class DesignRefs(unittest.TestCase):
         story = issue(children=[], criteria_text=UI, extra_sections="\n\n## Design\n\n- No design yet: NEW-7 makes it.")
         self.assertNotIn("design-refs", rules(lint(story)))
 
+    def test_no_design_line_fails_by_default(self):
+        story = issue(children=[], criteria_text=UI, extra_sections="\n\n## Design\n\n- No design: it uses the component library defaults.")
+        self.assertIn("design-refs", rules(lint(story)))
+
+    def test_no_design_line_passes_when_design_is_optional(self):
+        story = issue(children=[], criteria_text=UI, extra_sections="\n\n## Design\n\n- No design: it uses the component library defaults.")
+        self.assertNotIn("design-refs", rules(lint(story, design_optional=True)))
+
+    def test_design_optional_still_needs_a_design_section(self):
+        story = issue(children=[], criteria_text=UI)
+        self.assertIn("design-refs", rules(lint(story, design_optional=True)))
+
     def test_split_ticket_with_ui_and_no_design(self):
         story = issue()
         story["description"] = story["description"].replace(DESIGN, "")
@@ -363,6 +375,13 @@ class Cli(unittest.TestCase):
     def test_feature_flags_option(self):
         done = self.run_cli({"issues": [issue(extra_sections=FEATURE)]}, "--feature-flags")
         self.assertIn("flag-parity", {gap["rule"] for gap in json.loads(done.stdout)["gaps"]})
+
+    def test_design_optional_option(self):
+        story = issue(children=[], criteria_text=UI, extra_sections="\n\n## Design\n\n- No design: it uses the component library defaults.")
+        without = self.run_cli(story)
+        self.assertIn("design-refs", {gap["rule"] for gap in json.loads(without.stdout)["gaps"]})
+        done = self.run_cli(story, "--design-optional")
+        self.assertNotIn("design-refs", {gap["rule"] for gap in json.loads(done.stdout)["gaps"]})
 
 
 if __name__ == "__main__":

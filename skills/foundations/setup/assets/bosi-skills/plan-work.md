@@ -6,6 +6,8 @@ labels: {}
 repos: []
 featureFlags: false
 flagEngine: ''
+design: required
+defaultMeasure: ''
 role: ''
 ---
 

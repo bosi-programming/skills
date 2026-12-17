@@ -36,6 +36,10 @@ current folder first, then `$HOME`, then the default:
 - `plan-work.featureFlags`: `true` ships each new Feature behind a flag (F).
   Default `false`.
 - `plan-work.flagEngine`: the flag tool to name (F). Default `''`.
+- `plan-work.design`: `required` or `optional`. Default `required`. With
+  `optional`, a screen change may carry `- No design: <why>` (B).
+- `plan-work.defaultMeasure`: a product signal the whole project shares. Default
+  `''`. A Feature with no signal of its own may use it (B).
 - `plan-work.role`: `engineer` or `other`. Default `''` means ask at the end.
 
 The body of `.bosi-skills/plan-work.md` (`## Guidance`, `## Learnings`) holds
@@ -77,10 +81,11 @@ every result.
 run the bundled lint. `$SKILL_DIR` is this `SKILL.md`'s folder:
 
 ```bash
-python3 "$SKILL_DIR/scripts/check_plan.py" [--feature-flags] plan.json
+python3 "$SKILL_DIR/scripts/check_plan.py" [--feature-flags] [--design-optional] plan.json
 ```
 
-Pass `--feature-flags` only when `plan-work.featureFlags` is `true`. The JSON
+Pass `--feature-flags` only when `plan-work.featureFlags` is `true`. Pass
+`--design-optional` only when `plan-work.design` is `optional`. The JSON
 is `{"issues": [...]}`: per top-level ticket `identifier`, `title`,
 `description` (full Markdown), `blockedBy` (other top-level tickets) and
 `children`; each child has `identifier`, `title`, `description` and

@@ -83,6 +83,8 @@ KEYS = {
     "plan-work.repos": "[]",
     "plan-work.featureFlags": "false",
     "plan-work.flagEngine": "''",
+    "plan-work.design": "required",
+    "plan-work.defaultMeasure": "''",
     "plan-work.role": "''",
 }
 
