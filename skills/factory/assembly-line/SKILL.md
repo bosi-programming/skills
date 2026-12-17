@@ -20,6 +20,7 @@ Read the keys below as `../../foundations/setup/references/config.md` says: look
 - `assembly-line.codingModel` (`''`): model for the test writers, the code writers and the fix agent.
 - `assembly-line.routineModel` (`''`): model for `prepare-pr`, `code-docs` and the review sub-agent.
 - `assembly-line.uiReviewerModel` (`''`): model for the UI reviewer.
+- `assembly-line.startState` (`In Progress`): tracker state the ticket moves to when the line takes it. Empty skips the move.
 - `assembly-line.reviewState` (`In Review`): tracker state once the PR is open. Empty skips the move.
 - `assembly-line.doneState` (`Done`): tracker state once `merge` merges. Empty skips the move.
 - `assembly-line.runLog` (`~/.bosi-skills/runs.jsonl`): the file the run log goes to.
@@ -54,6 +55,8 @@ Set `kind` once from the ticket body: `## Bug report` is `Bug`; `## Why this sha
 ## 2. Find or make the card
 
 Follow `../feature-recipe/phases/phase-0-start.md` in this session only until it has a card, as an interactive invocation: take the task from what the user said, don't write `runMode`, ignore its routing. Log the line comment's link, or the line file's path, to `## Decisions` as `line:`.
+
+Then take the ticket in the tracker it came from, before any stage runs: move it to `assembly-line.startState` unless that is empty or the ticket already sits in that state or a later one, and assign it to the person running the line (`me` in Linear) when it has no assignee. Leave a ticket assigned to someone else as it is. Log `line: started <state>, assigned <person>` to `## Decisions`, naming each part skipped and why. A failed move or assign is logged the same way, and the run goes on. A resume skips this step when a `line: started` line exists.
 
 ## 3. Run each stage
 

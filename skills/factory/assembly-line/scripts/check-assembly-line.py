@@ -63,6 +63,7 @@ check_all(
     "`assembly-line.codingModel`",
     "`assembly-line.routineModel`",
     "`assembly-line.uiReviewerModel`",
+    "`assembly-line.startState`",
     "`assembly-line.reviewState`",
     "`assembly-line.doneState`",
     "`assembly-line.runLog`",
@@ -93,6 +94,7 @@ check_all("sub-issue-group-stops", line, '`{"group": "sub-issues"}`', "`open-res
 card = block(skill, "## 2. Find or make the card", r"^## ")
 check_all("card-through-phase-0", card, "`../feature-recipe/phases/phase-0-start.md`", "`runMode`")
 check_all("links-to-comment", card)
+check_all("start-state", card, "`assembly-line.startState`", "`me`", "`line: started`")
 
 run = block(skill, "## 3. Run each stage", r"^## ")
 check_all("own-sub-agent", run, "`general-purpose`")

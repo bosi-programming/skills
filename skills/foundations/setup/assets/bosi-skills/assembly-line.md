@@ -2,6 +2,7 @@
 codingModel: ''
 routineModel: ''
 uiReviewerModel: ''
+startState: In Progress
 reviewState: In Review
 doneState: Done
 runLog: ~/.bosi-skills/runs.jsonl

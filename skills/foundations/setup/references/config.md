@@ -114,6 +114,7 @@ becomes that file's `## Guidance`, and prose above the first section goes to
 | `assembly-line.codingModel` | `''` | Model for the test writers, the code writers and the fix agent, and for the fix sub-agent `assembly-line` hands `review-fix`. Empty means the model the line runs on. |
 | `assembly-line.routineModel` | `''` | Model for `prepare-pr` and `code-docs`, and for the review sub-agent `assembly-line` hands `review-fix`. Empty means the model the line runs on. |
 | `assembly-line.uiReviewerModel` | `''` | Model for the reviewer `assembly-line` hands `ui-review`. Empty means the model the line runs on. |
+| `assembly-line.startState` | `In Progress` | Tracker state `assembly-line` moves the ticket to when it takes it, before the first stage; it also assigns an unassigned ticket to the person running the line. Empty skips the move. |
 | `assembly-line.reviewState` | `In Review` | Tracker state `assembly-line` moves the ticket to once `prepare-pr` opens the PR. Empty skips the move. |
 | `assembly-line.doneState` | `Done` | Tracker state `merge` moves the ticket to under `assembly-line`, in place of `open-restaurant.doneState`. Empty skips the move. |
 | `assembly-line.runLog` | `~/.bosi-skills/runs.jsonl` | File `assembly-line` appends one JSON line to per stage run, shared by every project; `plan-assembly-line` reads it. `~` means `$HOME`. |

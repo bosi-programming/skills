@@ -39,6 +39,7 @@ KEYS = {
     "assembly-line.codingModel": "''",
     "assembly-line.routineModel": "''",
     "assembly-line.uiReviewerModel": "''",
+    "assembly-line.startState": "In Progress",
     "assembly-line.reviewState": "In Review",
     "assembly-line.doneState": "Done",
     "assembly-line.runLog": "~/.bosi-skills/runs.jsonl",
