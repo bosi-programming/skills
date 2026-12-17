@@ -12,7 +12,6 @@
       ]
     },
     "code",
-    "refactor",
     "ui-review",
     "a11y-check",
     "prepare-pr",

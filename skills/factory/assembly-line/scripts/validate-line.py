@@ -14,7 +14,7 @@ DEFAULT_CATALOG = Path(__file__).resolve().parents[1] / "references" / "catalog.
 DEFAULT_LINES = Path(__file__).resolve().parents[1] / "references" / "lines"
 SAVED_NAME = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 KEPT = ("judge", "merge", "refactor")
-CODE_STAGES = ("code", "review-fix")
+CODE_STAGES = ("review-fix",)
 REFACTOR = "refactor"
 PLANNED = "plan-work"
 PR_SECTION = "## PR"
@@ -432,7 +432,7 @@ def code_stages_in(item):
     return [stage_name(branch) for branch in branches_of(item) if stage_name(branch) in CODE_STAGES]
 
 
-def check_refactor_after_code(items):
+def check_refactor_after_review_fix(items):
     errors = []
     for index, item in enumerate(items):
         names = code_stages_in(item)
@@ -445,7 +445,7 @@ def check_refactor_after_code(items):
             continue
         for name in names:
             errors.append(
-                error(name, "refactor-after-code", f"{name} writes code, so {REFACTOR} must come right after it")
+                error(name, "refactor-after-review-fix", f"{REFACTOR} must come right after {name}")
             )
     return errors
 
@@ -464,7 +464,7 @@ def check_line(line, catalog_path):
         + check_takes(items, stages)
         + check_returns(items, stages)
         + check_parallel(items, stages)
-        + check_refactor_after_code(items)
+        + check_refactor_after_review_fix(items)
     )
 
 

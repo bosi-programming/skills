@@ -755,7 +755,7 @@
       "signal": "touches-security",
       "raisedBy": "code",
       "add": "security-review",
-      "where": "after refactor"
+      "where": "after code"
     },
     {
       "signal": "no-screen-change",

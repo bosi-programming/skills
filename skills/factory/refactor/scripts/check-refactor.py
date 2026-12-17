@@ -151,7 +151,7 @@ check("catalog-has-refactor", load(CATALOG).get("stages", {}).get("refactor") is
 
 rows = load(SIGNALS).get("signals", [])
 security = [row for row in rows if row.get("signal") == "touches-security"]
-check("security-after-refactor", security and all(row.get("where") == "after refactor" for row in security),
+check("security-after-code", security and all(row.get("where") == "after code" for row in security),
       f"touches-security rows: {security}")
 
 for path in (BUILD_CATALOG, APPLY_SIGNALS, VALIDATE_LINE):

@@ -38,8 +38,8 @@ Small fix with no screen change, so no `test` or `ui-review`.
 {
   "format": "assembly-line/1",
   "ticket": "BOS-1",
-  "stages": ["judge", "evaluate-ticket", "plan-code", "code", "refactor", "prepare-pr", "review-fix",
-             "refactor", "merge"]
+  "stages": ["judge", "evaluate-ticket", "plan-code", "code", "prepare-pr", "review-fix", "refactor",
+             "merge"]
 }
 ```
 ~~~
@@ -132,9 +132,8 @@ the expanded line. A rejected edit gives `saved-line` or `line-edit`.
 - The first stage is `judge`, unless the line holds `"planned": "plan-work"`.
 - `merge` is on the line, at the top level, unless the line ends at a human gate: its last item is a top-level stage with `gate: human` and no stage on the line, parallel branches included, delivers `## PR`. A `spike` line ends at `research` this way.
 - After `merge`, only stages with `gate: auto` in their `stage.json`.
-- `code` and `review-fix` write code, so `refactor` comes right after each, or
-  after the last of a run of stages that write code, a parallel group holding
-  `code` included.
+- `refactor` comes right after `review-fix`, or after the last of a run of
+  `review-fix` stages. `code` needs no `refactor` after it.
 - Every stage name is a skill under `skills/`.
 - `ticket` matches the ticket the comment is on.
 
@@ -152,7 +151,7 @@ the expanded line. A rejected edit gives `saved-line` or `line-edit`.
 - `takes-met`: each `takes` is delivered by an earlier stage, by the stage itself, or at the start.
 - `return-target`: every `return` target is a stage on the line.
 - `parallel-group`: the branches of a group share no `delivers`.
-- `refactor-after-code`: every item holding `code` or `review-fix` is followed by `refactor`, or by another such item.
+- `refactor-after-review-fix`: every item holding `review-fix` is followed by `refactor`, or by another such item.
 
 `## Decisions`, `## Open Questions`, `## TDD Test Mapping` and the fields
 `phase`, `phasesCompleted` and `lastTouched` may be shared by parallel
@@ -172,7 +171,6 @@ A feature with tests written beside the code, review fixes and docs:
     "plan-code",
     { "parallel": ["test", "code"] },
     "code",
-    "refactor",
     "prepare-pr",
     "review-fix",
     "refactor",
@@ -183,8 +181,7 @@ A feature with tests written beside the code, review fixes and docs:
 ```
 
 `test` and `code` start together; `code` runs again once both end, to make the
-new tests pass. `refactor` follows each stage that writes code, `code` and
-`review-fix`, as the rules require. `merge` is the only `gate: human` stage, so the run stops there
+new tests pass. `refactor` follows `review-fix`, as the rules require. `merge` is the only `gate: human` stage, so the run stops there
 with a PR ready for review, unless auto gates are on and `merge` takes its own
 recommendation.
 
@@ -196,8 +193,8 @@ A small fix with no new tests of its own:
 {
   "format": "assembly-line/1",
   "ticket": "BOS-2",
-  "stages": ["judge", "evaluate-ticket", "plan-code", "code", "refactor", "prepare-pr", "review-fix",
-             "refactor", "merge"]
+  "stages": ["judge", "evaluate-ticket", "plan-code", "code", "prepare-pr", "review-fix", "refactor",
+             "merge"]
 }
 ```
 

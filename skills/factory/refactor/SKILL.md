@@ -1,19 +1,19 @@
 ---
 name: refactor
-description: "Clean up the code a code stage just wrote without changing behaviour or touching a test: small steps, tests green after each, the card's Interfaces kept, then scoped tests, lint and type-check. Required after every stage that writes code. Use to clean up code a stage wrote, or to redo this stage on a card."
+description: "Clean up the code a code stage just wrote without changing behaviour or touching a test: small steps, tests green after each, the card's Interfaces kept, then scoped tests, lint and type-check. Required after review-fix on a line. Use to clean up code a stage wrote, or to redo this stage on a card."
 ---
 
 # refactor
 
-The step after every stage that writes code. `code` makes the tests pass;
-`review-fix` fixes review findings. Neither stops to tidy what it wrote. This
+The step after `review-fix`, which fixes review findings and does not stop
+to tidy what it wrote. This
 stage does, and only that. Its goal is code that is easier to read, easier to
 understand and cleaner. The behaviour the tests pin stays the same, and the
 tests stay exactly as they are: this stage never touches a test file.
 
-It is required. `validate-line.py` rejects a line where `code` or `review-fix`
-is not followed by `refactor`, or by another stage that writes code and then
-`refactor`, and a line cannot drop it. `feature-recipe` runs it after `code`,
+It is required after `review-fix`. `validate-line.py` rejects a line where
+`review-fix` is not followed by `refactor`, or by another `review-fix` and then
+`refactor`, and a line cannot drop it. A line needs no `refactor` after `code`. `feature-recipe` runs it after `code`,
 `recipe-relay` after its fix and taste unit and after its review and fix, and
 it also runs alone.
 

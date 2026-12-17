@@ -39,7 +39,7 @@
         "scripts/test_validate_line.py",
         "scripts/validate-line.py"
       ],
-      "version": "19868648069b"
+      "version": "a68bcd86d697"
     },
     {
       "name": "code",
@@ -250,7 +250,7 @@
         "scripts/check-refactor.py",
         "stage.json"
       ],
-      "version": "1409ca059258"
+      "version": "d2548064905b"
     },
     {
       "name": "reproduce",
