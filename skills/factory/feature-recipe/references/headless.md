@@ -59,8 +59,13 @@ phase's own recommendation and keeps moving:
 2. Log it to `## Decisions` prefixed `unattended:`, quoting the recommendation,
    so the morning reader can see exactly which calls were made while nobody was
    looking.
-3. Where a driving agent is reachable in-process, its answer replaces the
-   recommendation — log that one `driver:` instead.
+3. When the checkpoint is an entry in `## Open Questions`, fill its empty
+   `answer:` with `answer: unattended — <recommendation>`, so the card stops
+   showing it open and `follow-ups` does not track it twice: the
+   `unattended:` line already puts it up for review.
+4. Where a driving agent is reachable in-process, its answer replaces the
+   recommendation — log that one `driver:` instead, and fill the answer with
+   `answer: driver — <answer>`.
 
 The rule exists so a decision never looks confirmed when nobody confirmed it. A
 night run that quietly guesses its way past a checkpoint and writes nothing down

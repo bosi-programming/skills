@@ -117,6 +117,12 @@ check(
     "a run crosses phase boundaries and logs the calls it took alone",
 )
 
+check(
+    "contract-answers-taken-questions",
+    "`answer: unattended — <recommendation>`" in contract_text,
+    "a recommendation taken alone fills the question's answer, so follow-ups does not count it twice",
+)
+
 # --- nothing routes through stdout any more -------------------------------
 
 offenders = []

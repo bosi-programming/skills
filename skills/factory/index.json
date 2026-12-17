@@ -117,7 +117,7 @@
         "scripts/check-pr-screenshots.py",
         "scripts/check-tasting-evidence.py"
       ],
-      "version": "d817d55bbec7"
+      "version": "7677328c2acb"
     },
     {
       "name": "follow-ups",
