@@ -147,7 +147,7 @@ check("saved-lines-exist", not absent, f"missing: {absent}")
 check_all(
     "validates-before-showing",
     block(skill, "## 3. Validate each line", r"^## "),
-    "`$SKILL_DIR/../assembly-line/scripts/validate-line.py`",
+    "`$SKILL_DIR/../../factory/assembly-line/scripts/validate-line.py`",
     "`{scratch}/<ticket>.line.json`",
     '`"valid"`',
     "`stage`",

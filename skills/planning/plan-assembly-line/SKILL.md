@@ -66,10 +66,10 @@ A stage with fewer than 5 runs has a null suggestion. Show each `because` as it 
 Write each suggested line to `{scratch}/<ticket>.line.json` as the full line object from `../../factory/assembly-line/references/line-format.md`, with `format` (`assembly-line/1`), `ticket` and `stages`, not a bare list of stages. When the line carries `planned`, the file holds it too. When the line starts from a saved line, the file holds `from`, with `drop` and `add`, in place of `stages`. In the command below, `$SKILL_DIR` is this skill's folder.
 
 ```bash
-python3 "$SKILL_DIR/../assembly-line/scripts/validate-line.py" {scratch}/<ticket>.line.json
+python3 "$SKILL_DIR/../../factory/assembly-line/scripts/validate-line.py" {scratch}/<ticket>.line.json
 ```
 
-Run the validator, `$SKILL_DIR/../assembly-line/scripts/validate-line.py`, on every line before showing it. It prints a json object with `"valid"` and a list of errors, and for a `from` line the expanded stages under `"line"`; show those expanded stages, not the `from` form. Exit `0` means valid, `1` invalid, `2` a usage error.
+Run the validator, `$SKILL_DIR/../../factory/assembly-line/scripts/validate-line.py`, on every line before showing it. It prints a json object with `"valid"` and a list of errors, and for a `from` line the expanded stages under `"line"`; show those expanded stages, not the `from` form. Exit `0` means valid, `1` invalid, `2` a usage error.
 
 Fix a suggestion of your own that fails, then run it again. For an error on a line the engineer edited, show its `stage` and `rule`. For a `takes-met` error, show the stage to add: the stage named after `delivered by` in the message. If the message says no stage in the catalog delivers it, say that.
 
