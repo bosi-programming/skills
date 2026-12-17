@@ -142,10 +142,14 @@ Then wait:
 
 1. **Tree:** each item with title, kind, labels (`plan-work.labels`),
    `blocked by` and its reasons.
-2. **Bodies:** each in full in the reply, every heading included, exactly as
-   it will be saved, not only in `plan.json` and not as a summary: the person
-   approves what they read. When reworking,
-   tag each new, changed or unchanged, with the diff.
+2. **Bodies:** write every body, in full and exactly as it will be saved,
+   to one Markdown file, `plan-bodies.md`, next to `plan.json` in the session's
+   scratch or temp folder. Give each item one section with its title, kind,
+   labels and `blocked by`, then its body with every heading. Give the person
+   the file's full absolute path in the reply instead of pasting the bodies.
+   When reworking, tag each item new, changed or unchanged in the file, and
+   show a diff for each changed one. The person approves what they read in
+   that file.
 3. **Questions:** numbered, one fact each, tied to its item.
 4. **Rules used:** the standard and ref, and the lint result or why it did not
    run.
