@@ -50,9 +50,10 @@ Take the next unit from the card's `phase` / `runNext`:
   last unit. A `runNext` of `test`, `code`, or of the old `phase-3-cooking.md`
   or `phase-4-tasting.md` means these units.
 - The refactor unit is `refactor` (`../refactor/SKILL.md`), which runs alone,
-  on the model `recipe-relay.codingModel` names. It is required: it runs
-  right after step 3 of _Cooking in parallel_ and again right after section 5,
-  every time either one runs. A `runNext` of `refactor` means this unit.
+  on the model `recipe-relay.codingModel` names. It runs after `review-fix` only:
+  right after section 5, every time it runs, and never after _Cooking in
+  parallel_. A `runNext` of `refactor` means this unit. A card whose last
+  completed phase is `code` or `tasting` goes on to Plating.
 - The Plating unit is `prepare-pr` (`../prepare-pr/SKILL.md`), which runs alone.
   A `runNext` of `prepare-pr` or of the old `phase-5-plating.md` means this
   unit. The Documentation unit is `code-docs` (`../code-docs/SKILL.md`), which
@@ -152,8 +153,6 @@ agent on the model `recipe-relay.codingModel` names, default `''`.
    or the Acceptance Criteria. Then it runs the rest of `code`. Tell it to
    skip `code`'s section 5: section 5 below runs the one review. With no
    review to lean on, `code`'s project checks stay its hard gate.
-4. **Refactor.** Once the fix and taste agent returns, run the refactor unit
-   on `{branch}`.
 
 ### UI review
 
@@ -162,8 +161,7 @@ in the browser; for any other change, skip this section and log the skip to
 `## Decisions` as `relay:`.
 
 1. **Order.** Start the UI review after the fix and taste agent returns from
-   step 3 of _Cooking in parallel_ and the refactor unit of step 4 returns
-   after it.
+   step 3 of _Cooking in parallel_.
 2. **Screenshots.** Tell the fix and taste agent, in its prompt, to do this
    once `code`'s checks pass. It clears the folder `{scratch}/ui-review/`,
    brings the change up the way the project already does, and screenshots every
@@ -174,7 +172,7 @@ in the browser; for any other change, skip this section and log the skip to
 3. **Review.** Load, read completely and execute `../../quality/ui-review/SKILL.md` on
    the card, handing it the project rules above.
 4. **Route the result.** A `fail` verdict goes back to the fix agent, with the
-   screenshots' paths, in a new fix and taste round, then the refactor unit, then a new review;
+   screenshots' paths, in a new fix and taste round, then a new review;
    do this at most twice. A third `fail` stops the run with
    `runStatus: needs-input`. An `inconclusive` verdict goes
    on the card with its reason, logged as `relay:`, and the run moves on to

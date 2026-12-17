@@ -239,7 +239,7 @@
         "scripts/check-split-cooking.py",
         "scripts/check-ui-review.py"
       ],
-      "version": "af4c42f15207"
+      "version": "966c0bbc0349"
     },
     {
       "name": "refactor",
@@ -250,7 +250,7 @@
         "scripts/check-refactor.py",
         "stage.json"
       ],
-      "version": "d2548064905b"
+      "version": "afe9090b4b27"
     },
     {
       "name": "reproduce",

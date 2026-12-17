@@ -14,8 +14,7 @@ tests stay exactly as they are: this stage never touches a test file.
 It is required after `review-fix`. `validate-line.py` rejects a line where
 `review-fix` is not followed by `refactor`, or by another `review-fix` and then
 `refactor`, and a line cannot drop it. A line needs no `refactor` after `code`. `feature-recipe` runs it after `code`,
-`recipe-relay` after its fix and taste unit and after its review and fix, and
-it also runs alone.
+`recipe-relay` only after its review and fix, and it also runs alone.
 
 ## Input
 

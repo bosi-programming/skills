@@ -73,6 +73,12 @@ ci += [p for p in ("waits for ci", "after `refactor`", "`prepare-pr`'s section 5
 ci += [p for p in ("ci still gets waited on",) if p in plating]
 check("review-before-ci", not ci, f"wrong: {ci}")
 
+cooking = flatten(block(skill, "### Cooking in parallel", r"^##"))
+shots_flat = flatten(shots)
+check("refactor-only-after-review-fix",
+      "refactor" not in cooking and "refactor" not in shots_flat and "after `review-fix` only" in plating,
+      "refactor must run only after review-fix, never after cooking or a UI review round")
+
 validate = block(read(README), "## Validate a change", r"^## ")
 check("readme-validate-command", "check-no-pause.py" in validate, "README must list check-no-pause.py")
 
