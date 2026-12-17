@@ -67,6 +67,7 @@ check_all("design-unit", units, "design unit", "`../evaluate-ticket/SKILL.md`", 
 check_all("plating-unit", units, "plating unit", "`../prepare-pr/SKILL.md`", "`phase-5-plating.md`")
 check_all("no-contract-read", units, "do not read `../feature-recipe/references/headless.md`", "`## Open Questions`", "`runQuestion`", "force-push")
 check_all("return-cap", units, "at most 100 words")
+check_all("start-state", block(skill, "## 1. Start or resume", r"^## "), "`recipe-relay.startState`", "`me`", "`relay: started`")
 check_all("routine-model", units, "`recipe-relay.routineModel`", "plating", "documentation")
 check_all("plating-skips-self-review", units, "skip plating's section 2")
 check_all("one-review-per-run", units, "skip `code`'s section 5")

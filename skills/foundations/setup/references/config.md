@@ -105,6 +105,7 @@ becomes that file's `## Guidance`, and prose above the first section goes to
 | `better-code-review.reviewerModel` | `''` | Model for the Spec, Standards and Tests sub-agents. Empty means the model the review runs on. |
 | `better-code-review.reviewMode` | `fast` | How the Slack mode treats the fresh clone of each PR: `fast` installs nothing and lists the checks that need dependencies as not verified; `slow` installs from the lockfile first so those checks run. |
 | `recipe-relay.codingModel` | `''` | Model for the sub-agents that write tests and code in Cooking, and for the fix sub-agent in `review-fix`. Empty means the model the relay runs on. |
+| `recipe-relay.startState` | `In Progress` | Tracker state the relay moves the task to when it takes it, before the first unit; it also assigns an unassigned task to the person running the relay. Empty skips the move. |
 | `recipe-relay.reviewState` | `In Review` | Tracker state the relay moves the task to once its PR is open. Empty skips the move. |
 | `recipe-relay.doneState` | `Done` | Tracker state the relay moves the task to when Documentation closes it. Empty skips the move. |
 | `recipe-relay.uiReviewerModel` | `''` | Model for the UI reviewer that compares screenshots with the design, in `ui-review`. Empty means the model the session runs on. |
@@ -114,7 +115,7 @@ becomes that file's `## Guidance`, and prose above the first section goes to
 | `assembly-line.codingModel` | `''` | Model for the test writers, the code writers and the fix agent, and for the fix sub-agent `assembly-line` hands `review-fix`. Empty means the model the line runs on. |
 | `assembly-line.routineModel` | `''` | Model for `prepare-pr` and `code-docs`, and for the review sub-agent `assembly-line` hands `review-fix`. Empty means the model the line runs on. |
 | `assembly-line.uiReviewerModel` | `''` | Model for the reviewer `assembly-line` hands `ui-review`. Empty means the model the line runs on. |
-| `assembly-line.startState` | `In Progress` | Tracker state `assembly-line` moves the ticket to when it takes it, before the first stage; it also assigns an unassigned ticket to the person running the line. Empty skips the move. |
+| `assembly-line.startState` | `In Progress` | Tracker state `assembly-line` moves the ticket to when it takes it, before the first stage, and `open-restaurant` moves the parent and each sub-issue to when they start; it also assigns an unassigned ticket to the person running the line. Empty skips the move. |
 | `assembly-line.reviewState` | `In Review` | Tracker state `assembly-line` moves the ticket to once `prepare-pr` opens the PR. Empty skips the move. |
 | `assembly-line.doneState` | `Done` | Tracker state `merge` moves the ticket to under `assembly-line`, in place of `open-restaurant.doneState`. Empty skips the move. |
 | `assembly-line.runLog` | `~/.bosi-skills/runs.jsonl` | File `assembly-line` appends one JSON line to per stage run, shared by every project; `plan-assembly-line` reads it. `~` means `$HOME`. |

@@ -133,6 +133,8 @@ check_none("no-draft-pr", skill, "one draft pr", "anything but a draft", "mark e
 check_all("pr-to-sub-issue", text["cards"])
 check_all("implemented-state", text["cards"], "`open-restaurant.implementedState`", "in place of `assembly-line.reviewState`")
 check_all("card-stops", text["cards"], "`## blocked <id>`")
+check_all("parent-start-state", text["line"], "`assembly-line.startState`", "`restaurant: started`")
+check_all("sub-issue-start-state", text["plan"], "`assembly-line.startState`")
 
 check_all("unblock-file", text["unblock"], "`{scratch}/unblock/<a>-to-<b>.md`", "`## upstream interfaces (<a>)`")
 check_all("unblock-earliest", text["unblock"], "`plan-code`")

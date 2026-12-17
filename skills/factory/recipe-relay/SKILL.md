@@ -23,6 +23,15 @@ through a sub-agent, as an interactive invocation: take the task from what
 the user already said, and don't write `runMode: headless` to the card. To
 route, this session reads only the card's frontmatter; the units read the rest.
 
+When the task came from a tracker, take it before the first unit: move it to
+`recipe-relay.startState`, default `In Progress`, unless that is empty or the
+task already sits in that state or a later one, and assign it to the person
+running the relay (`me` in Linear) when it has no assignee. Leave a task
+assigned to someone else as it is. Log `relay: started <state>, assigned
+<person>` to `## Decisions`, naming each part skipped and why. A failed move or
+assign is logged the same way, and the run goes on. A resume skips this when a
+`relay: started` line exists.
+
 When the run resumes with a person's answer to an open question, log it word
 for word as `relay: answer <id>: <answer>` to `## Decisions` before the next
 unit starts.

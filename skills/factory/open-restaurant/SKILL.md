@@ -23,6 +23,9 @@ this skill reads the rest:
 - `open-restaurant.repoByLabel` — map from a sub-issue label to the folder of
   the repo it works in. Default `{}`: take the repo from the sub-issue's own
   text.
+- `assembly-line.startState` — tracker state the parent and each sub-issue
+  move to when they start, read from `.bosi-skills/assembly-line.md` the same
+  way. Default `In Progress`; `''` means no move.
 - `open-restaurant.implementedState` — tracker state a sub-issue moves to once
   its PR is open. Default `In Review`; `''` means no move.
 - `open-restaurant.doneState` — state a merged sub-issue, and a parent with no
@@ -129,7 +132,10 @@ this file says "the command the guidance names", look there; it may name:
 Follow `../assembly-line/SKILL.md` on the service card: its sections 1, 3, 4, 5
 and 6, with these overrides:
 
-- Its section 2 does not apply: the service card is the card.
+- Its section 2 does not apply: the service card is the card. Still take the
+  parent as that section says, with `assembly-line.startState`, before the
+  first step, and log `restaurant: started <state>, assigned <person>` to
+  `## Decisions`; a resume skips it when a `restaurant: started` line exists.
 - The `{"group": "sub-issues"}` step does not stop the read. The group step
   runs this skill's sections 3 to 6.
 - Run only the stages the parent's line names, in its order. A parent line
@@ -154,7 +160,9 @@ One card and one PR per sub-issue. Fill `## Sub-issues` first, one row per
 sub-issue, then decide when each may start.
 
 1. **Card.** Make each sub-issue's card as `../assembly-line/SKILL.md` section 2
-   says, with `task` set to the sub-issue identifier. When the service card
+   says, with `task` set to the sub-issue identifier, but do not take the
+   sub-issue yet: its line moves it to `assembly-line.startState` and assigns
+   it in section 4, when it starts. When the service card
    holds a `## Contract`, add a `## Parent contract` section with the entries
    where this sub-issue is producer or consumer; with no `## Contract` write
    no `## Parent contract`. Its `## Interfaces` must match them, and its

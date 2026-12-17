@@ -174,7 +174,7 @@
         "references/early-unblock.md",
         "scripts/check-open-restaurant.py"
       ],
-      "version": "1984256cd415"
+      "version": "6a61b72dbc0d"
     },
     {
       "name": "plan-code",
@@ -239,7 +239,7 @@
         "scripts/check-split-cooking.py",
         "scripts/check-ui-review.py"
       ],
-      "version": "a14060180359"
+      "version": "af4c42f15207"
     },
     {
       "name": "refactor",

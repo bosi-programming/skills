@@ -70,7 +70,8 @@ the ones in `./references/config.md`:
    e. Model for the `recipe-relay` UI reviewer, or the one the relay runs on.
    f. Model for the `recipe-relay` Plating and Documentation units and the
       sub-agent that runs its closing review, or the one the relay runs on.
-   g. State the relay moves a task to once its PR opens, or `In Review`, and
+   g. State the relay moves a task to when it takes it, or `In Progress`;
+      the state it moves it to once its PR opens, or `In Review`; and
       the state it moves it to when Documentation closes it, or `Done`.
    h. Any rules for `## Guidance` of `recipe-relay.md`, which belongs in the
       project's own folder while the project lasts.
