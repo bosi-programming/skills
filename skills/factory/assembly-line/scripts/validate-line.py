@@ -13,7 +13,8 @@ SHARED_FIELDS = ("phase", "phasesCompleted", "lastTouched")
 DEFAULT_CATALOG = Path(__file__).resolve().parents[1] / "references" / "catalog.json"
 DEFAULT_LINES = Path(__file__).resolve().parents[1] / "references" / "lines"
 SAVED_NAME = re.compile(r"^[a-z0-9][a-z0-9-]*$")
-KEPT = ("judge", "merge", "refactor")
+KEPT = ("judge", "merge")
+SESSION_STAGES = ("judge", "ui-review", "security-review", "review-fix")
 CODE_STAGES = ("review-fix",)
 REFACTOR = "refactor"
 PLANNED = "plan-work"
@@ -73,6 +74,13 @@ def is_parallel(item):
     return isinstance(branches, list) and bool(branches) and all(map(is_stage_item, branches))
 
 
+def is_together(item):
+    if not isinstance(item, dict) or set(item) != {"together"}:
+        return False
+    members = item["together"]
+    return isinstance(members, list) and len(members) >= 2 and all(map(is_stage_item, members))
+
+
 def stage_name(item):
     return item if isinstance(item, str) else item["stage"]
 
@@ -89,7 +97,7 @@ def load_line(path):
 
 
 def is_item(item):
-    return is_stage_item(item) or is_group(item) or is_parallel(item)
+    return is_stage_item(item) or is_group(item) or is_parallel(item) or is_together(item)
 
 
 def valid_add(entry):
@@ -152,7 +160,7 @@ def check_shape(line):
         return errors
     for number, item in enumerate(stages, 1):
         if not is_item(item):
-            bad(f"item {number} is not a stage, a parallel group or a sub-issue group")
+            bad(f"item {number} is not a stage, a parallel group, a together group of two or more stages or a sub-issue group")
     return errors
 
 
@@ -192,6 +200,8 @@ def load_catalog(path):
 def branches_of(item):
     if isinstance(item, dict) and "parallel" in item:
         return list(item["parallel"])
+    if isinstance(item, dict) and "together" in item:
+        return list(item["together"])
     if is_group(item):
         return []
     return [item]
@@ -218,7 +228,7 @@ def check_first_judge(items, stages, planned=False):
     if planned:
         return []
     first = items[0]
-    if is_group(first) or is_parallel(first):
+    if is_group(first) or is_parallel(first) or is_together(first):
         return [error(None, "first-judge", "the first item must be judge")]
     name = stage_name(first)
     if name not in stages or name == "judge":
@@ -230,11 +240,15 @@ def merge_index(items):
     for index, item in enumerate(items):
         if is_stage_item(item) and stage_name(item) == "merge":
             return index
+        if is_together(item) and stage_name(item["together"][-1]) == "merge":
+            return index
     return None
 
 
 def ends_at_human_gate(items, stages):
     last = items[-1]
+    if is_together(last):
+        last = last["together"][-1]
     if not is_stage_item(last):
         return False
     entry = stages.get(stage_name(last))
@@ -289,6 +303,8 @@ def check_takes(items, stages):
         known = [stage_name(b) for b in branches_of(item) if stage_name(b) in stages]
         for name in known:
             own = delivers(stages[name])
+            if is_together(item):
+                own = set()
             for take in stages[name].get("takes") or []:
                 if opened or take in met or take in own:
                     continue
@@ -300,6 +316,8 @@ def check_takes(items, stages):
                 errors.append(
                     error(name, "takes-met", f"{name} takes {take}, which no earlier stage delivers; {detail}")
                 )
+            if is_together(item):
+                met |= delivers(stages[name])
         for name in known:
             met |= delivers(stages[name])
     return errors
@@ -346,6 +364,28 @@ def check_parallel(items, stages):
     return errors
 
 
+def check_together(items, stages):
+    errors = []
+    for item in items:
+        if not is_together(item):
+            continue
+        names = [stage_name(member) for member in item["together"]]
+        for position, name in enumerate(names):
+            if name in SESSION_STAGES:
+                errors.append(
+                    error(name, "together-group", f"{name} runs in the session, not in a together group")
+                )
+                continue
+            if name not in stages:
+                continue
+            gate = stages[name].get("gate")
+            if gate != "auto" and position != len(names) - 1:
+                errors.append(
+                    error(name, "together-group", f"{name} has gate {gate}; only the last stage of a together group may")
+                )
+    return errors
+
+
 def load_saved(name, lines_dir):
     if not SAVED_NAME.match(name):
         return None, f"from {name} is not a saved line name"
@@ -369,8 +409,16 @@ def load_saved(name, lines_dir):
     return saved, None
 
 
+def anchor_names(item):
+    if is_stage_item(item):
+        return [stage_name(item)]
+    if is_together(item):
+        return [stage_name(member) for member in item["together"]]
+    return []
+
+
 def top_level_names(items):
-    return [stage_name(item) for item in items if is_stage_item(item)]
+    return [name for item in items for name in anchor_names(item)]
 
 
 def drop_names(items, dropped):
@@ -380,6 +428,12 @@ def drop_names(items, dropped):
             branches = [b for b in item["parallel"] if stage_name(b) not in dropped]
             if branches:
                 kept.append({"parallel": branches})
+        elif is_together(item):
+            members = [m for m in item["together"] if stage_name(m) not in dropped]
+            if len(members) > 1:
+                kept.append({"together": members})
+            elif members:
+                kept.append(members[0])
         elif is_stage_item(item) and stage_name(item) in dropped:
             continue
         else:
@@ -388,7 +442,7 @@ def drop_names(items, dropped):
 
 
 def insert_after(items, after, item):
-    index = max(i for i, other in enumerate(items) if is_stage_item(other) and stage_name(other) == after)
+    index = max(i for i, other in enumerate(items) if after in anchor_names(other))
     items.insert(index + 1, item)
 
 
@@ -432,7 +486,15 @@ def code_stages_in(item):
     return [stage_name(branch) for branch in branches_of(item) if stage_name(branch) in CODE_STAGES]
 
 
+def starts_with_refactor(item):
+    if is_together(item):
+        item = item["together"][0]
+    return is_stage_item(item) and stage_name(item) == REFACTOR
+
+
 def check_refactor_after_review_fix(items):
+    if REFACTOR not in all_names(items):
+        return []
     errors = []
     for index, item in enumerate(items):
         names = code_stages_in(item)
@@ -440,7 +502,7 @@ def check_refactor_after_review_fix(items):
             continue
         following = items[index + 1] if index + 1 < len(items) else None
         if following is not None and (
-            (is_stage_item(following) and stage_name(following) == REFACTOR) or code_stages_in(following)
+            starts_with_refactor(following) or code_stages_in(following)
         ):
             continue
         for name in names:
@@ -464,6 +526,7 @@ def check_line(line, catalog_path):
         + check_takes(items, stages)
         + check_returns(items, stages)
         + check_parallel(items, stages)
+        + check_together(items, stages)
         + check_refactor_after_review_fix(items)
     )
 

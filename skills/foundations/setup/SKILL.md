@@ -79,7 +79,8 @@ the ones in `./references/config.md`:
       or the one the line runs on.
    j. Model for the `assembly-line` UI reviewer, or the one the line runs on.
    k. Model for the `assembly-line` `prepare-pr` and `code-docs` stages and
-      the closing review, or the one the line runs on.
+      the closing review, or the one the line runs on; and model for every
+      other stage sub-agent and together group, or the one the line runs on.
    l. State the line moves a ticket to when it takes it, or `In Progress`;
       the state it moves it to once its PR opens, or `In Review`; and
       the state it moves it to once `merge` merges it, or `Done`.

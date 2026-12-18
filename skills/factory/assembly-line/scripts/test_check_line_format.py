@@ -18,6 +18,7 @@ SECTIONS = {
              '`{"stage": "<name>", "with": {...}}`. Card inputs come from `takes` in `stage.json`, '
              "and the `gate` comes from `stage.json` too.\n",
     "parallel": '## Parallel groups\n\n`{"parallel": [...]}` runs its branches at the same time.\n',
+    "together": '## Together groups\n\n`{"together": [...]}` runs its stages in order in one sub-agent.\n',
     "latest-wins": "## More than one line comment\n\nThe line comment created last wins.\n",
     "sub-issues": '## Sub-issue groups\n\n`{"group": "sub-issues"}` runs each sub-issue\'s own line '
                   "without its `merge`; the parent's `merge` merges them all.\n",
@@ -123,6 +124,17 @@ class LineFormatCheck(unittest.TestCase):
     def test_fails_on_an_unknown_stage_inside_a_parallel_group(self):
         full = FULL[:3] + [{"parallel": ["test", "no-such-stage"]}] + FULL[4:]
         result = self.write(document(full=full))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("no-such-stage", result.stdout)
+
+    def test_merge_last_in_a_together_group_counts_as_merge(self):
+        short = SHORT[:-1] + [{"together": ["follow-ups", "merge"]}]
+        result = self.write(document(short=short))
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_fails_on_an_unknown_stage_inside_a_together_group(self):
+        short = SHORT[:1] + [{"together": ["evaluate-ticket", "no-such-stage"]}] + SHORT[3:]
+        result = self.write(document(short=short))
         self.assertEqual(result.returncode, 1)
         self.assertIn("no-such-stage", result.stdout)
 

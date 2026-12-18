@@ -154,9 +154,12 @@ security = [row for row in rows if row.get("signal") == "touches-security"]
 check("security-after-code", security and all(row.get("where") == "after code" for row in security),
       f"touches-security rows: {security}")
 
-for path in (BUILD_CATALOG, APPLY_SIGNALS, VALIDATE_LINE):
+for path in (BUILD_CATALOG, APPLY_SIGNALS):
     kept = re.search(r"^KEPT = \((.*)\)$", read(path), re.MULTILINE)
     check(f"kept-{path.stem}", kept and '"refactor"' in kept.group(1), f"{path.name} KEPT lacks refactor")
+kept = re.search(r"^KEPT = \((.*)\)$", read(VALIDATE_LINE), re.MULTILINE)
+check("droppable-validate-line", kept and '"refactor"' not in kept.group(1),
+      "validate-line.py KEPT holds refactor, so a line cannot drop it")
 
 check_all("code-hands-to-refactor", block(code, "## 8. Stage done", r"^## "), "`../refactor/SKILL.md`")
 check_all("code-headless-to-refactor", block(code, "## Headless", r"^### "), "`../refactor/SKILL.md`")

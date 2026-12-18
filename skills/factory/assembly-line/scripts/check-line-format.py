@@ -13,6 +13,7 @@ SECTIONS = {
     "marker": ("## Marker", ["```json", f'"format": "{FORMAT}"']),
     "order": ("## Stages and inputs", ["`stages`", '"stage"', '"with"', "`takes`", "`gate`", "`stage.json`"]),
     "parallel": ("## Parallel groups", ['"parallel"']),
+    "together": ("## Together groups", ['"together"']),
     "latest-wins": ("## More than one line comment", ["created last"]),
     "sub-issues": ("## Sub-issue groups", ['"group"', '"sub-issues"', "`merge`"]),
     "saved": ("## Saved lines", ['"name"', '"from"', '"add"', '"drop"', '"after"', '"item"', '"planned"', "`./lines/`",
@@ -65,6 +66,18 @@ def names(items):
             yield item["stage"]
         elif isinstance(item, dict) and isinstance(item.get("parallel"), list):
             yield from names(item["parallel"])
+        elif isinstance(item, dict) and isinstance(item.get("together"), list):
+            yield from names(item["together"])
+
+
+def top_level(items):
+    for item in items:
+        if isinstance(item, dict) and isinstance(item.get("together"), list):
+            yield list(names(item["together"]))
+        elif isinstance(item, dict) and isinstance(item.get("parallel"), list):
+            yield []
+        else:
+            yield list(names([item]))
 
 
 def check_sections(text):
@@ -98,10 +111,12 @@ def check_line(name, line):
     check(f"{name}-format", line.get("format") == FORMAT, f"format is {line.get('format')!r}, want {FORMAT!r}")
     check(f"{name}-ticket", isinstance(line.get("ticket"), str) and line["ticket"], "ticket missing")
     check(f"{name}-first-judge", items[:1] == ["judge"], "the first stage must be judge")
-    check(f"{name}-has-merge", "merge" in items, "merge missing from the top level")
+    groups = list(top_level(items))
+    at = next((index for index, group in enumerate(groups) if "merge" in group), None)
+    check(f"{name}-has-merge", at is not None, "merge missing from the top level")
     unknown = sorted(set(names(items)) - stages())
     check(f"{name}-known-stages", not unknown, f"not a skill under skills/: {unknown}")
-    after = list(names(items[items.index("merge") + 1:])) if "merge" in items else []
+    after = list(names(items[at + 1:])) if at is not None else []
     human = [stage for stage in after if gate(stage) != "auto"]
     check(f"{name}-auto-after-merge", not human, f"not gate auto after merge: {human}")
     return items

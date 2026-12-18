@@ -116,13 +116,23 @@ def item_name(item):
     return None
 
 
+def together_of(item):
+    if isinstance(item, dict) and isinstance(item.get("together"), list):
+        return item["together"]
+    return None
+
+
+def item_names(item):
+    if isinstance(item, dict) and isinstance(item.get("parallel"), list):
+        return [item_name(branch) for branch in item["parallel"]]
+    members = together_of(item)
+    if members is not None:
+        return [item_name(member) for member in members]
+    return [item_name(item)]
+
+
 def names_in(stages):
-    names = set()
-    for item in stages:
-        if isinstance(item, dict) and isinstance(item.get("parallel"), list):
-            names.update(item_name(branch) for branch in item["parallel"])
-        else:
-            names.add(item_name(item))
+    names = {name for item in stages for name in item_names(item)}
     names.discard(None)
     return names
 
@@ -130,10 +140,17 @@ def names_in(stages):
 def remove_stage(rest, name):
     result = []
     for item in rest:
+        members = together_of(item)
         if isinstance(item, dict) and isinstance(item.get("parallel"), list):
             branches = [b for b in item["parallel"] if item_name(b) != name]
             if branches:
                 result.append({**item, "parallel": branches})
+        elif members is not None:
+            kept = [m for m in members if item_name(m) != name]
+            if len(kept) > 1:
+                result.append({"together": kept})
+            elif kept:
+                result.append(kept[0])
         elif item_name(item) != name:
             result.append(item)
     return result
@@ -145,7 +162,7 @@ def add_stage(head, rest, name, where):
         return None
     side, anchor = match.groups()
     for index, item in enumerate(rest):
-        if item_name(item) == anchor:
+        if item_name(item) == anchor or (together_of(item) is not None and anchor in item_names(item)):
             position = index + 1 if side == "after" else index
             return rest[:position] + [name] + rest[position:]
     if side == "after" and anchor in names_in(head):

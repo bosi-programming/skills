@@ -2,6 +2,7 @@
 codingModel: ''
 routineModel: ''
 uiReviewerModel: ''
+defaultModel: ''
 startState: In Progress
 reviewState: In Review
 doneState: Done

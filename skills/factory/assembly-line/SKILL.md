@@ -20,6 +20,7 @@ Read the keys below as `../../foundations/setup/references/config.md` says: look
 - `assembly-line.codingModel` (`''`): model for the test writers, the code writers and the fix agent.
 - `assembly-line.routineModel` (`''`): model for `prepare-pr`, `code-docs` and the review sub-agent.
 - `assembly-line.uiReviewerModel` (`''`): model for the UI reviewer.
+- `assembly-line.defaultModel` (`''`): model for every other stage sub-agent, and for a together group none of whose stages has its own key.
 - `assembly-line.startState` (`In Progress`): tracker state the ticket moves to when the line takes it. Empty skips the move.
 - `assembly-line.reviewState` (`In Review`): tracker state once the PR is open. Empty skips the move.
 - `assembly-line.doneState` (`Done`): tracker state once `merge` merges. Empty skips the move.
@@ -61,21 +62,23 @@ Then take the ticket in the tracker it came from, before any stage runs: move it
 
 ## 3. Run each stage
 
-A step is one top-level item of the line: a stage name, a stage object (its `with` keys go into the prompt), or a parallel group. Run steps one at a time.
+A step is one top-level item of the line: a stage name, a stage object (its `with` keys go into the prompt), a parallel group or a together group. Run steps one at a time.
 
 Each stage runs in its own `general-purpose` sub-agent with the _Stage prompt_ below. `judge`, `ui-review`, `security-review` and `review-fix` run in this session instead, since they spawn their own sub-agents; hand each their own `Stage rules:` to paste into every sub-agent prompt they write.
 
-Models: `assembly-line.codingModel` for writers and the fix agent; `assembly-line.routineModel` for `prepare-pr` and `code-docs`. Hand both to `review-fix` in place of the `recipe-relay` keys, and `assembly-line.uiReviewerModel` to `ui-review`.
+Models: `assembly-line.codingModel` for writers and the fix agent; `assembly-line.routineModel` for `prepare-pr` and `code-docs`; `assembly-line.defaultModel` for every other stage sub-agent. Hand `codingModel` and `routineModel` to `review-fix` in place of the `recipe-relay` keys, and `assembly-line.uiReviewerModel` to `ui-review`. A together group runs on the first non-empty of `codingModel` (when it holds `code` or `test`), `defaultModel` (when it holds a stage with no key of its own), then `routineModel`.
 
 `prepare-pr` opens the PR ready for review, never as a draft, whatever its own draft rules say. Tell it to skip its own review step (`review-fix` reviews the diff), to skip its section 5 so it returns once the PR is open, and then to move the task to `assembly-line.reviewState` in the tracker the card came from.
 
 A `{"parallel": ["test", "code"]}` group follows _Cooking in parallel_. Any other parallel group starts every branch at once and ends when all end.
 
+A `{"together": [...]}` group runs its stages in order in one sub-agent, so the system prompt and settings load once. Its prompt holds the _Stage prompt_ once per stage, in order, each under a `Stage <n>: <stage>` heading with that stage's `with` keys and `Stage rules:`, and `Next stage:` naming the stage after it (the last names the step after the group). Tell it to run each stage to its closing section before starting the next, to stop at the first stage that ends on a failing verdict, `needs-input`, `blocked` or `gate`, and to end its reply with one `Verdict <stage>: <verdict>` line per stage it ran. The driver then treats each stage's verdict as if that stage had run alone: section 4 for a failing verdict, _Gates_ for a gate. A go-back to a stage inside a group reruns the group from that stage. When `assembly-line.delivery` is `main`, a `prepare-pr` or `merge` in a group runs in this session after the sub-agent returns, as _Straight main_ says.
+
 ### Stage prompt
 
 > Load and execute the stage's `SKILL.md` against the recipe card at `{card path}`, with the stage's `with` keys, if the line gives any. Follow its own `## Headless` section for every checkpoint it names, taking the recommendation it states, and log it to `## Decisions` prefixed `line:` (a person is running this, just not being asked). Never write a `line: step` or a `line: return` line to `## Decisions`: the driver writes them, once per step, after the stage returns.
 > When auto gates are on, add the line `Auto gates: on` as its own line at the end of this prompt, before `Project rules:`. With it, a gate stage takes its own recommendation as its `## Auto gates` section says. Without it the stage never approves for a person.
-> When a step follows this one, add the line `Next stage: <stage>` as its own line at the end of this prompt, after `Auto gates: on` and before `Project rules:`, naming the next step's stage (a parallel group's stages joined by `, `). `code-docs` reads it to leave `status` and `runStatus` to the stage that ends the line. The last step gets no such line.
+> When a step follows this one, add the line `Next stage: <stage>` as its own line at the end of this prompt, after `Auto gates: on` and before `Project rules:`, naming the next step's stage (a parallel group's stages joined by `, `; a together group's first stage). `code-docs` reads it to leave `status` and `runStatus` to the stage that ends the line. The last step gets no such line.
 > Never read the whole card. Read the frontmatter and only the sections the stage reads or writes with `python3 "$SKILL_DIR/scripts/card.py" read {card path} "<section>" ...`, and write each section with `card.py write`, `card.py append` (for `## Decisions`) or `card.py set` (frontmatter), in place of any whole-card `Write` the stage's file asks for. The driver writes this skill's folder, as an absolute path, in place of `$SKILL_DIR` here. Each `## Decisions` line is one sentence under 200 characters; the detail goes in the section the stage owns. A finding goes in one section only: the review stage's own section keeps the verdict and the findings that fail it; the rest go to `## Quality Gate Results` alone.
 > Do not read `../feature-recipe/references/headless.md`: this prompt holds what you need from it. Stop and return control once the stage's closing section is written. Do not set `runMode` on the card. Never merge, delete work written on purpose, force-push, rewrite history, run an irreversible migration, or change credentials or production. At one of those, or at a question with no reasonable default, stop: write an entry to `## Open Questions` with an id, the question, the options and your recommendation; set `runStatus` to `needs-input` for a one-way door or `blocked` when something external must change; set `runQuestion` to the id; leave `runNext`, `phase` and `phasesCompleted` alone; and log the stop to `## Decisions`. Return at most 100 words on what got decided, and end the reply with `Verdict:` and the stage's verdict. The rest stays on the card.
 
@@ -165,7 +168,7 @@ Note `startedAt` and `endedAt` around each stage with `date -u +%Y-%m-%dT%H:%M:%
 python3 "$SKILL_DIR/scripts/run-log.py" append --log <assembly-line.runLog> --ticket <id> --kind <kind> --line <from> --stage <stage> --started-at <iso> --ended-at <iso> --verdict <verdict> --loops <n> --tokens <n> --changed-by <signal>
 ```
 
-Leave out a flag whose value is `null` or the default. `--log` is `assembly-line.runLog`; `--kind` is section 1's `kind`; `--line` is the line's `from` name, `null` for a `stages` line; `--loops` (`loops`) counts this stage's earlier runs; `--tokens` (`tokens`) is the sub-agent's harness total, left out for `judge`, `ui-review`, `security-review` and `review-fix`, which run in this session; `--changed-by` (`changedBy`) names the `"applied"` add signal for that stage; `--verdict` is the stage's `Verdict:`, or its `runStatus` when it stops without one. A failed append is logged as `line: run-log failed <stage>: <error>`, and the run goes on.
+Leave out a flag whose value is `null` or the default. `--log` is `assembly-line.runLog`; `--kind` is section 1's `kind`; `--line` is the line's `from` name, `null` for a `stages` line; `--loops` (`loops`) counts this stage's earlier runs; `--tokens` (`tokens`) is the sub-agent's harness total, left out for `judge`, `ui-review`, `security-review` and `review-fix`, which run in this session; a together group appends one line per stage it ran, all with the group's start and end times, and puts the group's harness total on its last stage's line only; `--changed-by` (`changedBy`) names the `"applied"` add signal for that stage; `--verdict` is the stage's `Verdict:`, or its `runStatus` when it stops without one. A failed append is logged as `line: run-log failed <stage>: <error>`, and the run goes on.
 
 ### Line board
 

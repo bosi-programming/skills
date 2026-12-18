@@ -11,8 +11,12 @@ SKILLS = Path(__file__).resolve().parents[3]
 CATALOG = SKILLS / "factory" / "assembly-line" / "references" / "catalog.json"
 LINES = SKILLS / "factory" / "assembly-line" / "references" / "lines"
 
-FEATURE = json.loads((LINES / "feature.json").read_text())["stages"]
-SMALL_FIX = json.loads((LINES / "small-fix.json").read_text())["stages"]
+FEATURE = ["judge", "evaluate-ticket", "plan-code", {"parallel": ["test", "code"]}, "code", "ui-review",
+           "a11y-check", "prepare-pr", "review-fix", "refactor", "code-docs", "follow-ups", "merge"]
+SMALL_FIX = ["judge", "evaluate-ticket", "plan-code", "code", "prepare-pr", "review-fix", "refactor", "merge"]
+TOGETHER = ["judge", {"together": ["evaluate-ticket", "plan-code"]}, {"parallel": ["test", "code"]}, "code",
+            "ui-review", "a11y-check", "prepare-pr", "review-fix", "refactor",
+            {"together": ["code-docs", "follow-ups", "merge"]}]
 
 CODE_LINE = "- no-screen-change — code — only scripts changed"
 SECURITY_LINE = "- touches-security — code — adds a session token check"
@@ -86,11 +90,11 @@ class ApplySignals(unittest.TestCase):
         self.assertEqual(report["skipped"], [])
 
     def test_line_with_from_is_expanded_before_signals_apply(self):
-        bug = json.loads((LINES / "bug.json").read_text())["stages"]
         line = {"format": "assembly-line/1", "ticket": "BOS-1", "from": "bug",
                 "drop": ["reproduce", "ui-review", "code-docs"]}
-        report = self.apply(CODE_LINE, line, 5)
-        expected = [item for item in bug if item not in ("reproduce", "ui-review", "code-docs", "a11y-check")]
+        report = self.apply(CODE_LINE, line, 4)
+        expected = ["judge", {"together": ["evaluate-ticket", "plan-code"]}, {"parallel": ["test", "code"]},
+                    "code", "prepare-pr", "review-fix", "refactor", {"together": ["follow-ups", "merge"]}]
         self.assertNotIn("from", report["line"])
         self.assertNotIn("drop", report["line"])
         self.assertEqual(report["line"]["ticket"], "BOS-1")
@@ -334,6 +338,31 @@ class ApplySignals(unittest.TestCase):
         self.assertIn("prepare-pr", stages)
         self.assertEqual(len(report["applied"]), 2)
         self.assertEqual(len(report["rejected"]), 1)
+
+    def test_schema_change_after_a_together_group_adds_design_gate_next(self):
+        report = self.apply(SCHEMA_LINE, line_of(TOGETHER), 2)
+        self.assertTrue(report["changed"], report)
+        self.assertEqual(report["line"]["stages"], TOGETHER[:2] + ["design-gate"] + TOGETHER[2:])
+
+    def test_remove_a_stage_inside_a_together_group(self):
+        catalog = self.catalog_with([{"signal": "s", "raisedBy": "code", "remove": "code-docs"}])
+        report = self.apply("s — code — x", line_of(TOGETHER), 5, catalog)
+        self.assertTrue(report["changed"], report)
+        self.assertEqual(report["line"]["stages"][-1], {"together": ["follow-ups", "merge"]})
+
+    def test_add_after_a_stage_inside_a_together_group_lands_after_the_group(self):
+        rows = [{"signal": "s", "raisedBy": "judge", "add": "design-gate", "where": "after evaluate-ticket"}]
+        report = self.apply("s — judge — x", line_of(TOGETHER), 1, self.catalog_with(rows))
+        self.assertTrue(report["changed"], report)
+        self.assertEqual(report["line"]["stages"][1:3],
+                         [{"together": ["evaluate-ticket", "plan-code"]}, "design-gate"])
+
+    def test_add_before_a_stage_inside_a_together_group_lands_before_the_group(self):
+        rows = [{"signal": "s", "raisedBy": "code", "add": "security-review", "where": "before follow-ups"}]
+        report = self.apply("s — code — x", line_of(TOGETHER), 5, self.catalog_with(rows))
+        self.assertTrue(report["changed"], report)
+        self.assertEqual(report["line"]["stages"][-2:],
+                         ["security-review", {"together": ["code-docs", "follow-ups", "merge"]}])
 
     def test_usage_and_fatal_errors(self):
         card = self.card(CODE_LINE)

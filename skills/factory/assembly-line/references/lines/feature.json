@@ -3,8 +3,12 @@
   "name": "feature",
   "stages": [
     "judge",
-    "evaluate-ticket",
-    "plan-code",
+    {
+      "together": [
+        "evaluate-ticket",
+        "plan-code"
+      ]
+    },
     {
       "parallel": [
         "test",
@@ -17,8 +21,12 @@
     "prepare-pr",
     "review-fix",
     "refactor",
-    "code-docs",
-    "follow-ups",
-    "merge"
+    {
+      "together": [
+        "code-docs",
+        "follow-ups",
+        "merge"
+      ]
+    }
   ]
 }

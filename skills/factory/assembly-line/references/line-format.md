@@ -64,6 +64,7 @@ Small fix with no screen change, so no `test` or `ui-review`.
   something for this ticket that is not on the card, such as a URL to review.
   `with` holds plain keys and values; the stage's `SKILL.md` says which it reads.
 - A parallel group, `{"parallel": [...]}`. See below.
+- A together group, `{"together": [...]}`. See below.
 - A sub-issue group, `{"group": "sub-issues"}`. See below.
 
 The line never repeats what a stage reads from the card: that is `takes` in
@@ -80,6 +81,20 @@ A stage may appear more than once, as `code` does after a parallel group with
 branch is a stage name or a stage object. The group ends when every branch
 ends, and the next item starts only then. A failing verdict in any branch
 follows that branch's `return`.
+
+## Together groups
+
+`{"together": [<item>, <item>, ...]}` runs two or more stages in order in one
+sub-agent, so the system prompt, settings and card reads are paid once instead
+of once per stage. Each item is a stage name or a stage object. Every stage
+keeps its own `takes`, `delivers`, `return` and verdict; a stage's `takes` may
+be met by an earlier stage in the same group.
+
+Only `gate: auto` stages go in a group, except the last, which may be a
+`gate: human` stage such as `merge`. A stage the session runs itself (`judge`,
+`ui-review`, `security-review`, `review-fix`) never goes in a group. A failing
+verdict ends the group at that stage and follows its `return`; a `return` to a
+stage inside a group reruns the group from that stage.
 
 ## More than one line comment
 
@@ -108,14 +123,15 @@ of `stages`, with optional `"drop"` (a list of stage names) and `"add"` (a list
 of `{"after": "<stage>", "item": <item>}`). Expansion goes in this order:
 
 1. Copy the saved line's stages.
-2. Remove every dropped stage, at the top level and from parallel branches. A
-   parallel group left with no branch goes. `merge` and `refactor` cannot be dropped, and
+2. Remove every dropped stage, at the top level, from parallel branches and
+   from together groups. A parallel group left with no branch goes; a together
+   group left with one stage becomes that stage. `merge` cannot be dropped, and
    `judge` cannot be dropped unless the line holds `"planned": "plan-work"`.
 3. Apply each add in list order, right after the last top-level stage named in
-   `"after"`.
+   `"after"`. An anchor inside a together group puts the item after the group.
 
 A name to drop must be on the saved line, and `"after"` must be a top-level
-stage on the line as it stands. A saved line has no `from` of its own.
+stage, or a stage in a together group, on the line as it stands. A saved line has no `from` of its own.
 
 `"planned": "plan-work"` marks a ticket `plan-work` saved: its body holds the
 line Planned with `plan-work`., and `plan-work` already checked it for
@@ -130,10 +146,11 @@ the expanded line. A rejected edit gives `saved-line` or `line-edit`.
 ## Rules
 
 - The first stage is `judge`, unless the line holds `"planned": "plan-work"`.
-- `merge` is on the line, at the top level, unless the line ends at a human gate: its last item is a top-level stage with `gate: human` and no stage on the line, parallel branches included, delivers `## PR`. A `spike` line ends at `research` this way.
+- `merge` is on the line, at the top level or last in a together group, unless the line ends at a human gate: its last item is a top-level stage with `gate: human` and no stage on the line, parallel branches included, delivers `## PR`. A `spike` line ends at `research` this way.
 - After `merge`, only stages with `gate: auto` in their `stage.json`.
-- `refactor` comes right after `review-fix`, or after the last of a run of
-  `review-fix` stages. `code` needs no `refactor` after it.
+- `refactor` is optional. When it is on the line, it comes right after
+  `review-fix`, or after the last of a run of `review-fix` stages. `code`
+  needs no `refactor` after it.
 - Every stage name is a skill under `skills/`.
 - `ticket` matches the ticket the comment is on.
 
@@ -142,7 +159,7 @@ the expanded line. A rejected edit gives `saved-line` or `line-edit`.
 - `line-parses`: the line file exists and holds JSON.
 - `line-shape`: `format`, `ticket` or `name`, `stages` or `from`, `drop`, `add`, `planned` and every item have the shapes above.
 - `saved-line`: `from` names a saved line in `lines/` that parses and has the saved-line shape.
-- `line-edit`: no `drop` of `merge`, of `refactor`, of `judge` on a line without `planned`, or of a stage not on the saved line; every `add` anchors on a top-level stage.
+- `line-edit`: no `drop` of `merge`, of `judge` on a line without `planned`, or of a stage not on the saved line; every `add` anchors on a top-level stage or a stage in a together group.
 - `catalog-parses`: the catalog file exists and holds a `stages` object.
 - `known-stage`: every stage name is in the catalog.
 - `first-judge`: the first item is `judge`; a line with `"planned": "plan-work"` is exempt.
@@ -151,7 +168,8 @@ the expanded line. A rejected edit gives `saved-line` or `line-edit`.
 - `takes-met`: each `takes` is delivered by an earlier stage, by the stage itself, or at the start.
 - `return-target`: every `return` target is a stage on the line.
 - `parallel-group`: the branches of a group share no `delivers`.
-- `refactor-after-review-fix`: every item holding `review-fix` is followed by `refactor`, or by another such item.
+- `together-group`: a together group holds no stage the session runs, and only its last stage may have a gate other than `auto`.
+- `refactor-after-review-fix`: on a line with `refactor`, every item holding `review-fix` is followed by `refactor`, or by another such item.
 
 `## Decisions`, `## Open Questions`, `## TDD Test Mapping` and the fields
 `phase`, `phasesCompleted` and `lastTouched` may be shared by parallel

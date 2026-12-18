@@ -40,6 +40,7 @@ KEYS = {
     "assembly-line.codingModel": "''",
     "assembly-line.routineModel": "''",
     "assembly-line.uiReviewerModel": "''",
+    "assembly-line.defaultModel": "''",
     "assembly-line.startState": "In Progress",
     "assembly-line.reviewState": "In Review",
     "assembly-line.doneState": "Done",
