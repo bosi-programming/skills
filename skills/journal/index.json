@@ -35,7 +35,7 @@
         "scripts/test_github_week.py",
         "templates/week-review.md"
       ],
-      "version": "4e67f727a5f7"
+      "version": "d1eeb8e24454"
     },
     {
       "name": "work-summary",

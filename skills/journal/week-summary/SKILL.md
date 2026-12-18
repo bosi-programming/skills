@@ -187,8 +187,7 @@ file will see. Draft the first three from Steps 2 and 3, and the fourth from
 - **Q4 `Is there anything else on your mind you'd like to share?`** — the
   week's wins from {BRAG_FILE}, as a numbered list under the lead-in
   `A few things from this week I'm proud of:`. When {BRAG_FILE} is empty,
-  missing, or has no entries in range, the literal `{USER WILL FILL}`,
-  unless the user asks for Q4: then draft it from the week's sources, as
+  missing, or has no entries in range, draft it from the week's sources, as
   "Q4 from the week's sources" below says.
 
 Voice, in this section only:
@@ -243,8 +242,8 @@ Read {BRAG_FILE}. Write to it only to add entries the user approved.
 
 ### Q4 from the week's sources
 
-Only when {BRAG_FILE} gave nothing in range and the user asks for Q4, by name
-or by asking to fill every section.
+When {BRAG_FILE} is empty, missing, or gave nothing in range. No request from
+the user is needed.
 
 - Pick two to five wins from the Step 2 research and the Step 3 Signal: work
   that shows judgement, ownership or impact past the ticket. Each win rests on
@@ -255,9 +254,11 @@ or by asking to fill every section.
 - A win the user asks for that no source backs stays out. Name it in the Step 7
   reply and ask for its source.
 - Same lead-in, item shape, stripping and fact checks as the brag-file Q4.
-- In the Step 7 reply, list third-party praise found in chat (thanks, a
-  teammate passing the user's finding on as the answer) as candidate
-  {BRAG_FILE} entries, and add them only when the user says so.
+- When the sources hold no win, the literal `{USER WILL FILL}`.
+- In the Step 7 reply, list what this week should have put in {BRAG_FILE}:
+  third-party praise found in chat (thanks, a teammate passing the user's
+  finding on as the answer), each with date, giver, channel and what it was
+  for. Add them only when the user says so.
 
 ## Step 6 — Run the Weekly Update through {PROSE_SKILL}
 
