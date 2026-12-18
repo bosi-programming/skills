@@ -37,7 +37,7 @@ current folder first, then `$HOME`, then the default:
 
 ## Rules
 
-- Write files only under {REVIEWS_DIR}.
+- Write files only under {REVIEWS_DIR}, plus {BRAG_FILE} entries the user approved.
 - Never put API keys, tokens or passwords in the review; write `[REDACTED]`.
   Numbers about security, such as leak or token counts, are fine.
 - Never repeat a secret's raw value anywhere in your reply either, not even in
@@ -188,7 +188,8 @@ file will see. Draft the first three from Steps 2 and 3, and the fourth from
   week's wins from {BRAG_FILE}, as a numbered list under the lead-in
   `A few things from this week I'm proud of:`. When {BRAG_FILE} is empty,
   missing, or has no entries in range, the literal `{USER WILL FILL}`,
-  whatever the user asks.
+  unless the user asks for Q4: then draft it from the week's sources, as
+  "Q4 from the week's sources" below says.
 
 Voice, in this section only:
 
@@ -203,7 +204,7 @@ Echo the finished section in your reply as well as the file.
 
 ### Q4 from the brag file
 
-Read {BRAG_FILE}; never write to it.
+Read {BRAG_FILE}. Write to it only to add entries the user approved.
 
 **Selecting entries**
 
@@ -240,6 +241,24 @@ Read {BRAG_FILE}; never write to it.
   not into Q4.
 - If the user adds entries later, re-draft Q4 when they ask.
 
+### Q4 from the week's sources
+
+Only when {BRAG_FILE} gave nothing in range and the user asks for Q4, by name
+or by asking to fill every section.
+
+- Pick two to five wins from the Step 2 research and the Step 3 Signal: work
+  that shows judgement, ownership or impact past the ticket. Each win rests on
+  a PR, ticket, chat message or session note found this week.
+- Write each at the strength its source supports. A proposal nobody answered
+  is "proposed", not "moved"; a check whose result the note does not record is
+  "ran", not "proved".
+- A win the user asks for that no source backs stays out. Name it in the Step 7
+  reply and ask for its source.
+- Same lead-in, item shape, stripping and fact checks as the brag-file Q4.
+- In the Step 7 reply, list third-party praise found in chat (thanks, a
+  teammate passing the user's finding on as the answer) as candidate
+  {BRAG_FILE} entries, and add them only when the user says so.
+
 ## Step 6 — Run the Weekly Update through {PROSE_SKILL}
 
 Skip this step when {PROSE_SKILL} is empty, when the session lists no skill by
@@ -250,7 +269,7 @@ is required.
 remembered rules feels like editing and changes nothing. Look for
 `{plugin}:{PROSE_SKILL}` before the bare name.
 
-Pass only the drafted Q1, Q2 and Q3, and Q4 when it came from {BRAG_FILE}:
+Pass only the drafted Q1, Q2 and Q3, and Q4 when it was drafted:
 not the other sections, the headers, any `{USER WILL FILL}`, or the user's
 words in the reflection headers.
 
@@ -264,7 +283,8 @@ When skipped, hold the drafts to the Step 5 voice rules yourself.
   every header kept, with `{VALUES_HEADING}` as the values heading.
 - Check the write, then reply: "Wrote {START} -> {END} to: {full path}".
 - When Q4 came from {BRAG_FILE}, say how many entries fed it, and which
-  in-range entries were left out and why.
+  in-range entries were left out and why. When it came from the week's
+  sources, say so, and name each claim written weaker than asked.
 
 Section order: Summary -> Performance (Tracker -> GitHub -> PR Reviews ->
 Work-sessions -> Chat -> Signal -> {VALUES_HEADING}) -> Weekly Update.
