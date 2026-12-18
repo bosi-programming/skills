@@ -58,7 +58,9 @@ sources, read in this order:
   finding logged and not fixed. A marker followed by `none` (with or without a
   full stop) is not an item, and neither are the `Reviewed:`, `Passed` and
   `Lint` lines. Its kind is `quality-gate` and its ref is the bullet text, its
-  first 80 characters, trimmed.
+  first 80 characters, trimmed. Skip, as no one acts on them: `Not verified:`
+  lines, a judgement call the line says was kept or left as is, and an
+  `inconclusive` verdict.
 - `## Decisions` — every line that starts `unattended:`. They make a single
   item, not one per line, since a headless run logs many settled choices. Skip
   lines that start `unattended: follow-ups`: they are this stage's own logs.

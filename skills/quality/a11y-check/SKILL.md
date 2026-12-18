@@ -29,10 +29,12 @@ With no card, stop and write nothing.
 The same card, with this stage's parts written:
 
 - `## Accessibility` — the first line is `Verdict: <pass|fail|inconclusive>`;
-  `inconclusive` adds a `Reason: <text>` line; then one finding per line as
-  `- <screen> — <rule> — <severity> — <detail>`. A second run on the same card
+  `inconclusive` adds a `Reason: <text>` line; then one line naming the
+  screens and checks run, and one line per `critical` or `serious` finding as
+  `- <screen> — <rule> — <severity> — <detail>`. A check with no finding gets
+  no line. A second run on the same card
   appends a `### Round <n>` block instead of replacing the section.
-- `## Quality Gate Results` — the `moderate` and `minor` findings.
+- `## Quality Gate Results` — the `moderate` and `minor` findings, only there.
 - `## Decisions` — one line for the verdict, and the reason for `inconclusive`.
 - `## Open Questions` — only when a headless run stops.
 - `lastTouched`.
@@ -76,7 +78,11 @@ Each axe violation becomes one finding, with axe's rule id as the rule and its
 ## 3. Keyboard walk
 
 Tab through each screen, record the focus order, and check it against
-`../code-standards/Frontend/Accessibility.md`. Each finding carries one rule id:
+`../code-standards/Frontend/Accessibility.md`. Test each way out of a dialog
+(`Escape`, each close button, a backdrop click, the confirm action) from a
+freshly opened dialog, one way per opening, never after another action has
+closed it. Read the focused element's full text or accessible name; never cut
+it before comparing. Each finding carries one rule id:
 
 - `keyboard-reach` — an element with a click listener (found by
   `DOMDebugger.getEventListeners` over the Chrome DevTools Protocol, or by
@@ -103,7 +109,8 @@ or `serious` finding: `fail`. None: `pass`. The reasons in sections 1 and 2:
 with the findings, and runs this stage again; at most twice, then
 `needs-input`. This stage does not run `code` itself.
 
-Write the verdict and findings to `## Accessibility`; a second run on the
+Write the verdict and the `critical` and `serious` findings to
+`## Accessibility`, as _Output_ says; a second run on the
 same card appends a block headed `### Round <n>`, `Round <n>` counting from 2, instead of replacing it.
 Log the verdict to `## Decisions`, update `lastTouched`, and end with the verdict.
 

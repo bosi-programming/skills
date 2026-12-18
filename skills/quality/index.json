@@ -10,7 +10,7 @@
         "scripts/check-a11y-check.py",
         "stage.json"
       ],
-      "version": "750c8b0f2650"
+      "version": "6ff803be340b"
     },
     {
       "name": "better-code-review",
@@ -69,7 +69,7 @@
         "scripts/check-security-review.py",
         "stage.json"
       ],
-      "version": "f4e95e878f34"
+      "version": "fb5195706679"
     },
     {
       "name": "ui-review",
@@ -80,7 +80,7 @@
         "scripts/check-ui-review.py",
         "stage.json"
       ],
-      "version": "3cfb2185f1bb"
+      "version": "f382d9639010"
     }
   ]
 }

@@ -22,6 +22,7 @@
         "scripts/apply-signals.py",
         "scripts/board.py",
         "scripts/build-catalog.py",
+        "scripts/card.py",
         "scripts/check-assembly-line.py",
         "scripts/check-line-format.py",
         "scripts/check-no-pause.py",
@@ -32,6 +33,7 @@
         "scripts/test_apply_signals.py",
         "scripts/test_board.py",
         "scripts/test_build_catalog.py",
+        "scripts/test_card.py",
         "scripts/test_check_line_format.py",
         "scripts/test_check_stage_spec.py",
         "scripts/test_prove_red.py",
@@ -39,7 +41,7 @@
         "scripts/test_validate_line.py",
         "scripts/validate-line.py"
       ],
-      "version": "9b082758b759"
+      "version": "38d63859331e"
     },
     {
       "name": "code",
@@ -50,7 +52,7 @@
         "scripts/check-code.py",
         "stage.json"
       ],
-      "version": "c037e68fed14"
+      "version": "9dff1cade312"
     },
     {
       "name": "code-docs",
@@ -128,7 +130,7 @@
         "scripts/check-follow-ups.py",
         "stage.json"
       ],
-      "version": "d386449d5a84"
+      "version": "39c73c24209c"
     },
     {
       "name": "integrate",

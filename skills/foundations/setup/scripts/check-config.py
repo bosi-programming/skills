@@ -46,6 +46,7 @@ KEYS = {
     "assembly-line.runLog": "~/.bosi-skills/runs.jsonl",
 "assembly-line.lineFile": "{cardsDir}/{ticket}.line.json",
 "assembly-line.lineDestination": "ticket",
+    "assembly-line.delivery": "pr",
     "plan-assembly-line.autoApprove": "false",
     "feature-recipe.runWorkSummary": "true",
     "feature-recipe.docsDestination": "''",

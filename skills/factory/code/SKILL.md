@@ -54,6 +54,9 @@ writes the code, commits only the files it wrote, with `git commit -- <paths>`,
 so a test file the test writer staged stays out, and returns. The
 driver runs this skill again once both writers are done, from step 2 of
 section 2, to make the tests pass and run the rest of the stage.
+When every test already passes, the driver's prompt says `Checks only: start
+at section 6` instead: run sections 6 and 7 only, and write code only to fix
+a failing check.
 
 ## 1. Find the standards
 

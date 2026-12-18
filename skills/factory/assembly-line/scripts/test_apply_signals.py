@@ -60,8 +60,8 @@ class ApplySignals(unittest.TestCase):
         return subprocess.run([sys.executable, str(SCRIPT), *map(str, args)],
                               check=False, capture_output=True, text=True, timeout=60)
 
-    def apply(self, signals_body, line, done, catalog=None):
-        args = [self.card(signals_body), self.line_file(line), "--done", done]
+    def apply(self, signals_body, line, done, catalog=None, extra=()):
+        args = [self.card(signals_body), self.line_file(line), "--done", done, *extra]
         if catalog is not None:
             args += ["--catalog", catalog]
         result = self.run_script(*args)
@@ -218,6 +218,22 @@ class ApplySignals(unittest.TestCase):
         })
         self.assertEqual(report["rejected"], [])
         self.assertEqual(report["skipped"], [])
+
+    def test_auto_gates_skips_design_gate(self):
+        report = self.apply(SCHEMA_LINE, line_of(FEATURE), 3, extra=["--auto-gates"])
+        self.assertFalse(report["changed"])
+        self.assertEqual(report["line"]["stages"], FEATURE)
+        self.assertEqual(report["applied"], [])
+        self.assertEqual(report["skipped"], [{
+            "text": SCHEMA_LINE,
+            "signal": "schema-change",
+            "raisedBy": "plan-code",
+            "reason": "auto-gates",
+        }])
+
+    def test_without_auto_gates_design_gate_still_added(self):
+        report = self.apply(SCHEMA_LINE, line_of(FEATURE), 3)
+        self.assertIn("design-gate", report["line"]["stages"])
 
     def test_schema_change_twice_is_skipped(self):
         first = self.apply(SCHEMA_LINE, line_of(FEATURE), 3)

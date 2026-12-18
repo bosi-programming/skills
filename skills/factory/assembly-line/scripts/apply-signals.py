@@ -7,7 +7,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-USAGE = "usage: apply-signals.py <card> <line file> --done <n> [--catalog <path>]"
+USAGE = "usage: apply-signals.py <card> <line file> --done <n> [--catalog <path>] [--auto-gates]"
 DEFAULT_CATALOG = Path(__file__).resolve().parents[1] / "references" / "catalog.json"
 VALIDATOR = Path(__file__).resolve().parent / "validate-line.py"
 KEPT = ("judge", "merge", "refactor")
@@ -22,6 +22,7 @@ class Fatal(Exception):
 def parse_args(argv):
     catalog = DEFAULT_CATALOG
     done = None
+    auto_gates = False
     positional = []
     args = list(argv)
     while args:
@@ -39,13 +40,15 @@ def parse_args(argv):
             if not args:
                 return None
             catalog = Path(args.pop(0))
+        elif arg == "--auto-gates":
+            auto_gates = True
         elif arg.startswith("--"):
             return None
         else:
             positional.append(arg)
     if len(positional) != 2 or done is None:
         return None
-    return Path(positional[0]), Path(positional[1]), done, catalog
+    return Path(positional[0]), Path(positional[1]), done, catalog, auto_gates
 
 
 def read_json(path, what):
@@ -186,7 +189,7 @@ def entry(signal, row, change, name):
     }
 
 
-def apply_row(signal, row, state, done, catalog, catalog_path, report):
+def apply_row(signal, row, state, done, catalog, catalog_path, report, auto_gates=False):
     stages = state["stages"]
     head, rest = stages[:done], stages[done:]
     skipped = {"text": signal["text"], "signal": signal["signal"], "raisedBy": signal["raisedBy"]}
@@ -204,6 +207,9 @@ def apply_row(signal, row, state, done, catalog, catalog_path, report):
         new_rest = remove_stage(rest, name)
     else:
         change, name = "add", row.get("add")
+        if auto_gates and human_gate(catalog, name):
+            report["skipped"].append({**skipped, "reason": "auto-gates"})
+            return
         if name in names_in(head):
             report["skipped"].append({**skipped, "reason": "already-run"})
             return
@@ -223,7 +229,7 @@ def apply_row(signal, row, state, done, catalog, catalog_path, report):
     report["applied"].append(entry(signal, row, change, name))
 
 
-def apply(line, done, signal_lines, catalog_path, catalog):
+def apply(line, done, signal_lines, catalog_path, catalog, auto_gates=False):
     report = {"applied": [], "rejected": [], "skipped": []}
     state = {"line": line, "stages": copy.deepcopy(line["stages"])}
     rows = catalog.get("signals") if isinstance(catalog.get("signals"), list) else []
@@ -246,7 +252,7 @@ def apply(line, done, signal_lines, catalog_path, catalog):
             )
             continue
         for row in matches:
-            apply_row(signal, row, state, done, catalog, catalog_path, report)
+            apply_row(signal, row, state, done, catalog, catalog_path, report, auto_gates)
     final = {**line, "stages": state["stages"]}
     return {
         "changed": bool(report["applied"]),
@@ -262,7 +268,7 @@ def main(argv):
     if parsed is None:
         print(USAGE)
         return 2
-    card, line_path, done, catalog_path = parsed
+    card, line_path, done, catalog_path, auto_gates = parsed
     try:
         try:
             card_text = card.read_text()
@@ -281,7 +287,7 @@ def main(argv):
     except Fatal as problem:
         print(json.dumps({"error": str(problem)}, indent=2))
         return 1
-    report = apply(line, done, read_signals(card_text), catalog_path, catalog)
+    report = apply(line, done, read_signals(card_text), catalog_path, catalog, auto_gates)
     print(json.dumps(report, indent=2))
     return 0
 

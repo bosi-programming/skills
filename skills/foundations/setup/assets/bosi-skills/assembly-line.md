@@ -8,6 +8,7 @@ doneState: Done
 runLog: ~/.bosi-skills/runs.jsonl
 lineFile: '{cardsDir}/{ticket}.line.json'
 lineDestination: ticket
+delivery: pr
 ---
 
 ## Guidance

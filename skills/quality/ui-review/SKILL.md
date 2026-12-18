@@ -29,9 +29,9 @@ reason, and no reviewer starts.
 
 The same card, with this stage's parts written:
 
-- `## UI Review` — the verdict and every finding with its design region and
-  screenshot.
-- `## Quality Gate Results` — minor findings.
+- `## UI Review` — the verdict and each critical and major finding with its
+  design region and screenshot.
+- `## Quality Gate Results` — minor findings, only there.
 - `## Decisions` — the verdict line, and the reason when `inconclusive`.
 - `## Open Questions` — only when a headless run stops.
 - `lastTouched`.
@@ -68,7 +68,8 @@ missing, blank or broken; major for a wrong component or structure, a missing or
 extra field, wrong content or order, or a state the design shows that the build
 lacks; minor for small spacing, colour or weight drift and anything the image
 cannot settle. Judge what a person sees, not the code. Write the verdict and the
-findings to a `## UI Review` section on the card.
+critical and major findings to a `## UI Review` section on the card, as
+_Output_ says.
 
 ## 3. Verdict
 

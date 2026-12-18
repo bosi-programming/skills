@@ -95,7 +95,8 @@ check("only-catalog-stages", catalog_ok and offered and offered <= stages,
       ("catalog.json does not parse" if not catalog_ok else "section 2 names no stage"))
 
 ui_rule = next((line for line in section2.splitlines() if "drop `ui-review`" in line.lower()), "")
-check_all("a11y-check-rule", ui_rule, "drop `ui-review` and `a11y-check`", "add `ui-review` right after `code`",
+check_all("a11y-check-rule", ui_rule, "drop `ui-review` unless the ticket has a design", "drop `a11y-check` unless",
+          "add `ui-review` right after `code`",
           "`a11y-check` right after `ui-review`")
 
 MARKER = "Planned with `plan-work`."

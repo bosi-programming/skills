@@ -29,9 +29,10 @@ With no card, stop and write nothing.
 
 The same card, with this stage's parts written:
 
-- `## Security Review` — the verdict and every finding, one line each:
-  `- <severity> — <file>:<line> — <check id> — <what is wrong>`.
-- `## Quality Gate Results` — medium and low findings.
+- `## Security Review` — the verdict and each critical and high finding, one
+  line each: `- <severity> — <file>:<line> — <check id> — <what is wrong>`.
+- `## Quality Gate Results` — medium and low findings, only there, in the
+  same shape.
 - `## Decisions` — the verdict line, and `empty diff` when there is nothing to
   review.
 - `## Open Questions` — only when a headless run stops.
@@ -58,8 +59,8 @@ category such as `A02:2021`, or an ASVS 4.0.3 requirement id such as
 `V2.10.4`) and a severity: `critical`, `high`, `medium` or `low`, starting from
 the default in the checks file and moved by what the code does. A finding that
 is not a flaw in the diff, such as a secret in a test fixture or a placeholder,
-is still reported, rated by what it is. Write the verdict and the findings to a
-`## Security Review` section on the card.
+is still reported, rated by what it is. Write the verdict and the critical and high
+findings to a `## Security Review` section on the card, as _Output_ says.
 
 ## 3. Verdict
 

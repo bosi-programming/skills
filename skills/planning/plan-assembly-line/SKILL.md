@@ -34,8 +34,10 @@ Start from the saved line that matches the ticket's kind. The saved lines are th
 Then apply these rules as `drop` and `add` edits on that saved line, each with `from`:
 
 - The next two rules skip a `spike` line: none of those stages is on it, and dropping one would fail `line-edit`.
-- Drop `ui-review` and `a11y-check` unless the ticket has a `## Design` section with a link, or a criterion tagged `[ui]` or `[story]`. A `- No visual change:` line does not count. On `small-fix`, add `ui-review` right after `code` and `a11y-check` right after `ui-review` when one of those holds.
+- Drop `ui-review` unless the ticket has a design to compare with: an attached design image, or a `## Design` section with a link. A `## Design` that says the screens use defaults, or a `- No visual change:` line, does not count; with no design `ui-review` can only end `inconclusive`. Drop `a11y-check` unless the ticket has such a design or a criterion tagged `[ui]` or `[story]`. On `small-fix`, add `ui-review` right after `code` when it has a design, and `a11y-check` right after `ui-review` (or after `code`) when its own rule holds.
 - Drop `code-docs` unless the title type is `feat` or a criterion is tagged `[docs]`. On `small-fix`, add `code-docs` right after `review-fix` when a criterion is tagged `[docs]`.
+
+- Then apply each rule in `## Guidance` of `.bosi-skills/plan-assembly-line.md` (current folder, then `$HOME`) as a `drop` or `add` edit, such as a project that keeps no docs dropping `code-docs`.
 
 - Marker: a ticket whose body holds the whole line Planned with `plan-work`. (trimmed, anywhere in the body) has passed `plan-work`'s own readiness check. On a ticket with no sub-issues, or on a sub-issue, add `"planned": "plan-work"` to the line and drop `judge`. A parent keeps `judge`, marker or not, and gets no `planned`. A marked ticket that starts at `judge` on its last line comment loses `judge` too; the old comment stays.
 

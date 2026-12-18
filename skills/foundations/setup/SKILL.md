@@ -88,6 +88,8 @@ the ones in `./references/config.md`:
       local file), and the file's path, or `{cardsDir}/{ticket}.line.json`.
    o. Save every line `plan-assembly-line` validates without waiting for
       approval: yes or no (`autoApprove`, default no).
+   p. How a line delivers: `pr` (open a PR, then merge) or `main` (commit
+      straight to the default branch, no PR) (`delivery`, default `pr`).
 8. `better-code-review`:
    a. Default mode: `conversation`, `page` or `headless`.
    b. Model for the three review sub-agents, or the one the review runs on.
