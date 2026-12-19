@@ -138,6 +138,29 @@ class Card(unittest.TestCase):
         self.run_card("append", self.card, "Last", "-", stdin="- piped\n")
         self.assertTrue(self.card.read_text().endswith("end\n- piped\n"))
 
+    def test_read_heading_prefix_in_name_matches_section(self):
+        result = self.run_card("read", self.card, "## Decisions")
+        self.assertIn("## Decisions\n\n- one\n", result.stdout)
+        self.assertNotIn("logged", result.stdout)
+
+    def test_append_heading_prefix_in_name_adds_to_existing_section(self):
+        self.run_card("append", self.card, "## Decisions", self.body_file("- two\n"))
+        text = self.card.read_text()
+        self.assertIn("## Decisions\n\n- one\n- two\n\n## Decisions log", text)
+        self.assertNotIn("## ## ", text)
+
+    def test_write_heading_prefix_in_name_replaces_existing_section(self):
+        self.run_card("write", self.card, "## Plan", self.body_file("fresh\n"))
+        text = self.card.read_text()
+        self.assertIn("## Plan\n\nfresh\n\n## Last\n", text)
+        self.assertNotIn("## ## ", text)
+
+    def test_append_heading_prefix_in_new_name_creates_plain_heading(self):
+        self.run_card("append", self.card, "## Extra", self.body_file("- a\n"))
+        text = self.card.read_text()
+        self.assertTrue(text.endswith("\n## Extra\n\n- a\n"), text)
+        self.assertNotIn("## ## ", text)
+
     def test_set_keeps_comment(self):
         result = self.run_card("set", self.card, "stage", "code")
         self.assertEqual(result.returncode, 0, result.stderr)

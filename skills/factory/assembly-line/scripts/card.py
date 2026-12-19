@@ -64,7 +64,12 @@ def sections(lines):
     return found
 
 
+def section_name(name):
+    return re.sub(r"^##\s+", "", name.strip())
+
+
 def find(lines, name):
+    name = section_name(name)
     for section in sections(lines):
         if section[0] == name:
             return section
@@ -93,7 +98,7 @@ def cmd_read(card, names):
     end = frontmatter_end(lines)
     if end is not None:
         out.extend(lines[: end + 1])
-    wanted = set(names)
+    wanted = {section_name(name) for name in names}
     for name, start, stop in sections(lines):
         if name in wanted:
             out.extend(lines[start:stop])
@@ -106,7 +111,7 @@ def append_new(lines, name, body):
     head = strip_trailing_blanks(lines)
     if head:
         head.append("")
-    return head + [f"## {name}", ""] + body
+    return head + [f"## {section_name(name)}", ""] + body
 
 
 def cmd_write(card, name, source):
