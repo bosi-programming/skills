@@ -30,7 +30,9 @@ The same card, with this stage's parts written:
 
 - `## Accessibility` — the first line is `Verdict: <pass|fail|inconclusive>`;
   `inconclusive` adds a `Reason: <text>` line; then one line naming the
-  screens and checks run, and one line per `critical` or `serious` finding as
+  screens and checks run, the commit the app ran at, and the token, id or seeded record
+  each screen was opened with, so a later stage can rerun what this one saw;
+  then one line per `critical` or `serious` finding as
   `- <screen> — <rule> — <severity> — <detail>`. A check with no finding gets
   no line. A second run on the same card
   appends a `### Round <n>` block instead of replacing the section.
@@ -81,8 +83,11 @@ Tab through each screen, record the focus order, and check it against
 `../code-standards/Frontend/Accessibility.md`. Test each way out of a dialog
 (`Escape`, each close button, a backdrop click, the confirm action) from a
 freshly opened dialog, one way per opening, never after another action has
-closed it. Read the focused element's full text or accessible name; never cut
-it before comparing. Each finding carries one rule id:
+closed it. When a way out confirms an action that changes data, such as a
+delete or a cancel, open the screen again with fresh data before the next way
+out: never reuse a token or record an earlier confirm already changed, since
+the screen would then show that earlier result. Read the focused element's
+full text or accessible name; never cut it before comparing. Each finding carries one rule id:
 
 - `keyboard-reach` — an element with a click listener (found by
   `DOMDebugger.getEventListeners` over the Chrome DevTools Protocol, or by
