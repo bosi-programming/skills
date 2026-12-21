@@ -187,7 +187,7 @@ sub-issue, then decide when each may start.
 
 Run each card through `../assembly-line/SKILL.md` as written, on its own line
 and in its repo's checkout, without its `merge`: the parent's line holds the
-merge. When the sub-issue's line names `merge`, skip it and log
+merge. When the sub-issue's line names `merge`, skip only that member (even inside `together`), keep the preceding stages and log
 `restaurant: skipped merge` to the card's `## Decisions`. On top of
 `assembly-line`:
 

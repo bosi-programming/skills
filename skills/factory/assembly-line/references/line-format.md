@@ -88,7 +88,14 @@ follows that branch's `return`.
 sub-agent, so the system prompt, settings and card reads are paid once instead
 of once per stage. Each item is a stage name or a stage object. Every stage
 keeps its own `takes`, `delivers`, `return` and verdict; a stage's `takes` may
-be met by an earlier stage in the same group.
+be met by an earlier stage in the same group or by itself, never by a later member.
+
+The saved `feature` and `bug` lines group `a11y-check` with `prepare-pr`, then
+`refactor`, `code-docs`, `follow-ups` and `merge` after `review-fix`. `bug`
+starts its design group with `reproduce`. `small-fix` closes with `refactor`
+and `merge`. On `parent`, `proof` stays separate so its logged verdict is
+available to the final `review-request` and `merge` group. `code` stays outside
+PR preparation so signals can change the line before a PR opens.
 
 Only `gate: auto` stages go in a group, except the last, which may be a
 `gate: human` stage such as `merge`. A stage the session runs itself (`judge`,
@@ -127,8 +134,11 @@ of `{"after": "<stage>", "item": <item>}`). Expansion goes in this order:
    from together groups. A parallel group left with no branch goes; a together
    group left with one stage becomes that stage. `merge` cannot be dropped, and
    `judge` cannot be dropped unless the line holds `"planned": "plan-work"`.
-3. Apply each add in list order, right after the last top-level stage named in
-   `"after"`. An anchor inside a together group puts the item after the group.
+3. Apply each add in list order, right after the last occurrence of `"after"`.
+   An interior anchor splits a together group there, with a lone member on
+   either side becoming a plain stage. Adding `code-docs` after a grouped
+   `refactor` keeps it in that group before `merge`. This is for saved-line
+   edits; runtime signals still act at step boundaries.
 
 A name to drop must be on the saved line, and `"after"` must be a top-level
 stage, or a stage in a together group, on the line as it stands. A saved line has no `from` of its own.
@@ -185,15 +195,12 @@ A feature with tests written beside the code, review fixes and docs:
   "ticket": "BOS-1",
   "stages": [
     "judge",
-    "evaluate-ticket",
-    "plan-code",
+    { "together": ["evaluate-ticket", "plan-code"] },
     { "parallel": ["test", "code"] },
     "code",
     "prepare-pr",
     "review-fix",
-    "refactor",
-    "code-docs",
-    "merge"
+    { "together": ["refactor", "code-docs", "merge"] }
   ]
 }
 ```
@@ -211,8 +218,8 @@ A small fix with no new tests of its own:
 {
   "format": "assembly-line/1",
   "ticket": "BOS-2",
-  "stages": ["judge", "evaluate-ticket", "plan-code", "code", "prepare-pr", "review-fix", "refactor",
-             "merge"]
+  "stages": ["judge", {"together": ["evaluate-ticket", "plan-code"]}, "code", "prepare-pr",
+             "review-fix", {"together": ["refactor", "merge"]}]
 }
 ```
 

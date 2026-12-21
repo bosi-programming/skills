@@ -10,7 +10,11 @@
     "integrate",
     "qa",
     "proof",
-    "review-request",
-    "merge"
+    {
+      "together": [
+        "review-request",
+        "merge"
+      ]
+    }
   ]
 }

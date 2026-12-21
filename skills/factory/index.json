@@ -44,7 +44,7 @@
         "scripts/test_validate_line.py",
         "scripts/validate-line.py"
       ],
-      "version": "efebd9951ece"
+      "version": "fc841b0b4595"
     },
     {
       "name": "code",
@@ -181,7 +181,7 @@
         "references/early-unblock.md",
         "scripts/check-open-restaurant.py"
       ],
-      "version": "6a61b72dbc0d"
+      "version": "ea7dd40ad587"
     },
     {
       "name": "plan-code",

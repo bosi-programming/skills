@@ -3,9 +3,9 @@
   "name": "bug",
   "stages": [
     "judge",
-    "reproduce",
     {
       "together": [
+        "reproduce",
         "evaluate-ticket",
         "plan-code"
       ]
@@ -18,12 +18,16 @@
     },
     "code",
     "ui-review",
-    "a11y-check",
-    "prepare-pr",
-    "review-fix",
-    "refactor",
     {
       "together": [
+        "a11y-check",
+        "prepare-pr"
+      ]
+    },
+    "review-fix",
+    {
+      "together": [
+        "refactor",
         "code-docs",
         "follow-ups",
         "merge"

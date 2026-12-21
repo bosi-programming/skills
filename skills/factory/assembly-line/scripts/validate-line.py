@@ -303,8 +303,6 @@ def check_takes(items, stages):
         known = [stage_name(b) for b in branches_of(item) if stage_name(b) in stages]
         for name in known:
             own = delivers(stages[name])
-            if is_together(item):
-                own = set()
             for take in stages[name].get("takes") or []:
                 if opened or take in met or take in own:
                     continue
@@ -421,6 +419,10 @@ def top_level_names(items):
     return [name for item in items for name in anchor_names(item)]
 
 
+def sequence(members):
+    return {"together": members} if len(members) > 1 else members[0]
+
+
 def drop_names(items, dropped):
     kept = []
     for item in items:
@@ -430,10 +432,8 @@ def drop_names(items, dropped):
                 kept.append({"parallel": branches})
         elif is_together(item):
             members = [m for m in item["together"] if stage_name(m) not in dropped]
-            if len(members) > 1:
-                kept.append({"together": members})
-            elif members:
-                kept.append(members[0])
+            if members:
+                kept.append(sequence(members))
         elif is_stage_item(item) and stage_name(item) in dropped:
             continue
         else:
@@ -443,7 +443,18 @@ def drop_names(items, dropped):
 
 def insert_after(items, after, item):
     index = max(i for i, other in enumerate(items) if after in anchor_names(other))
-    items.insert(index + 1, item)
+    names = anchor_names(items[index])
+    if names[-1] == after:
+        items.insert(index + 1, item)
+        return
+    # The anchor is inside a group. Don't move a new stage past its successor
+    # (especially merge) or silently put a session stage into a worker.
+    members = items[index]["together"]
+    cut = len(names) - names[::-1].index(after)
+    if after == REFACTOR and is_stage_item(item) and stage_name(item) == "code-docs":
+        members.insert(cut, item)
+    else:
+        items[index:index + 1] = [sequence(members[:cut]), item, sequence(members[cut:])]
 
 
 def expand(line, lines_dir):

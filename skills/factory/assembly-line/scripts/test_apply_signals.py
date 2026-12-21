@@ -89,12 +89,21 @@ class ApplySignals(unittest.TestCase):
         self.assertEqual(report["rejected"], [])
         self.assertEqual(report["skipped"], [])
 
+    def test_saved_lines_keep_security_before_pr_and_design_gate_after_planning(self):
+        for name in ("feature", "bug"):
+            line = {"format": "assembly-line/1", "ticket": "BOS-1", "from": name}
+            report = self.apply(SCHEMA_LINE, line, 2)
+            self.assertEqual(report["line"]["stages"][2], "design-gate")
+            report = self.apply(CODE_LINE + "\n" + SECURITY_LINE, line, 4)
+            self.assertEqual(report["line"]["stages"][3:7], ["code", "security-review", "prepare-pr", "review-fix"])
+            self.assertEqual(report["rejected"], [])
+
     def test_line_with_from_is_expanded_before_signals_apply(self):
         line = {"format": "assembly-line/1", "ticket": "BOS-1", "from": "bug",
                 "drop": ["reproduce", "ui-review", "code-docs"]}
         report = self.apply(CODE_LINE, line, 4)
         expected = ["judge", {"together": ["evaluate-ticket", "plan-code"]}, {"parallel": ["test", "code"]},
-                    "code", "prepare-pr", "review-fix", "refactor", {"together": ["follow-ups", "merge"]}]
+                    "code", "prepare-pr", "review-fix", {"together": ["refactor", "follow-ups", "merge"]}]
         self.assertNotIn("from", report["line"])
         self.assertNotIn("drop", report["line"])
         self.assertEqual(report["line"]["ticket"], "BOS-1")

@@ -17,12 +17,16 @@
     },
     "code",
     "ui-review",
-    "a11y-check",
-    "prepare-pr",
-    "review-fix",
-    "refactor",
     {
       "together": [
+        "a11y-check",
+        "prepare-pr"
+      ]
+    },
+    "review-fix",
+    {
+      "together": [
+        "refactor",
         "code-docs",
         "follow-ups",
         "merge"

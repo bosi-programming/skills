@@ -12,7 +12,11 @@
     "code",
     "prepare-pr",
     "review-fix",
-    "refactor",
-    "merge"
+    {
+      "together": [
+        "refactor",
+        "merge"
+      ]
+    }
   ]
 }
