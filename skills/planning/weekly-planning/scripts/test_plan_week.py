@@ -118,6 +118,9 @@ class PlanWeekTest(unittest.TestCase):
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as handle:
             json.dump(week(tickets=[ticket("ABC-1", 2)]), handle)
         output = subprocess.run([sys.executable, str(SCRIPT), handle.name], capture_output=True, text=True, check=True).stdout
+        short = subprocess.check_output([sys.executable, str(SCRIPT), handle.name, "--compact"], text=True)
+        self.assertEqual(json.loads(short), json.loads(output))
+        self.assertEqual(len(short.splitlines()), 1)
         self.assertEqual(json.loads(output)["blocks"][0], {"date": "2026-11-02", "start": "09:00", "end": "11:00", "kind": "ticket", "key": "ABC-1", "title": "Work on ABC-1"})
 
 

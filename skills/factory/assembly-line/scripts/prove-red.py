@@ -6,7 +6,7 @@ import signal
 import subprocess
 import sys
 
-USAGE = "usage: prove-red.py <spec.json>"
+USAGE = "usage: prove-red.py <spec.json> [--compact]"
 DEFAULT_TIMEOUT = 300
 RESULT = re.compile(r"^\s*(not )?ok \d+(.*)$")
 DESCRIPTION = re.compile(r"^\s*-\s?(.*)$")
@@ -195,8 +195,22 @@ def prove(repo, base, tests, code, timeout):
     return results, weak
 
 
+def summary(results, weak):
+    files = []
+    for result in results:
+        row = {key: result[key] for key in ("path", "verdict", "exit")}
+        if result["timedOut"]:
+            row["timedOut"] = True
+        if result["tests"]:
+            row["red"] = sum(test["verdict"] == "red" for test in result["tests"])
+            row["total"] = len(result["tests"])
+        files.append(row)
+    return {"results": files, "weak": weak, "restored": True}
+
+
 def main(argv):
-    if len(argv) != 2:
+    compact = argv[2:] == ["--compact"]
+    if len(argv) != 2 and not compact:
         print(json.dumps({"error": USAGE}))
         return 2
     try:
@@ -215,6 +229,9 @@ def main(argv):
     left = dirty_paths(repo, code)
     restored = not left
     error = None
+    if restored and compact:
+        print(json.dumps(summary(results, weak), separators=(",", ":"), ensure_ascii=False))
+        return 0
     if not restored:
         error = "code paths still differ from HEAD: " + ", ".join(
             line[3:] if len(line) > 3 else line for line in left

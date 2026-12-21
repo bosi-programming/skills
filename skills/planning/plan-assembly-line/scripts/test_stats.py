@@ -8,7 +8,7 @@ from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parent / "stats.py"
 
-USAGE = "usage: stats.py --kind <kind> [--log <path>] [--catalog <path>]"
+USAGE = "usage: stats.py --kind <kind> [--log <path>] [--catalog <path>] [--compact]"
 
 CATALOG = {"stages": {"qa": {"return": {"fail": {"to": "code", "limit": 2, "past": "human"}}}}}
 
@@ -51,6 +51,16 @@ class Stats(unittest.TestCase):
 
     def stage(self, data, name):
         return next(s for s in data["stages"] if s["stage"] == name)
+
+    def test_compact_returns_suggestions_not_raw_metrics(self):
+        path = self.write_log(self.runs("qa", 5) + self.runs("code", 2) + ["not json"])
+        args = ("--kind", "feature", "--log", str(path), "--catalog", str(self.catalog))
+        full = json.loads(self.run_stats(*args).stdout)
+        short = json.loads(self.run_stats(*args, "--compact").stdout)
+        self.assertEqual(short["skipped"], 1)
+        self.assertEqual(short["tickets"], 5)
+        self.assertEqual(short["stages"], [{key: self.stage(full, "qa")[key]
+                                             for key in ("stage", "suggestion", "because")}])
 
     def test_counts_per_stage(self):
         data = self.stats([

@@ -286,6 +286,14 @@ class ValidateLine(unittest.TestCase):
         code, out = self.validate(line_of(stages))
         self.assertEqual(code, 0, out)
 
+    def test_compact_preserves_expansion_and_errors(self):
+        for line in (self.from_line("bug"), self.from_line("feature", drop=["plan-code"])):
+            path = self.write("line.json", line)
+            full, short = run(path), run(path, "--compact")
+            self.assertEqual(short.returncode, full.returncode)
+            self.assertEqual(json.loads(short.stdout), json.loads(full.stdout))
+            self.assertEqual(len(short.stdout.splitlines()), 1)
+
     def test_usage_without_a_line_file(self):
         result = run()
         self.assertEqual(result.returncode, 2)

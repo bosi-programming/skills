@@ -1,5 +1,5 @@
+import argparse
 import json
-import sys
 
 
 def to_minutes(clock):
@@ -80,5 +80,10 @@ def plan(data):
 
 
 if __name__ == "__main__":
-    with open(sys.argv[1]) as handle:
-        print(json.dumps(plan(json.load(handle)), indent=2))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("week")
+    parser.add_argument("--compact", action="store_true", help="print JSON on one line")
+    args = parser.parse_args()
+    options = {"separators": (",", ":"), "ensure_ascii": False} if args.compact else {"indent": 2}
+    with open(args.week) as handle:
+        print(json.dumps(plan(json.load(handle)), **options))

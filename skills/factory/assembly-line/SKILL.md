@@ -47,7 +47,7 @@ Stop and write nothing, naming `plan-assembly-line`, when:
 Write the line's JSON to `{scratch}/line.json` and validate it before any stage runs. `$SKILL_DIR` is this skill's folder.
 
 ```bash
-python3 "$SKILL_DIR/scripts/validate-line.py" {scratch}/line.json
+python3 "$SKILL_DIR/scripts/validate-line.py" {scratch}/line.json --compact
 ```
 
 When `$SKILL_DIR/scripts/validate-line.py` returns `"valid"` false, stop, write nothing, name each error's `stage` and `rule` (or the missing stage), and point to `plan-assembly-line`. For a line with `from`, use the validator's expanded `"line"` from here on and check the `{"group": "sub-issues"}` stop on it.
@@ -103,10 +103,10 @@ Tests and code get written at once, by agents that cannot see each other's work.
 3. **Prove red.** Once both writers return, prove each new test fails without the code. Per repo, write `{scratch}/<ticket>/prove-red-<repo>.json` with `repo`, `base` (the `line: parallel base` sha), `tests` (`path` and `command` of each `Test:` line) and `exclude` (tracked non-code paths, such as the card), then run `prove-red.py`:
 
    ```bash
-   python3 "$SKILL_DIR/scripts/prove-red.py" "{scratch}/<ticket>/prove-red-<repo>.json"
+   python3 "$SKILL_DIR/scripts/prove-red.py" "{scratch}/<ticket>/prove-red-<repo>.json" --compact
    ```
 
-   It reports each test file's `verdict` (`red` or `weak`), its TAP results and a `weak` list. Log to `## Decisions`:
+   It reports each test file's `verdict` (`red` or `weak`), TAP counts (`red` of `total`, absent without TAP), exit, any timeout and a `weak` list. Log to `## Decisions`:
    - `line: red <path> — <n> of <m> fail without the code`, or `line: red <path> — fails without the code` without TAP.
    - `line: weak <entry> passes without the code` per `weak` entry. A weak test stays in, and nobody tells the fix agent to change it. A file whose import fails counts as one red test, so a weak test hides in a file that imports a new name.
    - Exit 2 touched nothing: log `line: prove red skipped <repo>: <error>` and go on.
@@ -166,17 +166,17 @@ When a step returns, log `line: step <n>/<total> <stage> <verdict>` to `## Decis
 
 This session is the only writer of `line: step` and `line: return` lines: one `line: step` line per step run, go-back reruns included, after it returns, and not again when a stop is reported.
 
-After each step, apply the signals the stages raised: write the line in use to `{scratch}/line.json` (a `from` line as it is) and run `python3 "$SKILL_DIR/scripts/apply-signals.py" <card> {scratch}/line.json --done <steps run>`, with `--done` the number of steps run, adding `--auto-gates` when auto gates are on, so a signal never adds a human gate that auto gates would only approve. Run it in the same Bash call as the run log append below (`run-log.py ...; apply-signals.py ...`), one call per step. `$SKILL_DIR/scripts/apply-signals.py` applies the rows of `./references/signals.json` that match the card's `## Signals` to the steps not yet run. A row is the approval: ask no approval. For each `"applied"` entry, post a line comment on the ticket (a `## Assembly line` heading, one sentence naming the signal, the stage that raised it, its evidence and the stage added or removed, then the changed line's JSON in `stages` form), log a `line: signal` entry, `line: signal <signal> <raisedBy> -> <change> <stage> (<comment link>)`, to `## Decisions`, and run the rest from the report's `"line"`. A line from the line file gets the file rewritten in `stages` form instead of a comment, and its path in place of the link. For each `"rejected"` entry, log `line: signal <signal> <raisedBy> rejected: <stage> <rule>` per error and keep the line. A resume reads the line file when it exists, else the latest line comment.
+After each step, apply the signals the stages raised: write the line in use to `{scratch}/line.json` (a `from` line as it is) and run `python3 "$SKILL_DIR/scripts/apply-signals.py" <card> {scratch}/line.json --done <steps run> --quiet`, with `--done` the number of steps run, adding `--auto-gates` when auto gates are on, so a signal never adds a human gate that auto gates would only approve. Run it in the same Bash call as the run log append below (`run-log.py ...; apply-signals.py ...`), one call per step. `$SKILL_DIR/scripts/apply-signals.py` applies the rows of `./references/signals.json` that match the card's `## Signals` to the steps not yet run. A row is the approval: ask no approval. With `--quiet`, `{"changed":false}` keeps the current line. Read any rejections or warnings even then; absent lists are empty. For each `"applied"` entry, post a line comment on the ticket (a `## Assembly line` heading, one sentence naming the signal, the stage that raised it, its evidence and the stage added or removed, then the changed line's JSON in `stages` form), log a `line: signal` entry, `line: signal <signal> <raisedBy> -> <change> <stage> (<comment link>)`, to `## Decisions`, and run the rest from the report's `"line"`. A line from the line file gets the file rewritten in `stages` form instead of a comment, and its path in place of the link. For each `"rejected"` entry, log `line: signal <signal> <raisedBy> rejected: <stage> <rule>` per error and keep the line. A resume reads the line file when it exists, else the latest line comment.
 
 ### Run log
 
 Note `startedAt` and `endedAt` around each stage with `date -u +%Y-%m-%dT%H:%M:%SZ`. After every stage run (go-back reruns and parallel branches included), before applying signals, append one line with `$SKILL_DIR/scripts/run-log.py` to `assembly-line.runLog`.
 
 ```bash
-python3 "$SKILL_DIR/scripts/run-log.py" append --log <assembly-line.runLog> --ticket <id> --kind <kind> --line <from> --stage <stage> --started-at <iso> --ended-at <iso> --verdict <verdict> --loops <n> --tokens <n> --changed-by <signal>
+python3 "$SKILL_DIR/scripts/run-log.py" append --log <assembly-line.runLog> --ticket <id> --kind <kind> --line <from> --stage <stage> --started-at <iso> --ended-at <iso> --verdict <verdict> --loops <n> --tokens <n> --changed-by <signal> --quiet
 ```
 
-Leave out a flag whose value is `null` or the default. `--log` is `assembly-line.runLog`; `--kind` is section 1's `kind`; `--line` is the line's `from` name, `null` for a `stages` line; `--loops` (`loops`) counts this stage's earlier runs; `--tokens` (`tokens`) is the sub-agent's harness total, left out for `judge`, `ui-review`, `security-review` and `review-fix`, which run in this session; a together group appends one line per stage it ran, all with the group's start and end times, and puts the group's harness total on its last stage's line only; `--changed-by` (`changedBy`) names the `"applied"` add signal for that stage; `--verdict` is the stage's `Verdict:`, or its `runStatus` when it stops without one. A failed append is logged as `line: run-log failed <stage>: <error>`, and the run goes on.
+Keep `--quiet`: a successful append prints nothing; errors still print. Leave out a flag whose value is `null` or the default. `--log` is `assembly-line.runLog`; `--kind` is section 1's `kind`; `--line` is the line's `from` name, `null` for a `stages` line; `--loops` (`loops`) counts this stage's earlier runs; `--tokens` (`tokens`) is the sub-agent's harness total, left out for `judge`, `ui-review`, `security-review` and `review-fix`, which run in this session; a together group appends one line per stage it ran, all with the group's start and end times, and puts the group's harness total on its last stage's line only; `--changed-by` (`changedBy`) names the `"applied"` add signal for that stage; `--verdict` is the stage's `Verdict:`, or its `runStatus` when it stops without one. A failed append is logged as `line: run-log failed <stage>: <error>`, and the run goes on.
 
 ### Line board
 

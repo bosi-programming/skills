@@ -300,6 +300,8 @@ Runs a ticket's line: the ordered stages its line names. Given several tickets, 
 
 `assembly-line` and `recipe-relay` share a private scratch directory for one ticket run. `code-standards/scripts/repo_context.py` keeps discovery facts per checkout and package: standards and config locations, tool hints, verified rules, test layout and scoped command templates. It fingerprints local inputs up to the repo root, including uncommitted edits. A new ticket starts fresh. No check results are cached; missing or stale facts fall back to normal discovery.
 
+The driver uses `run-log.py append --quiet` (silent success, same JSONL records) and `apply-signals.py --quiet` (only changes, rejections and warnings beyond `changed`). `--compact` on `prove-red.py` keeps file verdicts, TAP counts, weak tests and restoration errors; `stats.py` keeps suggestions and reasons. Validation, weekly plans, GitHub summaries and import graphs use single-line JSON with all fields. Omit the flags for the original reports.
+
 How the line runs:
 
 1. **Validate.** The line goes through `validate-line.py` before any stage runs. An invalid line, no line file and no line comment or a `{"group": "sub-issues"}` line stops the run and writes nothing; it points to `plan-assembly-line`, or to `open-restaurant`.

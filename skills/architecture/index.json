@@ -14,7 +14,7 @@
         "scripts/import-graph.py",
         "scripts/test_import_graph.py"
       ],
-      "version": "e07ef9e23075"
+      "version": "3841db9e2d11"
     },
     {
       "name": "non-functional-requirements",

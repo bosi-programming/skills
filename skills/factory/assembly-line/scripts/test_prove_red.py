@@ -84,7 +84,7 @@ class ProveRed(unittest.TestCase):
         }
         return self.rev(), self.git("status", "--porcelain"), files
 
-    def prove(self, tests=None, spec=None):
+    def prove(self, tests=None, spec=None, compact=False):
         if spec is None:
             spec = {
                 "repo": str(self.repo),
@@ -95,7 +95,7 @@ class ProveRed(unittest.TestCase):
             }
         self.spec_path.write_text(json.dumps(spec))
         proc = subprocess.run(
-            [sys.executable, str(SCRIPT), str(self.spec_path)],
+            [sys.executable, str(SCRIPT), str(self.spec_path)] + (["--compact"] if compact else []),
             capture_output=True,
             text=True,
             timeout=120,
@@ -106,6 +106,28 @@ class ProveRed(unittest.TestCase):
     def standard_repo(self, test_content):
         self.commit({"lib/code.txt": "changed\n"}, msg="code")
         self.commit({TEST_PATH: test_content}, msg="tests")
+
+    def test_compact_keeps_tap_counts_weak_names_and_restoration(self):
+        self.standard_repo(self.script(tap="not ok 1 - needs code\nok 2 - holds at base\n", code=1))
+        before = self.snapshot()
+        proc, report = self.prove(compact=True)
+        self.assertEqual(proc.returncode, 0)
+        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(report, {
+            "results": [{"path": TEST_PATH, "exit": 1, "verdict": "red", "red": 1, "total": 2}],
+            "weak": [f"{TEST_PATH} :: holds at base"], "restored": True,
+        })
+
+    def test_compact_without_tap_has_no_invented_counts(self):
+        self.standard_repo(self.script(code=1))
+        proc, report = self.prove(compact=True)
+        self.assertEqual(proc.returncode, 0)
+        self.assertEqual(report["results"], [{"path": TEST_PATH, "exit": 1, "verdict": "red"}])
+
+    def test_compact_preserves_refusal(self):
+        proc, report = self.prove(spec={}, compact=True)
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("error", report)
 
     def test_reverts_code_to_base_during_run(self):
         self.standard_repo(self.script(tap="ok 1 - a\n", probe=["lib/code.txt"]))
@@ -365,6 +387,12 @@ class ProveRed(unittest.TestCase):
         self.assertFalse(self.marker.exists())
 
     def test_restore_failure_exits_1(self):
+        self.check_restore_failure(compact=False)
+
+    def test_compact_restore_failure_keeps_diagnostics(self):
+        self.check_restore_failure(compact=True)
+
+    def check_restore_failure(self, compact):
         if os.geteuid() == 0:
             self.skipTest("root ignores directory permissions")
         self.commit({"gen/keep.txt": "keep\n"}, msg="more base")
@@ -378,7 +406,7 @@ class ProveRed(unittest.TestCase):
             },
             msg="tests",
         )
-        proc, report = self.prove()
+        proc, report = self.prove(compact=compact)
         os.chmod(self.repo / "gen", 0o755)
         self.assertEqual(proc.returncode, 1, proc.stdout)
         self.assertFalse(report["restored"])

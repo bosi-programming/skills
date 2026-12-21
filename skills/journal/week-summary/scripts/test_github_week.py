@@ -61,7 +61,7 @@ elif args[0] == "api":
 
 
 class GithubWeek(unittest.TestCase):
-    def run_script(self):
+    def run_script(self, *args):
         with tempfile.TemporaryDirectory() as root:
             gh = Path(root) / "gh"
             gh.write_text(FAKE_GH)
@@ -72,9 +72,12 @@ class GithubWeek(unittest.TestCase):
                 "api": API}))
             env = {**os.environ, "PATH": f"{root}:{os.environ['PATH']}"}
             proc = subprocess.run(["python3", str(SCRIPT), "--start", "2026-06-01", "--end", "2026-06-07",
-                                   "--login", "me"], capture_output=True, text=True, env=env)
+                                   "--login", "me", *args], capture_output=True, text=True, env=env)
             self.assertEqual(proc.returncode, 0, proc.stderr)
             return json.loads(proc.stdout)
+
+    def test_compact_preserves_github_data(self):
+        self.assertEqual(self.run_script("--compact"), self.run_script())
 
     def test_merged_comes_from_the_real_merge_date(self):
         out = self.run_script()

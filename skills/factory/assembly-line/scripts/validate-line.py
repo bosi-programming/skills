@@ -5,7 +5,7 @@ import re
 import sys
 from pathlib import Path
 
-USAGE = "usage: validate-line.py <line file> [--catalog <path>] [--lines <dir>]"
+USAGE = "usage: validate-line.py <line file> [--catalog <path>] [--lines <dir>] [--compact]"
 FORMAT = "assembly-line/1"
 START = ("task", "parent", "## Sub-issues")
 SHARED_SECTIONS = ("## Decisions", "## Open Questions", "## TDD Test Mapping")
@@ -24,6 +24,7 @@ PR_SECTION = "## PR"
 def parse_args(argv):
     catalog = DEFAULT_CATALOG
     lines = DEFAULT_LINES
+    compact = False
     positional = []
     args = list(argv)
     while args:
@@ -36,13 +37,15 @@ def parse_args(argv):
             if not args:
                 return None
             lines = Path(args.pop(0))
+        elif arg == "--compact":
+            compact = True
         elif arg.startswith("--"):
             return None
         else:
             positional.append(arg)
     if len(positional) != 1:
         return None
-    return Path(positional[0]), catalog, lines
+    return Path(positional[0]), catalog, lines, compact
 
 
 def is_planned(line):
@@ -563,12 +566,15 @@ def main(argv):
     if parsed is None:
         print(USAGE)
         return 2
-    line_path, catalog_path, lines_dir = parsed
+    line_path, catalog_path, lines_dir, compact = parsed
     errors, expanded = validate(line_path, catalog_path, lines_dir)
     result = {"valid": not errors, "errors": errors}
     if expanded is not None:
         result["line"] = expanded
-    print(json.dumps(result, indent=2))
+    if compact:
+        print(json.dumps(result, separators=(",", ":"), ensure_ascii=False))
+    else:
+        print(json.dumps(result, indent=2))
     return 0 if not errors else 1
 
 

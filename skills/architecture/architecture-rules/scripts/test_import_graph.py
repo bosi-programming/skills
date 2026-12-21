@@ -37,6 +37,13 @@ class ImportGraph(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def test_compact_preserves_graph(self):
+        self.write("a/x.py", "from b import y\n")
+        self.write("b/y.py", "x = 1\n")
+        short = run(self.root, "--compact")
+        self.assertEqual(json.loads(short.stdout), graph(self.root))
+        self.assertEqual(len(short.stdout.splitlines()), 1)
+
     def write(self, relative, text):
         path = self.root / relative
         path.parent.mkdir(parents=True, exist_ok=True)

@@ -73,7 +73,7 @@ current folder first, then `$HOME`, then the default:
 `$SKILL_DIR` is this skill's folder. Run:
 
 ```bash
-python3 "$SKILL_DIR/scripts/github_week.py" --start {START} --end {END} --login {LOGIN}
+python3 "$SKILL_DIR/scripts/github_week.py" --start {START} --end {END} --login {LOGIN} --compact
 ```
 
 It checks real merge and review dates, because `gh search` misses merges and

@@ -4,7 +4,7 @@ import os
 import sys
 from pathlib import Path
 
-USAGE = "usage: stats.py --kind <kind> [--log <path>] [--catalog <path>]"
+USAGE = "usage: stats.py --kind <kind> [--log <path>] [--catalog <path>] [--compact]"
 DEFAULT_LOG = "~/.bosi-skills/runs.jsonl"
 DEFAULT_CATALOG = Path(__file__).resolve().parents[3] / "factory" / "assembly-line" / "references" / "catalog.json"
 FLAGS = {"--kind": "kind", "--log": "log", "--catalog": "catalog"}
@@ -18,6 +18,9 @@ def parse_args(argv):
     args = list(argv)
     while args:
         flag = args.pop(0)
+        if flag == "--compact":
+            values["compact"] = True
+            continue
         if flag not in FLAGS or not args:
             return None
         values[FLAGS[flag]] = args.pop(0)
@@ -145,7 +148,13 @@ def main(argv):
         "skipped": skipped,
         "stages": result_stages,
     }
-    print(json.dumps(result, indent=2, ensure_ascii=False))
+    if values.get("compact"):
+        result.pop("log")
+        result["stages"] = [{k: row[k] for k in ("stage", "suggestion", "because")}
+                            for row in result_stages if row["suggestion"]]
+        print(json.dumps(result, separators=(",", ":"), ensure_ascii=False))
+    else:
+        print(json.dumps(result, indent=2, ensure_ascii=False))
     return 0
 
 

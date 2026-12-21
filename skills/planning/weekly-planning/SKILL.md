@@ -67,7 +67,7 @@ Write the input to a file in a temporary folder and run the bundled script.
 `$SKILL_DIR` is the folder that holds this `SKILL.md`.
 
 ```bash
-python3 "$SKILL_DIR/scripts/plan_week.py" week.json
+python3 "$SKILL_DIR/scripts/plan_week.py" week.json --compact
 ```
 
 Input:

@@ -62,6 +62,20 @@ class RunLog(unittest.TestCase):
         values.update(overrides)
         return self.run_script("append", "--log", str(log), *flags(values))
 
+    def test_quiet_appends_the_same_record_without_echoing_it(self):
+        log = self.home / "runs.jsonl"
+        verbose = self.append(log)
+        quiet = self.run_script("append", "--quiet", "--log", str(log), *flags({**REQUIRED, **OPTIONAL}))
+        self.assertEqual(quiet.returncode, 0, quiet.stdout)
+        self.assertEqual(quiet.stdout, "")
+        self.assertEqual([json.loads(row) for row in log.read_text().splitlines()],
+                         [json.loads(verbose.stdout)["record"]] * 2)
+
+    def test_quiet_keeps_append_errors(self):
+        result = self.run_script("append", "--log", str(self.home), *flags(REQUIRED), "--quiet")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("run log not written", json.loads(result.stdout)["error"])
+
     def test_append_writes_one_json_line(self):
         log = self.home / "runs.jsonl"
         result = self.append(log)

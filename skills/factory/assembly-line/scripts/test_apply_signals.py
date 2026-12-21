@@ -72,6 +72,29 @@ class ApplySignals(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         return json.loads(result.stdout)
 
+    def test_quiet_skips_the_line_for_noop_and_routine_skips(self):
+        for signals in ("", CODE_LINE):
+            result = self.run_script(self.card(signals), self.line_file(line_of(SMALL_FIX)), "--done", 4, "--quiet")
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertEqual(result.stdout.strip(), '{"changed":false}')
+
+    def test_quiet_keeps_changed_line_and_evidence(self):
+        line = line_of(FEATURE)
+        full = self.apply(SECURITY_LINE, line, 5)
+        short = self.apply(SECURITY_LINE, line, 5, extra=("--quiet", "--auto-gates"))
+        self.assertTrue(short["changed"])
+        self.assertEqual(short["line"], full["line"])
+        self.assertEqual(short["applied"], [{k: v for k, v in full["applied"][0].items() if k != "text"}])
+
+    def test_quiet_never_hides_rejections_or_bad_input(self):
+        rows = [{"signal": "drop-merge", "raisedBy": "plan-code", "remove": "merge"}]
+        body = "drop-merge — plan-code — x\nunknown — code — y\nbroken"
+        short = self.apply(body, line_of(SMALL_FIX), 0, self.catalog_with(rows), extra=("--quiet",))
+        self.assertFalse(short["changed"])
+        self.assertNotIn("line", short)
+        self.assertEqual(short["rejected"][0]["errors"][0]["rule"], "kept-stage")
+        self.assertEqual([entry["reason"] for entry in short["skipped"]], ["no-row", "malformed"])
+
     def test_no_screen_change_removes_ui_review(self):
         report = self.apply(CODE_LINE, line_of(FEATURE), 5)
         self.assertEqual(list(report), ["changed", "line", "applied", "rejected", "skipped"])

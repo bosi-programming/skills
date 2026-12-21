@@ -52,7 +52,7 @@ The run log tells which stages earned their place for tickets of the same kind. 
 Read the key `assembly-line.runLog` as `../../foundations/setup/references/config.md` says: `cat .bosi-skills/assembly-line.md ~/.bosi-skills/assembly-line.md 2>/dev/null`, the current folder first, then `$HOME`, then the default `~/.bosi-skills/runs.jsonl`. When the default holds, leave `--log` out. In the command below, `$SKILL_DIR` is this skill's folder.
 
 ```bash
-python3 "$SKILL_DIR/scripts/stats.py" --kind <kind> --log <assembly-line.runLog>
+python3 "$SKILL_DIR/scripts/stats.py" --kind <kind> --log <assembly-line.runLog> --compact
 ```
 
 `$SKILL_DIR/scripts/stats.py` prints one json object. Each stage in it has a `suggestion` and a `because`:
@@ -61,14 +61,14 @@ python3 "$SKILL_DIR/scripts/stats.py" --kind <kind> --log <assembly-line.runLog>
 - `look`: the stage failed in a quarter or more of its runs. Show it only for a stage the line holds.
 - `cut`: the stage never failed. Show it only for a stage the line holds.
 
-A stage with fewer than 5 runs has a null suggestion. Show each `because` as it stands. A suggestion from the log is shown and not applied: the engineer decides. When the script exits 1 or 2, or the log has no runs, planning goes on without the log, and the table says why.
+Compact output omits stages with no suggestion (including fewer than 5 runs); `tickets: 0` means no matching tickets. Show each `because` as it stands. A suggestion from the log is shown and not applied: the engineer decides. When the script exits 1 or 2, or the log has no runs, planning goes on without the log, and the table says why.
 
 ## 3. Validate each line
 
 Write each suggested line to `{scratch}/<ticket>.line.json` as the full line object from `../../factory/assembly-line/references/line-format.md`, with `format` (`assembly-line/1`), `ticket` and `stages`, not a bare list of stages. When the line carries `planned`, the file holds it too. When the line starts from a saved line, the file holds `from`, with `drop` and `add`, in place of `stages`. In the command below, `$SKILL_DIR` is this skill's folder.
 
 ```bash
-python3 "$SKILL_DIR/../../factory/assembly-line/scripts/validate-line.py" {scratch}/<ticket>.line.json
+python3 "$SKILL_DIR/../../factory/assembly-line/scripts/validate-line.py" {scratch}/<ticket>.line.json --compact
 ```
 
 Run the validator, `$SKILL_DIR/../../factory/assembly-line/scripts/validate-line.py`, on every line before showing it. It prints a json object with `"valid"` and a list of errors, and for a `from` line the expanded stages under `"line"`; show those expanded stages, not the `from` form. Exit `0` means valid, `1` invalid, `2` a usage error.

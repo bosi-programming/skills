@@ -7,7 +7,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-USAGE = "usage: apply-signals.py <card> <line file> --done <n> [--catalog <path>] [--auto-gates]"
+USAGE = "usage: apply-signals.py <card> <line file> --done <n> [--catalog <path>] [--auto-gates] [--quiet]"
 DEFAULT_CATALOG = Path(__file__).resolve().parents[1] / "references" / "catalog.json"
 VALIDATOR = Path(__file__).resolve().parent / "validate-line.py"
 KEPT = ("judge", "merge", "refactor")
@@ -23,6 +23,7 @@ def parse_args(argv):
     catalog = DEFAULT_CATALOG
     done = None
     auto_gates = False
+    quiet = False
     positional = []
     args = list(argv)
     while args:
@@ -42,13 +43,15 @@ def parse_args(argv):
             catalog = Path(args.pop(0))
         elif arg == "--auto-gates":
             auto_gates = True
+        elif arg == "--quiet":
+            quiet = True
         elif arg.startswith("--"):
             return None
         else:
             positional.append(arg)
     if len(positional) != 2 or done is None:
         return None
-    return Path(positional[0]), Path(positional[1]), done, catalog, auto_gates
+    return Path(positional[0]), Path(positional[1]), done, catalog, auto_gates, quiet
 
 
 def read_json(path, what):
@@ -280,12 +283,26 @@ def apply(line, done, signal_lines, catalog_path, catalog, auto_gates=False):
     }
 
 
+def quiet_report(report):
+    result = {"changed": report["changed"]}
+    if report["changed"]:
+        result["line"] = report["line"]
+        result["applied"] = [{k: v for k, v in entry.items() if k != "text"} for entry in report["applied"]]
+    if report["rejected"]:
+        result["rejected"] = report["rejected"]
+    routine = {"not-on-line", "already-run", "already-on-line", "auto-gates"}
+    warnings = [entry for entry in report["skipped"] if entry["reason"] not in routine]
+    if warnings:
+        result["skipped"] = warnings
+    return result
+
+
 def main(argv):
     parsed = parse_args(argv)
     if parsed is None:
         print(USAGE)
         return 2
-    card, line_path, done, catalog_path, auto_gates = parsed
+    card, line_path, done, catalog_path, auto_gates, quiet = parsed
     try:
         try:
             card_text = card.read_text()
@@ -305,7 +322,10 @@ def main(argv):
         print(json.dumps({"error": str(problem)}, indent=2))
         return 1
     report = apply(line, done, read_signals(card_text), catalog_path, catalog, auto_gates)
-    print(json.dumps(report, indent=2))
+    if quiet:
+        print(json.dumps(quiet_report(report), separators=(",", ":"), ensure_ascii=False))
+    else:
+        print(json.dumps(report, indent=2))
     return 0
 
 

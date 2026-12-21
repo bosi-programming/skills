@@ -5,7 +5,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-USAGE = "usage: run-log.py append [--log <path>] --ticket <id> [--kind <kind>] [--line <name>] --stage <stage> --started-at <iso> --ended-at <iso> --verdict <verdict> --loops <n> [--tokens <n>] [--changed-by <signal>]"
+USAGE = "usage: run-log.py append [--log <path>] --ticket <id> [--kind <kind>] [--line <name>] --stage <stage> --started-at <iso> --ended-at <iso> --verdict <verdict> --loops <n> [--tokens <n>] [--changed-by <signal>] [--quiet]"
 DEFAULT_LOG = "~/.bosi-skills/runs.jsonl"
 FLAGS = {
     "--log": "log",
@@ -33,6 +33,9 @@ def parse_args(argv):
     args = list(argv[1:])
     while args:
         flag = args.pop(0)
+        if flag == "--quiet":
+            values["quiet"] = True
+            continue
         if flag not in FLAGS or not args:
             return None
         values[FLAGS[flag]] = args.pop(0)
@@ -78,6 +81,8 @@ def main(argv):
     path = Path(os.path.expanduser(values.get("log", DEFAULT_LOG)))
     try:
         append(path, record)
+        if values.get("quiet"):
+            return 0
         resolved = path.resolve()
     except OSError as problem:
         print(json.dumps({"error": f"run log not written: {problem}"}, indent=2))

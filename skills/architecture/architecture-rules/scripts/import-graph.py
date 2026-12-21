@@ -23,6 +23,7 @@ PY_IMPORT = re.compile(r"^\s*import\s+([\w.,\s]+?)\s*(?:#.*)?$")
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Count imports between the folders of a codebase.")
+    parser.add_argument("--compact", action="store_true", help="print JSON on one line")
     parser.add_argument("root")
     parser.add_argument("--depth", type=int, default=1)
     parser.add_argument("--alias", action="append", default=[], help="prefix=path, path relative to root")
@@ -200,8 +201,10 @@ def main():
     for _, target in counts:
         units.add(target)
     ordered = sorted(units)
-    print(json.dumps({"root": str(root), "depth": args.depth, "units": ordered, "edges": edges,
-                      "cycles": cycles(ordered, edges)}, indent=2))
+    result = {"root": str(root), "depth": args.depth, "units": ordered, "edges": edges,
+              "cycles": cycles(ordered, edges)}
+    options = {"separators": (",", ":"), "ensure_ascii": False} if args.compact else {"indent": 2}
+    print(json.dumps(result, **options))
     return 0
 
 

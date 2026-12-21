@@ -87,7 +87,7 @@ Start with the folders and who imports whom. `$SKILL_DIR` is the folder this
 file sits in:
 
 ```bash
-python3 "$SKILL_DIR/scripts/import-graph.py" <target> --depth 1
+python3 "$SKILL_DIR/scripts/import-graph.py" <target> --depth 1 --compact
 ```
 
 It prints JSON: the units (folders at that depth), each edge between two units

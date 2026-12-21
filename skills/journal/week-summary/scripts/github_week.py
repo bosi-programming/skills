@@ -115,12 +115,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--start", required=True)
     parser.add_argument("--end", required=True)
+    parser.add_argument("--compact", action="store_true", help="print JSON on one line")
     parser.add_argument("--login")
     args = parser.parse_args()
     errors = []
     login = args.login or gh("api", "user").get("login")
     merged, later, unmerged = authored(args.start, args.end, errors)
-    print(json.dumps({
+    result = {
         "range": [args.start, args.end],
         "login": login,
         "merged": merged,
@@ -128,7 +129,9 @@ def main():
         "closedUnmerged": unmerged,
         "reviews": reviews(args.start, args.end, login, errors),
         "errors": errors,
-    }, indent=1))
+    }
+    options = {"separators": (",", ":"), "ensure_ascii": False} if args.compact else {"indent": 1}
+    print(json.dumps(result, **options))
     return 0
 
 
