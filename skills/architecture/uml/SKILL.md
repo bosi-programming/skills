@@ -1,6 +1,6 @@
 ---
 name: uml
-description: Draw UML diagrams (class, sequence, state, activity, ER, component, deployment, package and more) of a codebase or a described system in PlantUML, served on a local page where each diagram is editable and saved back. Use when the user asks for UML or one of these diagrams, or says "/uml".
+description: "Draw editable PlantUML diagrams from code or descriptions: class, sequence, state, activity, ER, component, deployment or package. Use for /uml."
 ---
 
 # UML

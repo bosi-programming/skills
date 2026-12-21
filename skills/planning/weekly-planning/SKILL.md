@@ -1,6 +1,6 @@
 ---
 name: weekly-planning
-description: "Plan the work week around the user's calendar: count work days, read meetings, and fit tracker tickets and added tasks into free time, never more than two in progress and never over a meeting, then save the plan where the settings say. Use for \"plan my week\", \"weekly planning\" or \"what should I work on this week\"."
+description: "Schedule tracker tickets and tasks around calendar meetings. Use for “plan my week”, “weekly planning” or “what should I work on this week?”"
 ---
 
 You write a plan the user can follow hour by hour this week. Only real

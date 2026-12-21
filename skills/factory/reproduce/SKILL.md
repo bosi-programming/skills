@@ -1,6 +1,6 @@
 ---
 name: reproduce
-description: "Try to reproduce a bug ticket on origin/<default branch> in a sub-agent that changes no tracked file. Reproduced: write ## Reproduction and go on. Not reproduced: comment ## Blocked and stop the line. Use to check a bug before work starts, or to redo this step on a card."
+description: "Reproduce a reported bug on the default branch before implementation, without editing tracked files. Block the ticket if not reproduced."
 ---
 
 # reproduce

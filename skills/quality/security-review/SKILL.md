@@ -1,6 +1,6 @@
 ---
 name: security-review
-description: "Review a work card's diff for security flaws against OWASP Top 10 2021 and ASVS 4.0.3 level 1 in one reviewer sub-agent, and write ## Security Review: pass or fail. Stage after code when a change touches auth, secrets or outside input. Use for a security pass on a change, or to redo this review on a card."
+description: "Review a diff against OWASP Top 10 2021 and ASVS 4.0.3 Level 1, especially auth, secrets and external input."
 ---
 
 # security-review

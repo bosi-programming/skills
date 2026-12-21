@@ -1,6 +1,6 @@
 ---
 name: design-gate
-description: Post the plan of a ticket that changes a schema, a migration or a public contract as a ticket comment, then stop for a person to approve it or ask for changes. Added after plan-code by its schema-change signal. Use when a risky plan needs a person to read it before any code, or to redo this gate.
+description: "Get approval for a ticket’s proposed schema change, migration or public contract before implementation. Use after plan-code."
 ---
 
 # design-gate

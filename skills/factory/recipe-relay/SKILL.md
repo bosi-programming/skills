@@ -1,6 +1,6 @@
 ---
 name: recipe-relay
-description: Run feature-recipe phase by phase through isolated sub-agents, auto-taking every checkpoint's own stated recommendation instead of asking, moving from one unit to the next without pausing, and ending with a headless better-code-review pass whose findings it fixes. Use when the user wants the feature recipe run hands-off but supervised in the current session, without a cron job and without every design decision landing back in chat.
+description: "Run the feature recipe hands-off in this session. Delegate stages, take recommended decisions and fix review findings without routine prompts."
 ---
 
 # Recipe Relay

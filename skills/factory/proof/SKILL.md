@@ -1,6 +1,6 @@
 ---
 name: proof
-description: After QA, post a Proof comment on each PR with the criteria it owns, their verdicts and evidence, and one on the parent with every parent criterion, its uploaded evidence and each PR's count of met criteria. Use to post a parent's or a ticket's proof, or to redo this step on a card.
+description: "After QA, post acceptance criteria, verdicts and evidence as Proof comments on each PR and the parent ticket."
 ---
 
 # proof

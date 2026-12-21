@@ -1,6 +1,6 @@
 ---
 name: open-restaurant
-description: Deliver a parent issue and every sub-issue under it by running each ticket's line through assembly-line, one card and one review-ready PR per sub-issue, across repos, unblocking early and parking at human gates. Use when the user wants a parent issue, epic or story with sub-issues delivered, or says "open the restaurant".
+description: "Deliver a parent issue, epic or story across repos with one PR per sub-issue. Use for “open the restaurant”."
 ---
 
 # Open Restaurant

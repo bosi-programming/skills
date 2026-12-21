@@ -1,6 +1,6 @@
 ---
 name: integrate
-description: List the criteria a parent's QA proves, then in each repo build a local, never-pushed integration/<parent> branch by merging every sub-issue branch in blocks order; a merge conflict stops the line. Use to merge a parent's branches into one local branch for QA, or to redo this step on a card.
+description: "Combine a parent ticket’s sub-issue branches locally in dependency order for QA. Never push the integration branch."
 ---
 
 # integrate

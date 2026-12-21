@@ -1,6 +1,6 @@
 ---
 name: research
-description: "The one stage of a spike line: answer the ticket's ## Questions from its sources, the repo and the web, write ## Findings, post the doc its ## Output names as a ticket comment, then stop for a person to approve. Use when a spike ticket needs its questions answered, or to redo this step."
+description: "Answer a spike ticket’s questions using project and web sources. Post findings for approval before closing the spike."
 ---
 
 # research

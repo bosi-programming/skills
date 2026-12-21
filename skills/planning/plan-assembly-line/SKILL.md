@@ -1,6 +1,6 @@
 ---
 name: plan-assembly-line
-description: Suggest each ticket's line of stages from its body, the stage catalog and the saved line for its kind, validate it, let the engineer confirm or edit it (or auto-approve), and save it as a ticket comment or a line file. Use after plan- work, for tickets that need a line, or on "plan the line".
+description: "Choose, validate and save each ticket’s assembly line as a comment or file. Use after plan-work or for “plan the line”."
 ---
 
 # Plan Assembly Line

@@ -1,6 +1,6 @@
 ---
 name: prepare-pr
-description: "Get a finished change to review: choose the PR delivery strategy, write the description, open the PR, attach screenshots, wait for CI and fix it. Stage after code. Use to open a change's PR and carry it to review, or to redo this stage on a card."
+description: "Prepare and open a PR for a completed work card. Choose delivery strategy, draft the description, attach screenshots and handle CI."
 ---
 
 # prepare-pr

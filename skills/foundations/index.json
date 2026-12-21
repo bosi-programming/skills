@@ -24,7 +24,7 @@
         "bench/tasks/3-read-the-thing/prompt.txt",
         "bench/tasks/3-read-the-thing/truth.json"
       ],
-      "version": "4b09548ccdc4"
+      "version": "e8529a52d446"
     },
     {
       "name": "setup",
@@ -53,7 +53,7 @@
         "scripts/split-config.py",
         "scripts/test_split_config.py"
       ],
-      "version": "3b2b499c641e"
+      "version": "a7487ff8e79f"
     },
     {
       "name": "summarize-llm-response",
@@ -68,7 +68,7 @@
         "evals/trigger.py",
         "evals/trigger_cases.json"
       ],
-      "version": "20ff06b948f3"
+      "version": "fc576e33fde5"
     }
   ]
 }

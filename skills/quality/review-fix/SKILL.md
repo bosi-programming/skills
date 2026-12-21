@@ -1,6 +1,6 @@
 ---
 name: review-fix
-description: Run better-code-review headless on the open PR a work card names, then fix its findings by their Verified tag, test first, push to the PR and log what got rejected. The stage after prepare-pr. Runs alone on a work card. Use when someone wants a PR reviewed and its findings fixed, or this stage redone on a card.
+description: "Review an open PR from a work card, verify findings, fix them test-first and push corrections. Use after prepare-pr."
 ---
 
 # review-fix

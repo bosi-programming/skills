@@ -1,6 +1,6 @@
 ---
 name: assembly-line
-description: "Run the stages a ticket's line names, from its line comment or line file, each in its own sub-agent that takes its own recommendations: validate the line, go back on a failing verdict, stop at gates. Takes several tickets in turn. Use when the user wants tickets' lines run, or says \"run the line\" or \"assembly line\"."
+description: "Run one or more tickets’ saved assembly lines from comments or files, respecting gates. Use for “run the line” or “assembly line”."
 ---
 
 # Assembly Line

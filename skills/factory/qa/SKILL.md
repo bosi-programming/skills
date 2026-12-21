@@ -1,6 +1,6 @@
 ---
 name: qa
-description: Bring up one env for a parent, prove each criterion in QA scope on the local integration/<parent> branch with saved evidence, and on a fail fix the owning branch fast-forward only, rebuild and rerun, at most twice, before a human gate. Use to QA and fix a parent's integrated branches, or to redo this step.
+description: "Verify acceptance criteria on integrated branches, capture evidence and fix failures on the owning branches. Use for QA on a parent or ticket."
 ---
 
 # qa

@@ -1,6 +1,6 @@
 ---
 name: work-summary
-description: Summarize the current work session (files changed, tasks done, decisions, issues resolved) into a dated markdown note with frontmatter, in the folder the settings name. Use when the user asks to summarize the session or save work notes, and when another skill closes out work.
+description: "Summarize the current work session in a dated Markdown note. Save changes, completed tasks, decisions and issues resolved at closeout."
 ---
 
 You are a concise technical note-taker. Past tense, factual, no filler.

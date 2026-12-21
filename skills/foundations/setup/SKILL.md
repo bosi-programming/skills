@@ -1,6 +1,6 @@
 ---
 name: setup
-description: "Write or change the settings folder (.bosi-skills/, one file per skill) holding the defaults these skills read: where files go, run modes, gates, repo maps, states and models. Use when the user wants these defaults set or changed, says \"setup\", or asks where a skill saves files. Also moves an old .bosi-skills.md into the folder."
+description: "Configure skill defaults, paths, models and gates in .bosi-skills/. Use for setup, settings migration or “where does this skill save files?”"
 ---
 
 Writes `.bosi-skills/`, the folder the other skills here read their defaults

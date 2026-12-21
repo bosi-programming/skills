@@ -1,6 +1,6 @@
 ---
 name: code
-description: Write the code for a ticket against the tests `test` wrote, make them pass, and hold it at a hard gate (better-code-review plus the project's scoped tests, lint and type-check) until every check passes or is deferred to CI. Stage after test. Use to write and check a planned, tested ticket's code, or to redo this stage on a card.
+description: "Implement a planned ticket against its failing tests, then run scoped quality checks. Use after test or to redo implementation on a card."
 ---
 
 # code

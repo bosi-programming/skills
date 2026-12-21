@@ -1,6 +1,6 @@
 ---
 name: plan-code
-description: "Second build stage: draft the work card's Solution, Implementation Plan, Acceptance Criteria, Testing Strategy, Config changes, test cases and interfaces. Use to settle a ticket's design and test cases before any code, or to redo this stage on a card."
+description: "Design a ticket’s solution before coding. Plan implementation, interfaces, acceptance criteria, config changes and test cases on the work card."
 ---
 
 # plan-code

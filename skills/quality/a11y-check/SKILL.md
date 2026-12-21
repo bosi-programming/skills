@@ -1,6 +1,6 @@
 ---
 name: a11y-check
-description: "Scan each changed screen of the running app with axe-core through Playwright, walk it by keyboard against the accessibility standard, and write ## Accessibility to the work card: pass, fail or inconclusive. Stage after code when a change reaches a screen. Use to check focus order, focus indicators, traps and contrast, or to redo this check."
+description: "Check running screens for accessibility with axe-core, Playwright and keyboard navigation. Test focus order, indicators, traps and contrast."
 ---
 
 # a11y-check

@@ -1,6 +1,6 @@
 ---
 name: summarize-llm-response
-description: "Output gate for prose a human will read: findings summaries, Linear issues or comments, Todoist tasks, Notion pages, Slack messages and technical docs. Fixes the shape and adds the destination's attribution tag. Skip for yes/no or one-line answers, code-only output, clarifying questions, commit messages and PR descriptions."
+description: "Format summaries, docs and Linear, Todoist, Notion or Slack posts with attribution. Skip one-liners, clarifications, code-only replies, commits and PR descriptions."
 ---
 
 ## First, check this applies

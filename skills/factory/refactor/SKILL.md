@@ -1,6 +1,6 @@
 ---
 name: refactor
-description: "Clean up the code a code stage just wrote without changing behaviour or touching a test: small steps, tests green after each, the card's Interfaces kept, then scoped tests, lint and type-check. Runs after review-fix on a line that holds it. Use to clean up code a stage wrote, or to redo this stage on a card."
+description: "Clean up changed code without altering behavior, interfaces or tests. Use after code or review-fix on a work card."
 ---
 
 # refactor

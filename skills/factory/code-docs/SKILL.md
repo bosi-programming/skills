@@ -1,6 +1,6 @@
 ---
 name: code-docs
-description: "Close out a delivered change: decide whether it needs docs, write them where the team keeps them, mark the work card delivered, update the tracker and run work-summary. Last stage, after prepare-pr. Use to document and close a finished change, or to redo this stage on a card."
+description: "Document a delivered change and close out its work card after prepare-pr. Use for team docs, tracker updates and the final work summary."
 ---
 
 # code-docs

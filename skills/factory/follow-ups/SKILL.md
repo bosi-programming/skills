@@ -1,6 +1,6 @@
 ---
 name: follow-ups
-description: "Close what a run left open on a work card (open questions, unfixed quality-gate findings, choices a headless run took alone): fix what it can in the same PR, test first, and ignore the rest, writing why; it never opens a ticket. Lists each item in ## Follow-ups. Runs before merge. Use when a run's open items should be fixed before merge, or to redo this stage."
+description: "Resolve remaining work-card findings in the same PR before merge. Record ignored items and why; never open tickets."
 ---
 
 # follow-ups

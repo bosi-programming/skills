@@ -1,6 +1,6 @@
 ---
 name: code-standards
-description: The house coding standards — clean code, TypeScript import and export rules, frontend accessibility, and how tests are written — as a catalog to check code against. Use when code is being reviewed against these standards, when asked what the house standards are, or when writing code in a project that has adopted them.
+description: "Look up or apply house coding standards for clean code, TypeScript imports and exports, frontend accessibility and tests."
 ---
 
 Five files, grouped by what they can govern. Load the ones the code in front of you could actually violate — a backend diff has no use for the accessibility rules.

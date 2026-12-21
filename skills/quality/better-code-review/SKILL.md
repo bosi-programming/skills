@@ -1,6 +1,6 @@
 ---
 name: better-code-review
-description: "Review the changes since a fixed point (commit, branch, tag or merge-base) on three axes, Standards, Spec and Tests: a three-tab HTML page, or plain text with `--headless`. With `--slack <link>`, reviews every PR a Slack message links to on GitHub. Use to review a branch, PR or work in progress, or for another skill."
+description: "Review branches, PRs or diffs for Standards, Spec and Tests. Use HTML, --headless text or --slack for PRs linked in Slack."
 metadata:
   based-on: "Matt Pocock's code-review skill"
   adapted-by: Felipe Bosi

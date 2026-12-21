@@ -1,6 +1,6 @@
 ---
 name: contract
-description: "List each shape one sub-issue of a parent produces and another consumes, copied word for word from the issues, write contract.json, post it as ## Contract on the parent and copy it to the card; a shape no issue states stops the line. Use to write a parent's shared contract, or to redo this step on a card."
+description: "Extract shared data shapes between a parent ticket’s sub-issues into contract.json. Flag missing definitions before implementation."
 ---
 
 # contract

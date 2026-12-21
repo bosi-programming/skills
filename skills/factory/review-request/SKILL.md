@@ -1,6 +1,6 @@
 ---
 name: review-request
-description: Once PRs are ready, wait on their checks, post one message naming every PR to the review channel the settings name, tag the review groups and attach the link; red checks, a timeout or no channel skip it and say why. Use to request review for open PRs, or to redo this step on a card.
+description: "Request human review of open PRs. Check CI, notify the review channel and tag the appropriate groups."
 ---
 
 # review-request

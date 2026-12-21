@@ -11,7 +11,7 @@
         "scripts/stats.py",
         "scripts/test_stats.py"
       ],
-      "version": "9c31a4baab44"
+      "version": "c5ef39e53249"
     },
     {
       "name": "plan-work",
@@ -30,7 +30,7 @@
         "scripts/check_plan.py",
         "scripts/test_check_plan.py"
       ],
-      "version": "4f3738a69062"
+      "version": "e877d5726c2d"
     },
     {
       "name": "weekly-planning",
@@ -46,7 +46,7 @@
         "scripts/plan_week.py",
         "scripts/test_plan_week.py"
       ],
-      "version": "37291a872971"
+      "version": "f374692a330c"
     }
   ]
 }

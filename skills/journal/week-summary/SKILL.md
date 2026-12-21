@@ -1,6 +1,6 @@
 ---
 name: week-summary
-description: Research a week of the user's work across the tracker, GitHub (their reviews included), work-summary notes and chat, and write a performance and signal review file for that week. Defaults to the week so far. Use for a weekly summary or review, a performance review over a date range, or "summarize my week".
+description: "Write a weekly or date-range performance review from tickets, GitHub, session notes and chat. Use for “summarize my week”."
 ---
 
 Past tense, factual, no filler. Write the terse sections in bullets, trading

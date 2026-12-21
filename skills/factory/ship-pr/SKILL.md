@@ -1,6 +1,6 @@
 ---
 name: ship-pr
-description: Commit, push and open a GitHub PR with the repo's own PR template, across several repos, with Conventional Commits, ticket keys from the branch name and revert templates. Use when the user wants changes turned into a PR ("ship this", "commit and open a PR"). Not for writing a PR description alone.
+description: "Commit, push and open GitHub PRs using Conventional Commits and repo templates. Use for “ship this”, not PR descriptions alone."
 ---
 
 # Ship PR

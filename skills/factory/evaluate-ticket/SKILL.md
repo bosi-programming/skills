@@ -1,6 +1,6 @@
 ---
 name: evaluate-ticket
-description: "First build stage: load a ticket, decide whether to grill it with grill-me, and write the work card's Problem and Goal & measure sections. Use to evaluate a ticket and settle its problem and acceptance criteria before design, or to redo this stage on a card."
+description: "Clarify a ticket’s problem, goal, success measure and acceptance criteria on the work card before designing the solution."
 ---
 
 # evaluate-ticket

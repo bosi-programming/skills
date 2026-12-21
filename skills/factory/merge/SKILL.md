@@ -1,6 +1,6 @@
 ---
 name: merge
-description: "The last human gate on a line: check a card's PRs for open review threads, stop for a person unless auto gates are on, then merge in blocks order, retarget stacked PRs and move the tickets to done. Use to merge a ticket's or a parent's PRs behind a human gate, or to redo this gate."
+description: "Check PRs for open threads and merge in dependency order. Ask for human approval unless auto gates are on."
 ---
 
 # merge

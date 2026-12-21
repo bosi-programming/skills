@@ -1,6 +1,6 @@
 ---
 name: ui-review
-description: "Compare screenshots of a changed screen with the design on the work card's ticket, rate each difference critical, major or minor, and write ## UI Review: pass, fail or inconclusive. Stage after code when a change reaches a screen. Use to check a screen change against its design, or to redo this review on a card."
+description: "Compare screenshots of changed screens against the ticket’s design. Report visual differences by severity on the work card."
 ---
 
 # ui-review

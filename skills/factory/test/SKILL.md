@@ -1,6 +1,6 @@
 ---
 name: test
-description: "Write the failing tests for a ticket: every case in the work card's TDD Test Mapping, written to its Interfaces before any code, run and seen to fail. Stage after plan-code. Use to write a planned ticket's tests first, or to redo this stage on a card."
+description: "Write and run failing tests before implementation, using the planned ticket’s TDD Test Mapping and Interfaces. Use after plan-code."
 ---
 
 # test

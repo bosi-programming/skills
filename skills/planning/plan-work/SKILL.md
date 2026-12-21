@@ -1,6 +1,6 @@
 ---
 name: plan-work
-description: Plan a feature into tracker tickets (project, milestones, issues and sub- issues, or one ticket), checked against a planning standard and a lint and written after approval; or review planned tickets and change nothing. Works with any tracker. Use to plan or break down a feature, write or reformat a ticket, or check tickets.
+description: "Break features into tracker tickets and milestones. Write or reformat tickets after approval, or review existing plans without editing."
 
 argument-hint: "[plan|review] <feature, spec, link, or ticket/project>"
 

@@ -1,6 +1,6 @@
 ---
 name: pause-work
-description: Park unfinished work as one task due tomorrow in the to-do list or tracker the settings name, with the ticket key, working folder, what is left and open questions. Use when the user says "pause work", "park this" or "continue tomorrow", or stops for the day with work left.
+description: "Save unfinished work as a task for tomorrow with remaining steps and open questions. Use for “pause work”, “park this” or “continue tomorrow”."
 ---
 
 You write the note the user reads tomorrow morning to pick the work back up.

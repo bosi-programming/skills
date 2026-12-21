@@ -1,6 +1,6 @@
 ---
 name: judge
-description: "Check a ticket, or a parent and its sub-issues, for readiness before design: a lint, then a judge sub-agent for open decisions, \"same as X\" shorthand, unstated shapes and unexplained manual checks. Comments ## Ready or ## Not ready and stops. Use to check tickets for gaps before work starts, or to redo this gate."
+description: "Check ticket readiness before work starts. Flag gaps, unstated requirements and open decisions on a ticket or parent and its sub-issues."
 ---
 
 # judge

@@ -11,7 +11,7 @@
         "evals/scenario-03.json",
         "evals/scenario-04.json"
       ],
-      "version": "2ed9c32bb2eb"
+      "version": "bd3fd5ca68f2"
     },
     {
       "name": "week-summary",
@@ -35,7 +35,7 @@
         "scripts/test_github_week.py",
         "templates/week-review.md"
       ],
-      "version": "dcb55030b37a"
+      "version": "094e90d91dff"
     },
     {
       "name": "work-summary",
@@ -51,7 +51,7 @@
         "evals/scenario-06.json",
         "evals/scenario-07.json"
       ],
-      "version": "ad6bbf84cd69"
+      "version": "df1c39321080"
     }
   ]
 }
