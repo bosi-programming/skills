@@ -1,6 +1,6 @@
 ---
 name: better-code-review
-description: "Review the changes since a fixed point (commit, branch, tag or merge-base) on three axes, Standards, Spec and Tests, in parallel sub-agents: a three-tab HTML page, or plain text with `--headless`. With `--slack <link>`, reviews every PR a Slack message links to on GitHub. Use to review a branch, PR or work in progress, or for another skill."
+description: "Review the changes since a fixed point (commit, branch, tag or merge-base) on three axes, Standards, Spec and Tests: a three-tab HTML page, or plain text with `--headless`. With `--slack <link>`, reviews every PR a Slack message links to on GitHub. Use to review a branch, PR or work in progress, or for another skill."
 metadata:
   based-on: "Matt Pocock's code-review skill"
   adapted-by: Felipe Bosi
@@ -13,7 +13,7 @@ Three-axis review of the diff between `HEAD` and a fixed point the user supplies
 
 - **Tests** — are the tests in the diff sound by this repo's documented test rules, and by the bundled `code-standards` test standard wherever the repo is silent? And does every behaviour the diff changes have a test that would catch it breaking?
 
-All three axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings and renders them as a single dark-theme HTML page it opens in the browser. The page keeps the axes in **three tabs**, Spec first, so a reader lands on one axis at a time instead of scanning them all at once.
+Keep the axes separate even when one reviewer covers all three. The HTML page shows **three tabs**, Spec first.
 
 ## Process
 
@@ -34,7 +34,7 @@ Whatever the user said is the fixed point — a commit SHA, branch name, tag, `m
 
 Capture the diff command once: `git diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base). Also note the list of commits via `git log <fixed-point>..HEAD --oneline`.
 
-Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here — not inside three parallel sub-agents.
+Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. Stop here on a bad ref or empty diff, before choosing reviewers.
 
 ### 2. Identify the spec source
 
@@ -83,9 +83,20 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 - **Middle Man** — a class or function that mostly just delegates onward. → cut it, call the real target direct.
 - **Refused Bequest** — a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
 
-### 4. Spawn the three sub-agents in parallel
+### 4. Spawn the reviewers
 
-Run them on the model `better-code-review.reviewerModel` names, read from the settings folder as `../../foundations/setup/references/config.md` says. Its default, `''`, keeps the model this review runs on. They read and report, and step 5 checks every finding at its source, so a faster model does the job.
+Use **full** for `--full`, a caller or project requiring isolated reviewers, or a sensitive change (security, permissions, dependencies, data migrations, public contracts or deployment). Otherwise run this once in the checkout against step 1's fixed point. `$SKILL_DIR` is this skill's folder.
+
+```bash
+python3 "$SKILL_DIR/scripts/review_layout.py" "<fixed-point>"
+```
+
+- `compact`: spawn **one reviewer** for all applicable axes. Combine the briefs below, passing common inputs once. Read the diff once. Return separate Spec, Standards and Tests reports, each under 400 words. Never start additional axis agents.
+- `full`, errors or uncertainty: spawn one reviewer per applicable axis in parallel, as isolated sub-agents.
+
+Use the same axis exclusions below in both layouts. Always run step 5 yourself, including source verification, project checks and probes under the same `--caller-tests` rules. Layout never changes the output format or adds text to headless results.
+
+Run reviewers on the model `better-code-review.reviewerModel` names, read from the settings folder as `../../foundations/setup/references/config.md` says. Its default, `''`, keeps the model this review runs on. They read and report, and step 5 checks every finding at its source, so a faster model does the job.
 
 Read the body of `.bosi-skills/better-code-review.md`, its `## Guidance` and `## Learnings`, the current folder's file first, then `$HOME`'s; the read in _Default mode_ already printed it. Paste it word for word under a `Project rules:` line at the end of every sub-agent prompt below, and hold step 5 to it. A rule there beats the catalog and the smell baseline. No body means no rules.
 
@@ -109,11 +120,11 @@ Read the body of `.bosi-skills/better-code-review.md`, its `## Guidance` and `##
 - The test-standards files you found in step 3 and the absolute path of `../code-standards/Testing/Tests.md`, plus where the tests live and what the runner is.
 - The brief: "Report two things. (a) Every place a test file in the diff breaks a test standard: cite the standard (file + the rule), say whether it came from the repo or from the catalog, and quote the hunk. A breach of a standard the repo documents is hard; a breach of the catalog alone is a judgement call. (b) Every behaviour the diff adds or changes in source code that no test in the diff or the existing suite would catch breaking: name the behaviour, give its `file:line`, and mark it missing test. Read the existing tests before you call a test missing. Skip anything on the enabled-rules list. Under 400 words."
 
-If the spec is missing, skip the Spec sub-agent and note this in the final report. If the diff touches no test file and changes no behaviour, such as a docs-only change, skip the Tests sub-agent and report "no tests to review".
+If the spec is missing, skip the Spec axis and note this in the final report. If the diff touches no test file and changes no behaviour, such as a docs-only change, skip the Tests axis and report "no tests to review".
 
 ### 5. Aggregate
 
-Hold the three reports under a `Spec`, a `Standards` and a `Tests` heading, verbatim or lightly cleaned. Do **not** merge or rerank findings — the three axes are deliberately separate (see _Why three axes_).
+Hold the reports under a `Spec`, a `Standards` and a `Tests` heading, verbatim or lightly cleaned. Do **not** merge or rerank findings — the three axes are deliberately separate (see _Why three axes_).
 
 Add a one-line summary: total findings per axis. Don't pick a single winner across axes — that's the reranking the separation exists to prevent. The severity ordering on the page carries the rest; the page has no worst-per-axis section, because a summary of a page that already sorts worst-first only repeats its own first card.
 

@@ -129,6 +129,9 @@ check_all("ui-review-stage", block(skill, "### UI review", r"^##"),
 check_all("review-fix-stage", block(skill, "### Review and fix", r"^##"),
           "`../../quality/review-fix/SKILL.md`", "`assembly-line.codingModel`", "`assembly-line.routineModel`")
 check_all("prepare-pr-skips-ci-wait", run, "skip its section 5")
+check_all("single-review-owner", run, "`Review owner: review-fix`", "`small-fix`", "`threads-open`")
+code_review = block(read(SKILL.parent / "code" / "SKILL.md"), "## 5. Run the review", r"^## ")
+check_all("code-honors-review-owner", code_review, "`Review owner: review-fix`", "`## Quality Gate Results`")
 check_all(
     "ci-after-review",
     block(skill, "### Review and fix", r"^##"),

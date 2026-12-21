@@ -42,7 +42,7 @@ skill = read(SKILL_MD)
 review = read(REVIEW_MD)
 readme = read(README)
 split = block(skill, "### Cooking in parallel", r"^##")
-spawn = block(review, "### 4. Spawn the three sub-agents in parallel", r"^### ")
+spawn = block(review, "### 4. Spawn the reviewers", r"^### ")
 
 check("split-section-exists", split, "assembly-line must have a `### Cooking in parallel` section")
 check_all("interfaces-first", split, "`## Interfaces`")

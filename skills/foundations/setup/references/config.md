@@ -46,7 +46,7 @@ A project file is the place for guidance that lasts only while a project does:
 runs there, and deleting it ends that. `.bosi-skills/assembly-line.md` reaches
 every sub-agent the line runs, and the line reads `.bosi-skills/recipe-relay.md`
 when it has none. `.bosi-skills/better-code-review.md` reaches the review's
-three sub-agents the same way. `.bosi-skills/plan-work.md` holds a team's
+sub-agents the same way, including a single compact reviewer. `.bosi-skills/plan-work.md` holds a team's
 planning rules on top of the standard `plan-work` plans against.
 
 ```markdown

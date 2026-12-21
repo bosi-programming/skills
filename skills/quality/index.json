@@ -28,9 +28,11 @@
         "scripts/check-slack.py",
         "scripts/check-tests-axis.py",
         "scripts/render_page.py",
-        "scripts/test_render_page.py"
+        "scripts/review_layout.py",
+        "scripts/test_render_page.py",
+        "scripts/test_review_layout.py"
       ],
-      "version": "26870b07b185"
+      "version": "5e3ea6a3e7cd"
     },
     {
       "name": "code-standards",
@@ -59,7 +61,7 @@
         "scripts/test_review_preflight.py",
         "stage.json"
       ],
-      "version": "4b9d59ae1ec7"
+      "version": "8566693ecb4d"
     },
     {
       "name": "security-review",

@@ -69,9 +69,8 @@ says, decides what happens:
   lockfile, or an install that fails, carry on as `fast` and put the reason
   in `Not verified`.
 
-Review the PRs one after another, not in parallel. Each review starts three
-sub-agents and runs the project's checks, and two at once fight over ports and
-the machine. A review that returns `review not run: <reason>` counts as a
+Review the PRs one after another, not in parallel. Choose the layout per PR as in step 4, honoring `--full`. Even compact
+reviews run project checks and can fight over ports. A review that returns `review not run: <reason>` counts as a
 skipped PR with that reason.
 
 ### What gets a comment

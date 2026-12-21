@@ -87,6 +87,7 @@ check_all("description-tests-axis", frontmatter_description(skill))
 check_all("intro-tests-axis", block(skill, "---\n\n", r"^## Process"))
 check_all("sources-tests", step_three, "../code-standards/Testing/Tests.md")
 check_all("tests-sub-agent", step_four)
+check_all("review-layout", step_four, "review_layout.py", "`--full`", "`compact`", "`full`", "`--caller-tests`")
 check_all(
     "settings-section-reaches-axes",
     step_four,

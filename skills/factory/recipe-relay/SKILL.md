@@ -152,8 +152,9 @@ agent on the model `recipe-relay.codingModel` names, default `''`.
    `{branch}`. It starts at
    step 2 of `code`'s section 2: run the tests, make the red ones pass by
    fixing the code, not the test, unless the test contradicts `## Interfaces`
-   or the Acceptance Criteria. Then it runs the rest of `code`. Tell it to
-   skip `code`'s section 5: section 5 below runs the one review. With no
+   or the Acceptance Criteria. Then it runs the rest of `code`. Add
+   `Review owner: review-fix` to its prompt so it will skip `code`'s section 5:
+   section 5 below runs the one review. With no
    review to lean on, `code`'s project checks stay its hard gate.
 
 ### UI review

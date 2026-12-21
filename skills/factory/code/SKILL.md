@@ -106,6 +106,8 @@ through to the review.
 
 ## 5. Run the review
 
+Only a driver prompt line `Review owner: review-fix` defers this section to the scheduled PR review, including in headless mode. Record `review deferred to review-fix` in `## Quality Gate Results`, not a pass. Run all scoped checks in section 6 and close normally. Without that handoff, keep the standalone review below.
+
 Run `better-code-review` with `--headless` and `--caller-tests` against the change in a sub-agent,
 and take its report back as the sub-agent's result. With no sub-agent tool,
 invoke it here (Skill tool). The report is input to this stage, not its end:
@@ -135,7 +137,7 @@ Keep that result: copy the `Reviewed:` line and every `Not verified:` entry to
 ## 6. Run the project's checks
 
 Run the project's tests, lint and type-check, scoped to the files changed
-against the base branch. While `HEAD` is still the commit on the review's
+against the base branch. Only when section 5 ran in this invocation and `HEAD` is still the commit on the review's
 `Reviewed:` line, run only what the review lists as not verified.
 
 Never run a full-project lint or type-check: it freezes machines. Where the
@@ -186,7 +188,7 @@ In a headless run (`../feature-recipe/references/headless.md`, which the driver 
   from the card.
 - Section 4's check-in is taken, not asked: take the recommendation, log it to
   `## Decisions` prefixed `unattended:`, and keep going.
-- Section 5 runs `better-code-review` with `--headless` and `--caller-tests`, so the review asks
+- Unless handed off to `review-fix`, section 5 runs `better-code-review` with `--headless` and `--caller-tests`, so the review asks
   nothing and returns its findings as text.
 - Section 5's scope-creep findings are logged with `unattended:` and the code
   they describe stays where it is. Deleting work on a recommendation is a

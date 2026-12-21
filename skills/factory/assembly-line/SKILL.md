@@ -70,7 +70,9 @@ Otherwise each stage runs in its own `general-purpose` sub-agent with the _Stage
 
 Models: `assembly-line.codingModel` for writers and the fix agent; `assembly-line.routineModel` for `prepare-pr` and `code-docs`; `assembly-line.defaultModel` for every other stage sub-agent. Hand `codingModel` and `routineModel` to `review-fix` in place of the `recipe-relay` keys, and `assembly-line.uiReviewerModel` to `ui-review`. A together group runs on the first non-empty of `codingModel` (when it holds `code` or `test`), `defaultModel` (when it holds a stage with no key of its own), then `routineModel`.
 
-`prepare-pr` opens the PR ready for review, never as a draft, whatever its own draft rules say. Tell it to skip its own review step (`review-fix` reviews the diff), to skip its section 5 so it returns once the PR is open, and then to move the task to `assembly-line.reviewState` in the tracker the card came from.
+**One review per delivery.** When the remaining expanded line schedules `prepare-pr` followed by `review-fix` for this change, add `Review owner: review-fix` to every finishing `code` prompt, including sequential `small-fix`, together groups and parallel fix-and-taste. Skip `code`'s section 5 only; keep all scoped checks and signals. Tell `prepare-pr` to skip its own review step and skip its section 5 because the driver handles CI after review. Without that scheduled review, keep `code`'s review and `prepare-pr`'s own review and CI; do not use the checks-only shortcut.
+
+`prepare-pr` opens the PR ready for review, never as a draft, whatever its own draft rules say. Then move the task to `assembly-line.reviewState` in the tracker the card came from.
 
 A `{"parallel": ["test", "code"]}` group follows _Cooking in parallel_. Any other parallel group starts every branch at once and ends when all end.
 
@@ -105,7 +107,7 @@ Tests and code get written at once, by agents that cannot see each other's work.
    - `line: weak <entry> passes without the code` per `weak` entry. A weak test stays in, and nobody tells the fix agent to change it. A file whose import fails counts as one red test, so a weak test hides in a file that imports a new name.
    - Exit 2 touched nothing: log `line: prove red skipped <repo>: <error>` and go on.
    - Exit 1 means a code path still differs from `HEAD`: write an `## Open Questions` entry naming the paths, set `runStatus: blocked`, and stop.
-4. **Fix and taste.** First run every `Test:` command at `HEAD` in this session. When all pass, the `code` after the group runs checks only: one sub-agent on `assembly-line.routineModel` loads `code` (`../code/SKILL.md`) with the stage prompt plus the line `Checks only: start at section 6`, so it runs the project's checks and section 7 (signals included), and writes no code unless a check fails. Log `line: fix and taste checks only: <n> test files green at <sha>`. When any `Test:` command fails, the `code` after the group is the full fix and taste agent: one sub-agent on `assembly-line.codingModel` loads `code` again with the stage prompt, on `{branch}`. It starts at step 2 of `code`'s section 2: make the red tests pass by fixing the code, not the test, unless the test contradicts `## Interfaces` or the Acceptance Criteria. Then it runs the rest of `code`, skipping `code`'s section 5 (`review-fix` reviews after `prepare-pr`). `code`'s project checks stay its hard gate.
+4. **Fix and taste.** First run every `Test:` command at `HEAD` in this session. When all pass and `review-fix` owns the review, the `code` after the group runs checks only: one sub-agent on `assembly-line.routineModel` loads `code` (`../code/SKILL.md`) with the stage prompt plus the line `Checks only: start at section 6`, so it runs the project's checks and section 7 (signals included), and writes no code unless a check fails. Log `line: fix and taste checks only: <n> test files green at <sha>`. Otherwise the `code` after the group is the full fix and taste agent: one sub-agent on `assembly-line.codingModel` loads `code` again with the stage prompt, on `{branch}`. It starts at step 2 of `code`'s section 2: make the red tests pass by fixing the code, not the test, unless the test contradicts `## Interfaces` or the Acceptance Criteria. Then it runs the rest of `code` under _One review per delivery_ above. `code`'s project checks stay its hard gate.
 
 ### UI review
 
@@ -117,7 +119,7 @@ With a design image, tell the latest `code` before it to screenshot into `{scrat
 
 ### Review and fix
 
-When `prepare-pr` returns with a PR open, run `review-fix` at once, whatever the card's `status` or `runStatus`, without waiting for `code-docs`. Skip it if the run stopped on `blocked` or `needs-input`.
+After `prepare-pr` returns with a PR open, dispatch the scheduled `review-fix` step once, not an extra call on PR creation. Use normal line order and section 5 bookkeeping, regardless of `status` or `runStatus` except `blocked` or `needs-input`. Never suppress an explicit repeat or a go-back (including `threads-open`), even at the same SHA: new feedback needs a fresh review.
 
 Load, read completely and execute `../../quality/review-fix/SKILL.md` on the card in this session, handing it the project rules, `assembly-line.codingModel` for its fix sub-agent and `assembly-line.routineModel` for its review sub-agent.
 

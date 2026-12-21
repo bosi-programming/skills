@@ -44,7 +44,7 @@
         "scripts/test_validate_line.py",
         "scripts/validate-line.py"
       ],
-      "version": "e3975abadb69"
+      "version": "8172f2e52b8a"
     },
     {
       "name": "code",
@@ -55,7 +55,7 @@
         "scripts/check-code.py",
         "stage.json"
       ],
-      "version": "9dff1cade312"
+      "version": "c3948489085a"
     },
     {
       "name": "code-docs",
@@ -246,7 +246,7 @@
         "scripts/check-split-cooking.py",
         "scripts/check-ui-review.py"
       ],
-      "version": "b318d1dd5cd3"
+      "version": "f2da0b3bb602"
     },
     {
       "name": "refactor",

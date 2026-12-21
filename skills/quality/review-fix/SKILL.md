@@ -47,7 +47,7 @@ folder first, then `$HOME`, then the default:
 ## 1. Review
 
 Spawn one `general-purpose` sub-agent on `recipe-relay.routineModel` to run
-`../better-code-review/SKILL.md` with `--headless`. The fixed point is the
+`../better-code-review/SKILL.md` with `--headless`. Pass `--full` when requested or when the card signals `touches-security` or `schema-change`; otherwise let the review choose its layout. The fixed point is the
 merge base of the work branch and the default branch; if the work ran on the
 default branch itself, it is the commit before the work's first one. The spec
 source is the task on the card. Have it write the review's output as it stands
