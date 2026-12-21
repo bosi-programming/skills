@@ -9,17 +9,21 @@
         "evals/scenario-03.json",
         "evals/scenario-04.json",
         "references/catalog.json",
+        "references/go-back.md",
         "references/line-format.md",
         "references/lines/bug.json",
         "references/lines/feature.json",
         "references/lines/parent.json",
         "references/lines/small-fix.json",
         "references/lines/spike.json",
+        "references/parallel.md",
         "references/preflight.md",
         "references/queue.md",
         "references/signals.json",
         "references/stage-spec.md",
         "references/stalls.md",
+        "references/straight-to-main.md",
+        "references/ui-review.md",
         "scripts/apply-signals.py",
         "scripts/board.py",
         "scripts/build-catalog.py",
@@ -44,7 +48,7 @@
         "scripts/test_validate_line.py",
         "scripts/validate-line.py"
       ],
-      "version": "41bec7b86e49"
+      "version": "68f06aa38d5f"
     },
     {
       "name": "code",
@@ -179,9 +183,11 @@
         "evals/scenario-01.json",
         "evals/scenario-02.json",
         "references/early-unblock.md",
+        "references/service-card.md",
+        "references/sub-issues.md",
         "scripts/check-open-restaurant.py"
       ],
-      "version": "44dca21ae9c6"
+      "version": "e79ff63f2413"
     },
     {
       "name": "plan-code",
@@ -240,13 +246,15 @@
         "evals/scenario-03.json",
         "evals/scenario-04.json",
         "evals/scenario-05.json",
+        "references/parallel.md",
+        "references/ui-review.md",
         "scripts/check-learnings.py",
         "scripts/check-no-pause.py",
         "scripts/check-review-evidence.py",
         "scripts/check-split-cooking.py",
         "scripts/check-ui-review.py"
       ],
-      "version": "b57e101c751e"
+      "version": "08d571893499"
     },
     {
       "name": "refactor",

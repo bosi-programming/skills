@@ -103,7 +103,8 @@ delivers = stage.get("delivers") if isinstance(stage.get("delivers"), dict) else
 check("stage-verdicts", delivers.get("verdicts") == ["pass", "fail", "inconclusive"],
       "stage.json verdicts must be pass, fail, inconclusive")
 
-check_all("relay-loads-skill", block(read(RELAY), "### UI review\n", r"^##"), "`../../quality/ui-review/SKILL.md`")
+check_all("relay-ui-pointer", block(read(RELAY), "### UI review\n", r"^##"), "`./references/ui-review.md`")
+check_all("relay-loads-skill", read(RELAY.parent / "references" / "ui-review.md"), "`../../../quality/ui-review/SKILL.md`")
 
 check("readme-section", re.search(r"^### ui-review$", readme, re.MULTILINE), "README has no ### ui-review")
 check_all("readme-validate-command", block(readme, "## Validate a change", r"^## Falsify"),

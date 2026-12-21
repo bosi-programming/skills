@@ -302,6 +302,8 @@ Runs a ticket's line: the ordered stages its line names. Given several tickets, 
 
 The driver uses `run-log.py append --quiet` (silent success, same JSONL records) and `apply-signals.py --quiet` (only changes, rejections and warnings beyond `changed`). `--compact` on `prove-red.py` keeps file verdicts, TAP counts, weak tests and restoration errors; `stats.py` keeps suggestions and reasons. Validation, weekly plans, GitHub summaries and import graphs use single-line JSON with all fields. Omit the flags for the original reports.
 
+Read the bundled references only when the corresponding step applies. For example, a single `small-fix` without UI changes or retries needs neither the parallel writers' protocol, screenshot instructions, go-back rules nor queue board. The compact and full reviewers both use the same smell catalog; only the reviewer covering Standards needs the complete list.
+
 How the line runs:
 
 1. **Validate.** The line goes through `validate-line.py` before any stage runs. An invalid line, no line file and no line comment or a `{"group": "sub-issues"}` line stops the run and writes nothing; it points to `plan-assembly-line`, or to `open-restaurant`.
@@ -461,7 +463,7 @@ skills/
   quality/
     index.json                  the skill list opencode downloads for this plugin
     a11y-check/                 SKILL.md + stage.json + scripts/
-    better-code-review/         SKILL.md + references/ (page, slack) + assets/report-template.html + scripts/
+    better-code-review/         SKILL.md + references/ (headless, page, Slack, smells) + assets/report-template.html + scripts/
     code-standards/             SKILL.md + Common/ + Frontend/ + Testing/ + Typescript/ + references/ + scripts/
     review-fix/                 SKILL.md + stage.json + scripts/
     security-review/            SKILL.md + stage.json + references/ + scripts/
@@ -474,7 +476,7 @@ skills/
   journal/
     index.json                  the skill list opencode downloads for this plugin
     pause-work/                 SKILL.md + evals/ (scenarios)
-    week-summary/               SKILL.md + templates/week-review.md + evals/ (scenarios)
+    week-summary/               SKILL.md + references/ + templates/week-review.md + evals/ (scenarios)
     work-summary/               SKILL.md + evals/ (scenarios)
   architecture/
     index.json                  the skill list opencode downloads for this plugin
@@ -494,12 +496,12 @@ skills/
     integrate/                  SKILL.md + stage.json + scripts/
     judge/                      SKILL.md + stage.json + scripts/
     merge/                      SKILL.md + stage.json + scripts/
-    open-restaurant/            SKILL.md + scripts/
+    open-restaurant/            SKILL.md + references/ + scripts/
     plan-code/                  SKILL.md + stage.json + scripts/
     prepare-pr/                 SKILL.md + stage.json + scripts/
     proof/                      SKILL.md + stage.json + scripts/
     qa/                         SKILL.md + stage.json + scripts/
-    recipe-relay/               SKILL.md + scripts/
+    recipe-relay/               SKILL.md + references/ + scripts/
     reproduce/                  SKILL.md + stage.json + scripts/
     research/                   SKILL.md + stage.json + scripts/
     review-request/             SKILL.md + stage.json + scripts/

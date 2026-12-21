@@ -41,7 +41,8 @@ def check_all(name, text, *phrases):
 skill = read(SKILL_MD)
 review = read(REVIEW_MD)
 readme = read(README)
-split = block(skill, "### Cooking in parallel", r"^##")
+check_all("parallel-reference", block(skill, "### Cooking in parallel", r"^##"), "`./references/parallel.md`")
+split = read(SKILL / "references" / "parallel.md")
 spawn = block(review, "### 4. Spawn the reviewers", r"^### ")
 
 check("split-section-exists", split, "assembly-line must have a `### Cooking in parallel` section")
@@ -54,9 +55,9 @@ check("no-writer-worktree", "worktree" not in flatten(split).replace("same branc
 check_all("writers-blind", split)
 check_all("red-first", split)
 check_all("green-on-base-logged", split, "`line:`")
-check_all("writers-then-finish", split, "`../code/SKILL.md`")
-check_all("code-writer-runs-code", split, "`../code/SKILL.md`")
-check_all("test-writer-runs-test", split, "`../test/SKILL.md`")
+check_all("writers-then-finish", split, "`../../code/SKILL.md`")
+check_all("code-writer-runs-code", split, "`../../code/SKILL.md`")
+check_all("test-writer-runs-test", split, "`../../test/SKILL.md`")
 check_all("single-repo-splits", split)
 check_all("coding-model", split, "`assembly-line.codingModel`")
 check("no-old-cooking-unit", "are one unit" not in flatten(block(skill, "## 3. Run each stage", r"^### ")),

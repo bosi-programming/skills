@@ -71,6 +71,13 @@ sections = {
 text = {key: block(skill, heading, r"^## ") for key, heading in sections.items()}
 for key, heading in sections.items():
     check(f"section:{key}", text[key], f"missing `{heading}`")
+check_all("cards-pointer", text["plan"], "`./references/sub-issues.md`")
+sub_issues = read(SKILL / "references" / "sub-issues.md")
+for key in ("plan", "cards"):
+    text[key] = block(sub_issues, sections[key], r"^## ")
+check_all("template-pointer", text["order"], "`./references/service-card.md`")
+check_all("new-service-card", read(SKILL / "references" / "service-card.md"),
+          "autoGates:", "runStatus:", "## Sub-issues", "## Decisions", "## Open Questions")
 check_all("unblock-pointer", text["unblock"], "`./references/early-unblock.md`", "`## Contract`")
 text["unblock"] = read(SKILL / "references" / "early-unblock.md") if (SKILL / "references" / "early-unblock.md").exists() else ""
 
@@ -123,7 +130,7 @@ check_all("two-blockers-stop", text["plan"])
 check_all("parent-contract", text["plan"], "`## parent contract`")
 check_none("no-reproduce-item", text["plan"], "`../reproduce/skill.md`", "bug marker")
 
-check_all("cards-through-assembly-line", text["cards"], "`../assembly-line/SKILL.md`")
+check_all("cards-through-assembly-line", text["cards"], "`../../assembly-line/SKILL.md`")
 check_all("sub-issue-no-merge", text["cards"], "without its `merge`", "`restaurant: skipped merge`")
 check_all("shared-files-once", text["cards"], "a card is finished when its pr's `review-fix`")
 check_all("prepare-pr-overrides", text["cards"], "`prepare-pr`")
@@ -190,7 +197,7 @@ check_all(
 )
 check_all("auto-no-auto-passed", block(skill, "### Auto gates", r"^##"), "`--no-auto`")
 check_all("auto-argument-beats-key", skill, "`open-restaurant.autoGates`")
-check_all("auto-recorded", skill, "`autoGates: true|false`", "`assembly-line`")
+check_all("auto-recorded", skill, "`autoGates: true|false`", "`../assembly-line/SKILL.md`")
 check_all("human-merge-unless-auto", skill)
 check_rule("human-merge-unless-auto-rule", skill, "never merges")
 check_all("park-not-auto", skill, "`gate: unfinished`")

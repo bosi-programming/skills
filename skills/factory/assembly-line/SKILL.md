@@ -94,32 +94,11 @@ Before each stage, read `.bosi-skills/<stage>.md` with `cat .bosi-skills/<stage>
 
 ### Cooking in parallel
 
-Tests and code get written at once, by agents that cannot see each other's work. Run these steps every time a `test` and `code` group comes up, even for one repo, each agent on `assembly-line.codingModel`.
-
-1. **Interfaces.** `plan-code`'s section 4 writes `## Interfaces` before either writer starts: per repo, the public names, signatures and files. Both writers code to that section alone. A plan too vague to name them stops the run with `runStatus: needs-input`. A card resumed at Cooking without the section gets one sub-agent that runs that section of `plan-code`.
-2. **Writers.** First log each repo's `HEAD` to `## Decisions` as `line: parallel base <repo> <sha>`. For each repo, spawn its test writer and its code writer at once, both on the same branch and worktree: the repo's own checkout, on `{branch}`. Start every pair before waiting on any. Each writer commits only its own files with `git commit -- <paths>`, retrying on `index.lock`.
-   - The **test writer** loads `test` (`../test/SKILL.md`) with the stage prompt, limited to its repo. It reads the Acceptance Criteria, Testing Strategy, `## TDD Test Mapping` and `## Interfaces`, and opens no file the code writer touches. It writes the tests and confirms they fail (an import error for a name not yet written counts), commits, and before it returns writes `## TDD Test Mapping` back with each case marked written, so no `Not yet written` stays for a test that exists. A test that already passes stays in, logged to `## Decisions` as `line:` with its name. It stops after `test`'s section 3. Its reply gives one `Test: <path> — <command>` line per test file, the command running that file alone and printing TAP where it can (`node --test --test-reporter=tap <file>`). A test that must hold without the code, such as a regression case on an existing name, goes in a file that does not import the new names.
-   - The **code writer** loads `code` (`../code/SKILL.md`) with the stage prompt, limited to its repo, as its _Beside test_ section says. It reads the Solution, Implementation Plan, Config changes and `## Interfaces`, opens no test file, and writes and commits the code without tests, under `code`'s standards and plan-drift rules, minus running the tests.
-3. **Prove red.** Once both writers return, prove each new test fails without the code. Per repo, write `{scratch}/<ticket>/prove-red-<repo>.json` with `repo`, `base` (the `line: parallel base` sha), `tests` (`path` and `command` of each `Test:` line) and `exclude` (tracked non-code paths, such as the card), then run `prove-red.py`:
-
-   ```bash
-   python3 "$SKILL_DIR/scripts/prove-red.py" "{scratch}/<ticket>/prove-red-<repo>.json" --compact
-   ```
-
-   It reports each test file's `verdict` (`red` or `weak`), TAP counts (`red` of `total`, absent without TAP), exit, any timeout and a `weak` list. Log to `## Decisions`:
-   - `line: red <path> — <n> of <m> fail without the code`, or `line: red <path> — fails without the code` without TAP.
-   - `line: weak <entry> passes without the code` per `weak` entry. A weak test stays in, and nobody tells the fix agent to change it. A file whose import fails counts as one red test, so a weak test hides in a file that imports a new name.
-   - Exit 2 touched nothing: log `line: prove red skipped <repo>: <error>` and go on.
-   - Exit 1 means a code path still differs from `HEAD`: write an `## Open Questions` entry naming the paths, set `runStatus: blocked`, and stop.
-4. **Fix and taste.** First run every `Test:` command at `HEAD` in this session. When all pass and `review-fix` owns the review, the `code` after the group runs checks only: one sub-agent on `assembly-line.routineModel` loads `code` (`../code/SKILL.md`) with the stage prompt plus the line `Checks only: start at section 6`, so it runs the project's checks and section 7 (signals included), and writes no code unless a check fails. Log `line: fix and taste checks only: <n> test files green at <sha>`. Otherwise the `code` after the group is the full fix and taste agent: one sub-agent on `assembly-line.codingModel` loads `code` again with the stage prompt, on `{branch}`. It starts at step 2 of `code`'s section 2: make the red tests pass by fixing the code, not the test, unless the test contradicts `## Interfaces` or the Acceptance Criteria. Then it runs the rest of `code` under _One review per delivery_ above. `code`'s project checks stay its hard gate.
+For this pair only, follow `./references/parallel.md` from writer setup through proof of red and the finishing `code`, including on resume.
 
 ### UI review
 
-Load, read completely and execute `../../quality/ui-review/SKILL.md` on the card in this session, handing it the project rules and the model `assembly-line.uiReviewerModel` names.
-
-Before anything else, check the ticket for a design image (`ui-review`'s section 1). With none, write `## UI Review` as `Verdict: inconclusive — no design image on the ticket`, log it as `line:`, and move on: no `code` takes screenshots and no reviewer starts. A rerun after a go-back does the same in one line.
-
-With a design image, tell the latest `code` before it to screenshot into `{scratch}/ui-review/` once its checks pass: clear the folder, bring the change up the way the project does, screenshot every state the Acceptance Criteria name, then stop what it started. If it cannot, its summary says `none: <reason>`: the verdict is `inconclusive`, no reviewer starts, the reason goes on the card as `line:`, and the run moves on.
+If `ui-review` is scheduled, follow `./references/ui-review.md` before prompting the last preceding `code` or resuming at `ui-review`.
 
 ### Review and fix
 
@@ -131,11 +110,7 @@ Then this session waits for CI once, as `prepare-pr`'s section 5 says (`../prepa
 
 ### Straight to main
 
-With `assembly-line.delivery` `main`, `prepare-pr` and `merge` start no sub-agent; this session does their work in a few commands:
-
-- `prepare-pr`: `git push origin HEAD:<default branch>` (never force); write `## PR` as `- Compare (no PR): <compare URL base..HEAD>` with `card.py write`, set `prUrl` to that URL and `status` to `pr-created`, move the ticket to `assembly-line.reviewState`, and take verdict `done`. A rejected push is `blocked`.
-- `review-fix` reviews the pushed range in place of a PR.
-- `merge`: check CI on the default branch at `HEAD` (`gh run list --branch <default branch> --limit 1`, waited on once); green writes `## Merge` (`- Merged: already on <default branch> at <sha>`), moves the ticket to `assembly-line.doneState` and takes `merged`; red or no run stops at the gate as `merge` would.
+Only for `assembly-line.delivery: main`, follow `./references/straight-to-main.md` instead of the PR path at `prepare-pr`, `review-fix` and `merge`. Never force-push. A rejected push blocks; missing or red CI stops at the gate.
 
 ### Gates
 
@@ -154,11 +129,7 @@ Each gate takes its own recommendation and the line goes on; under `open-restaur
 
 ## 4. Go back on a failing verdict
 
-A verdict with an entry in the stage's `return` in `./references/catalog.json` is failing. Go back to the latest step at or before this one that is, or holds, the entry's `to` stage, and run forward from there. Log each go-back as `line: return <stage> <verdict> -> <to> (<k>/<limit>): <reason>`, the reason in one line from the stage's reply and the finding or check that failed.
-
-On the way forward, the stage that failed always runs again. A review stage that passed before the go-back (`security-review`, `a11y-check`) runs again only when `git diff --name-only <HEAD before the go-back>..HEAD` touches what it judges: for `security-review`, a file that would raise `touches-security` under `code`'s section 7; for `a11y-check`, a file that reaches a screen. Otherwise log `line: skip <stage> round <n>: go-back touched only <files>` and count the step as run with its earlier verdict.
-
-Once the entry's `limit` is used up, its `past` decides: `needs-input` stops the run with `runStatus: needs-input`; `human` stops it with `runStatus: gate`, a question in `## Open Questions` and in chat. With auto gates on, `past: human` takes the entry's own recommendation instead and logs `line: auto-gate: <stage> past limit took <choice>`. An entry with no stated recommendation, or whose recommendation is `stop` (`judge` `not-ready`, `review-request` `skipped`, `merge` `threads-open`, `design-gate` and `research` `changes`), stops the run with `runStatus: needs-input` and logs `line: auto-gate: <stage> past limit took stop`. A verdict with no `return` entry moves on, and is logged.
+For a verdict matching the stage's `return` in `./references/catalog.json`, stop forward progress and follow `./references/go-back.md` before any retry. Otherwise log the verdict and continue under the usual gates and stops.
 
 ## 5. Move to the next stage
 
@@ -180,13 +151,7 @@ Keep `--quiet`: a successful append prints nothing; errors still print. Leave ou
 
 ### Line board
 
-Only in a queue of more than one ticket, run `$SKILL_DIR/scripts/board.py` once when each ticket's run stops, not after every stage. It writes nothing.
-
-```bash
-python3 "$SKILL_DIR/scripts/board.py" --cards <feature-recipe.cardsDir> --log <assembly-line.runLog>
-```
-
-`--cards` is `feature-recipe.cardsDir` and `--log` is `assembly-line.runLog`; leave a flag out for its default. It prints a ticket table, a stage table and a `Bottleneck:` line; the ticket's report line names the bottleneck. A failed board is logged as `line: board failed: <error>`, and the run goes on.
+Only in a multi-ticket run, follow _Line board_ in `./references/queue.md` at each ticket stop.
 
 ## 6. Stop conditions
 

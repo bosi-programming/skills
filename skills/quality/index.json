@@ -23,6 +23,7 @@
         "references/headless.md",
         "references/page.md",
         "references/slack.md",
+        "references/smells.md",
         "scripts/check-evidence.py",
         "scripts/check-headless.py",
         "scripts/check-slack.py",
@@ -32,7 +33,7 @@
         "scripts/test_render_page.py",
         "scripts/test_review_layout.py"
       ],
-      "version": "5221534e7ae5"
+      "version": "a7ba50dcf6ce"
     },
     {
       "name": "code-standards",
@@ -87,7 +88,7 @@
         "scripts/check-ui-review.py",
         "stage.json"
       ],
-      "version": "a56c403a145c"
+      "version": "1c73b6c60b26"
     }
   ]
 }

@@ -56,7 +56,7 @@ check("closing-review-pass", not absent, f"missing: {absent}")
 
 close = block(skill, "## 7. Close down", r"^## ")
 stops = block(skill, "## 6. Stop conditions", r"^## ")
-shots = block(skill, "### UI review", r"^##")
+shots = read(SKILL / "references" / "ui-review.md")
 lowered_close = flatten(close)
 gaps = [p for p in ('`taskstop`', '`line: closed down') if p not in lowered_close]
 gaps += [p for p in ("section 7",) if p not in flatten(stops)]

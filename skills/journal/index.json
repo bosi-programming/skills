@@ -31,11 +31,13 @@
         "evals/scenario-11.json",
         "evals/scenario-12.json",
         "evals/scenario-13.json",
+        "references/q4-brag.md",
+        "references/q4-sources.md",
         "scripts/github_week.py",
         "scripts/test_github_week.py",
         "templates/week-review.md"
       ],
-      "version": "094e90d91dff"
+      "version": "65fcba4538c8"
     },
     {
       "name": "work-summary",

@@ -41,7 +41,8 @@ def check_all(name, text, *phrases):
 skill = read(SKILL_MD)
 review = read(REVIEW_MD)
 readme = read(README)
-split = block(skill, "### Cooking in parallel", r"^##")
+check_all("parallel-reference", block(skill, "### Cooking in parallel", r"^##"), "`./references/parallel.md`")
+split = read(SKILL / "references" / "parallel.md")
 spawn = block(review, "### 4. Spawn the reviewers", r"^### ")
 
 check("split-section-exists", split, "recipe-relay must have a `### Cooking in parallel` section")
@@ -54,9 +55,9 @@ check("no-writer-worktree", "worktree" not in flatten(split).replace("same branc
 check_all("writers-blind", split, "never sees the code", "never sees the tests")
 check_all("red-first", split, "confirms they fail")
 check_all("green-on-base-logged", split, "already pass", "`relay:`", "carry on")
-check_all("writers-then-finish", split, "once both writers", "`../code/SKILL.md`", "again")
-check_all("code-writer-runs-code", split, "code writer", "`../code/SKILL.md`", "_Beside test_")
-check_all("test-writer-runs-test", split, "test writer", "`../test/SKILL.md`")
+check_all("writers-then-finish", split, "once both writers", "`../../code/SKILL.md`", "again")
+check_all("code-writer-runs-code", split, "code writer", "`../../code/SKILL.md`", "_Beside test_")
+check_all("test-writer-runs-test", split, "test writer", "`../../test/SKILL.md`")
 check_all("single-repo-splits", split, "even when the task touches one repo")
 check_all("coding-model", split, "`recipe-relay.codingModel`")
 check("no-old-cooking-unit", "are one unit" not in flatten(block(skill, "## 2.", r"^### ")),

@@ -124,8 +124,9 @@ check_all(
 check_all("routine-model", run, "`assembly-line.routineModel`", "`prepare-pr`", "`code-docs`")
 check_all("review-state", run, "`assembly-line.reviewState`")
 check_rule("review-state-rule", run, "never as a draft")
-check_all("ui-review-stage", block(skill, "### UI review", r"^##"),
-          "`../../quality/ui-review/SKILL.md`", "`{scratch}/ui-review/`", "`assembly-line.uiReviewerModel`", "`inconclusive`")
+check_all("ui-review-pointer", block(skill, "### UI review", r"^##"), "`./references/ui-review.md`")
+check_all("ui-review-stage", read(SKILL / "references" / "ui-review.md"),
+          "`../../../quality/ui-review/SKILL.md`", "`{scratch}/ui-review/`", "`assembly-line.uiReviewerModel`", "`inconclusive`")
 check_all("review-fix-stage", block(skill, "### Review and fix", r"^##"),
           "`../../quality/review-fix/SKILL.md`", "`assembly-line.codingModel`", "`assembly-line.routineModel`")
 check_all("prepare-pr-skips-ci-wait", run, "skip its section 5")
@@ -153,10 +154,13 @@ check_all(
     "latest `plan-code`",
 )
 check_all("done-state", gates, "`assembly-line.doneState`", "`open-restaurant.doneState`")
+go_back = read(SKILL / "references" / "go-back.md")
+check_all("go-back-pointer", block(skill, "## 4. Go back on a failing verdict", r"^## "),
+          "`./references/catalog.json`", "`return`", "`./references/go-back.md`")
 check_all(
     "go-back",
-    block(skill, "## 4. Go back on a failing verdict", r"^## "),
-    "`./references/catalog.json`",
+    go_back,
+    "`./catalog.json`",
     "`return`",
     "`limit`",
     "`past`",
@@ -193,7 +197,7 @@ check_all(
 )
 check_all(
     "line-board",
-    block(skill, "### Line board", r"^##"),
+    block(read(SKILL / "references" / "queue.md"), "## Line board", r"^## "),
     "`$SKILL_DIR/scripts/board.py`",
     "`feature-recipe.cardsDir`",
     "`assembly-line.runLog`",
@@ -290,7 +294,7 @@ check_all(
 check_all("stage-rules-in-session", run, "`judge`, `ui-review`, `security-review` and `review-fix`", "their own `Stage rules:`")
 check_all(
     "return-reason",
-    block(skill, "## 4. Go back on a failing verdict", r"^## "),
+    go_back,
     "`line: return <stage> <verdict> -> <to> (<k>/<limit>): <reason>`",
 )
 check_all("gate-answer", gates, "`line: gate answer <stage>: <answer>`")
@@ -302,14 +306,14 @@ auto_gates = block(skill, "### Auto gates", r"^##")
 check_all("auto-prompt", auto_gates, "`Auto gates: on`", "`merge`")
 check_all(
     "auto-past-human",
-    block(skill, "## 4. Go back on a failing verdict", r"^## "),
+    go_back,
     "`past: human`",
     "`stop`",
 )
 check_all("auto-failed-merge", auto_gates)
 check_all(
     "auto-no-recommendation-stops",
-    block(skill, "## 4. Go back on a failing verdict", r"^## "),
+    go_back,
     "`stop`",
     "`needs-input`",
 )
@@ -328,7 +332,7 @@ check_all("queue-auto-mode", queue)
 check_all("readme-queue", block(readme, "### assembly-line", r"^### "))
 
 check_all("log-step-format", block(skill, "## 5. Move to the next stage", r"^## "), "`line: step <n>/<total> <stage> <verdict>`")
-check_all("log-return-format", block(skill, "## 4. Go back on a failing verdict", r"^## "), "`line: return <stage> <verdict> -> <to> (<k>/<limit>): <reason>`")
+check_all("log-return-format", go_back, "`line: return <stage> <verdict> -> <to> (<k>/<limit>): <reason>`")
 check_all("log-gate-answer-format", block(skill, "### Gates", r"^##"), "`line: gate answer <stage>: <answer>`")
 check_all("learnings-read-logs", block(skill, "## 8. Learnings", r"^## "), "`line: return`", "`line: gate answer`", "`line: learnings checked`")
 

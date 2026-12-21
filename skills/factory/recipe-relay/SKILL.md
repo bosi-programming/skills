@@ -118,70 +118,11 @@ skips the move.
 
 ### Cooking in parallel
 
-Tests and code get written at the same time, by agents that cannot shape one
-to the other. Run the units below in order, every time Cooking comes up, even
-when the task touches one repo. Run each test writer, code writer and fix
-agent on the model `recipe-relay.codingModel` names, default `''`.
-
-1. **Interfaces.** Section 4 of `plan-code` writes `## Interfaces` to the card
-   before either writer starts: for each repo the plan touches, the public
-   names, their signatures and the files they live in. Both writers code to
-   that section and nothing else. A plan too vague to name them stops the run
-   with `runStatus: needs-input`. A card resumed at Cooking with no such
-   section gets one sub-agent that runs that section of `plan-code`.
-2. **Writers.** For each repo, spawn its test writer and its code writer at
-   the same time, both on the same branch and worktree the code runs from: the
-   repo's own checkout, on `{branch}`. Start every
-   pair before waiting on any of them. Each writer commits only the files it
-   wrote, with `git commit -- <paths>`, which leaves out anything the other writer
-   has staged, and retries a commit that hits `index.lock`.
-   - The **test writer** loads `test` (`../test/SKILL.md`) with the section 2
-     prompt, limited to its repo. It reads the Acceptance Criteria, Testing
-     Strategy, `## TDD Test Mapping` and `## Interfaces`, and never sees the
-     code: it opens no file the code writer touches. It writes and runs the
-     tests and confirms they fail; an import error for a name
-     that does not exist yet counts as a fail. It commits and marks each case
-     written in `## TDD Test Mapping`. A test that already passes gets logged
-     to `## Decisions` as `relay:`, with its name; the writer leaves it in and
-     carry on. It stops after `test`'s section 3.
-   - The **code writer** loads `code` (`../code/SKILL.md`) with the section 2
-     prompt, limited to its repo, and runs it as its _Beside test_ section
-     says. It reads the Solution, Implementation Plan, Config changes and
-     `## Interfaces`, and never sees the tests: it opens no test file. It
-     writes the code and commits, without adding tests or running them.
-3. **Fix and taste.** Once both writers of every repo return, one sub-agent
-   loads `code` (`../code/SKILL.md`) again, with the section 2 prompt, on
-   `{branch}`. It starts at
-   step 2 of `code`'s section 2: run the tests, make the red ones pass by
-   fixing the code, not the test, unless the test contradicts `## Interfaces`
-   or the Acceptance Criteria. Then it runs the rest of `code`. Add
-   `Review owner: review-fix` to its prompt so it will skip `code`'s section 5:
-   section 5 below runs the one review. With no
-   review to lean on, `code`'s project checks stay its hard gate.
+On entering or resuming Cooking, follow `./references/parallel.md` with `recipe-relay.codingModel` (default `''`).
 
 ### UI review
 
-Runs only when the card's Solution changes a surface a person sees
-in the browser; for any other change, skip this section and log the skip to
-`## Decisions` as `relay:`.
-
-1. **Order.** Start the UI review after the fix and taste agent returns from
-   step 3 of _Cooking in parallel_.
-2. **Screenshots.** Tell the fix and taste agent, in its prompt, to do this
-   once `code`'s checks pass. It clears the folder `{scratch}/ui-review/`,
-   brings the change up the way the project already does, and screenshots every
-   state of the changed surface the Acceptance Criteria name into that folder.
-   Once the screenshots are saved, it stops what it brought up.
-   When it cannot bring the surface up, its summary says `none: <reason>`: the
-   verdict is `inconclusive`, and no reviewer starts.
-3. **Review.** Load, read completely and execute `../../quality/ui-review/SKILL.md` on
-   the card, handing it the project rules above.
-4. **Route the result.** A `fail` verdict goes back to the fix agent, with the
-   screenshots' paths, in a new fix and taste round, then a new review;
-   do this at most twice. A third `fail` stops the run with
-   `runStatus: needs-input`. An `inconclusive` verdict goes
-   on the card with its reason, logged as `relay:`, and the run moves on to
-   Plating.
+Only if the Solution changes a browser surface, read `./references/ui-review.md` before prompting the fix agent or resuming UI review. Otherwise skip review and log why to `## Decisions` as `relay:`.
 
 ## 3. Move to the next unit
 

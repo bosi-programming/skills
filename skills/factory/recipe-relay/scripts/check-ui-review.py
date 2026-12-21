@@ -40,7 +40,8 @@ def check_all(name, text, *phrases):
 
 skill = read(SKILL_MD)
 readme = read(README)
-ui = block(skill, "### UI review\n", r"^##")
+check_all("ui-reference", block(skill, "### UI review", r"^##"), "`./references/ui-review.md`")
+ui = read(SKILL / "references" / "ui-review.md")
 work = read(UI_REVIEW)
 
 check("ui-section-exists", ui, "recipe-relay must have a `### UI review` section")
@@ -61,7 +62,7 @@ check_all("card-section", work, "`## ui review`")
 check_all("relay-prefix", ui, "`relay:`")
 check("unit-list-names-ui", "_ui review_" in flatten(block(skill, "## 2.", r"^### ")),
       "section 2 must name the UI review unit")
-check_all("ui-loads-skill", ui, "`../../quality/ui-review/skill.md`")
+check_all("ui-loads-skill", ui, "`../../../quality/ui-review/skill.md`")
 check("ui-text-moved", "walk the design" not in flatten(ui), "relay still holds the comparison step")
 
 check_all("readme-validate-command", block(readme, "## Validate a change", r"^## "), "check-ui-review.py")

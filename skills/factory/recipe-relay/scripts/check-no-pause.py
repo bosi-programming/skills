@@ -56,7 +56,7 @@ check("closing-review-pass", not absent, f"missing: {absent}")
 
 close = block(skill, "## 6. Close down", r"^## ")
 stops = block(skill, "## 4. Stop conditions", r"^## ")
-shots = block(skill, "### UI review", r"^##")
+shots = read(SKILL / "references" / "ui-review.md")
 lowered_close = flatten(close)
 gaps = [p for p in ('every stop', '`taskstop`', 'background shell', 'still running', 'port or pid', '`relay: closed down') if p not in lowered_close]
 gaps += [p for p in ("section 6",) if p not in flatten(stops)]
@@ -73,7 +73,7 @@ ci += [p for p in ("waits for ci", "after `refactor`", "`prepare-pr`'s section 5
 ci += [p for p in ("ci still gets waited on",) if p in plating]
 check("review-before-ci", not ci, f"wrong: {ci}")
 
-cooking = flatten(block(skill, "### Cooking in parallel", r"^##"))
+cooking = flatten(read(SKILL / "references" / "parallel.md"))
 shots_flat = flatten(shots)
 check("refactor-only-after-review-fix",
       "refactor" not in cooking and "refactor" not in shots_flat and "after `review-fix` only" in plating,

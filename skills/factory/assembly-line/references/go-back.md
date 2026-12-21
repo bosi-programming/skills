@@ -1,0 +1,7 @@
+# Go back on a failing verdict
+
+A verdict with an entry in the stage's `return` in `./catalog.json` is failing. Go back to the latest step at or before this one that is, or holds, the entry's `to` stage, and run forward from there. Log each go-back as `line: return <stage> <verdict> -> <to> (<k>/<limit>): <reason>`, the reason in one line from the stage's reply and the finding or check that failed.
+
+On the way forward, the stage that failed always runs again. A review stage that passed before the go-back (`security-review`, `a11y-check`) runs again only when `git diff --name-only <HEAD before the go-back>..HEAD` touches what it judges: for `security-review`, a file that would raise `touches-security` under `code`'s section 7; for `a11y-check`, a file that reaches a screen. Otherwise log `line: skip <stage> round <n>: go-back touched only <files>` and count the step as run with its earlier verdict.
+
+Once the entry's `limit` is used up, its `past` decides: `needs-input` stops the run with `runStatus: needs-input`; `human` stops it with `runStatus: gate`, a question in `## Open Questions` and in chat. With auto gates on, `past: human` takes the entry's own recommendation instead and logs `line: auto-gate: <stage> past limit took <choice>`. An entry with no stated recommendation, or whose recommendation is `stop` (`judge` `not-ready`, `review-request` `skipped`, `merge` `threads-open`, `design-gate` and `research` `changes`), stops the run with `runStatus: needs-input` and logs `line: auto-gate: <stage> past limit took stop`.
