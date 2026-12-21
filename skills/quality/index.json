@@ -55,9 +55,11 @@
         "evals/scenario-01.json",
         "evals/scenario-02.json",
         "scripts/check-review-fix.py",
+        "scripts/preflight.py",
+        "scripts/test_review_preflight.py",
         "stage.json"
       ],
-      "version": "9b92481d1c0d"
+      "version": "4b9d59ae1ec7"
     },
     {
       "name": "security-review",

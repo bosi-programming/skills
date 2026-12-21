@@ -55,6 +55,14 @@ to `{scratch}/review.txt` and return only its `Totals:` line.
 
 ## 2. Fix
 
+Before spawning the fixer, check the fresh report from section 1 in the work checkout. `$SKILL_DIR` is this skill's folder.
+
+```bash
+python3 "$SKILL_DIR/scripts/preflight.py" "{scratch}/review.txt"
+```
+
+Only `action: inline` on this run's complete zero-finding review skips the fixer. Append each `log` line (including verification gaps) to `## Decisions` with the prefix below and go to section 3; no edits or push. Never reuse a previous report. A failed or missing review is not a clean review: report it as blocked. Otherwise, on findings, `action: run` or a preflight error, use the normal fix step.
+
 Spawn one sub-agent on `recipe-relay.codingModel` to work through the findings
 in that file, on the same branch, by their `Verified:` tag. A `ran` finding is
 proved: go to the fix. A `read` finding gets read at its `file:line` first. A

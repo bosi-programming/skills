@@ -57,6 +57,14 @@ from the body of `.bosi-skills/merge.md` once that file exists.
 
 ## 1. Threads
 
+Use fresh preflight facts from the driver or collect them once per PR. `$SKILL_DIR` is this skill's folder. Add `--auto` only with `Auto gates: on`.
+
+```bash
+python3 "$SKILL_DIR/scripts/pr_facts.py" "<pr-url>"
+```
+
+Use `state` for the input checks, `threads` below and `passingChecks` and `reviewDecision` for the first two auto tests only. These facts never approve a merge. Refresh after a resume, retarget or head change. On `action: run`, any error or missing evidence, do the original checks directly; never infer approval.
+
 For each PR not yet merged, read its unresolved review threads through `gh`
 (GraphQL `reviewThreads`, `isResolved`). On any unresolved thread, list them per
 PR in `## Merge`, log the verdict `threads-open` to `## Decisions`, set

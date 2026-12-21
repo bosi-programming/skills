@@ -15,6 +15,7 @@
         "references/lines/parent.json",
         "references/lines/small-fix.json",
         "references/lines/spike.json",
+        "references/preflight.md",
         "references/queue.md",
         "references/signals.json",
         "references/stage-spec.md",
@@ -28,6 +29,7 @@
         "scripts/check-no-pause.py",
         "scripts/check-split-cooking.py",
         "scripts/check-stage-spec.py",
+        "scripts/preflight.py",
         "scripts/prove-red.py",
         "scripts/run-log.py",
         "scripts/test_apply_signals.py",
@@ -36,12 +38,13 @@
         "scripts/test_card.py",
         "scripts/test_check_line_format.py",
         "scripts/test_check_stage_spec.py",
+        "scripts/test_preflight.py",
         "scripts/test_prove_red.py",
         "scripts/test_run_log.py",
         "scripts/test_validate_line.py",
         "scripts/validate-line.py"
       ],
-      "version": "ff8bd2aaf516"
+      "version": "e3975abadb69"
     },
     {
       "name": "code",
@@ -163,9 +166,11 @@
         "evals/scenario-02.json",
         "evals/scenario-03.json",
         "scripts/check-merge.py",
+        "scripts/pr_facts.py",
+        "scripts/test_pr_facts.py",
         "stage.json"
       ],
-      "version": "805ab980b26d"
+      "version": "b34323f4c131"
     },
     {
       "name": "open-restaurant",
@@ -241,7 +246,7 @@
         "scripts/check-split-cooking.py",
         "scripts/check-ui-review.py"
       ],
-      "version": "966c0bbc0349"
+      "version": "b318d1dd5cd3"
     },
     {
       "name": "refactor",

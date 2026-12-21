@@ -64,7 +64,9 @@ Then take the ticket in the tracker it came from, before any stage runs: move it
 
 A step is one top-level item of the line: a stage name, a stage object (its `with` keys go into the prompt), a parallel group or a together group. Run steps one at a time.
 
-Each stage runs in its own `general-purpose` sub-agent with the _Stage prompt_ below. `judge`, `ui-review`, `security-review` and `review-fix` run in this session instead, since they spawn their own sub-agents; hand each their own `Stage rules:` to paste into every sub-agent prompt they write.
+Before spawning for `refactor`, `follow-ups`, `code-docs` or `merge`, even in a together group, follow `./references/preflight.md`. An inline stage runs here under the same rules (including gates), **instead of** the sub-agent below. Count and log it normally; omit `--tokens` when no worker ran. For a partially inline group, log the worker total only on its last stage.
+
+Otherwise each stage runs in its own `general-purpose` sub-agent with the _Stage prompt_ below. `judge`, `ui-review`, `security-review` and `review-fix` run in this session instead, since they spawn their own sub-agents; hand each their own `Stage rules:` to paste into every sub-agent prompt they write.
 
 Models: `assembly-line.codingModel` for writers and the fix agent; `assembly-line.routineModel` for `prepare-pr` and `code-docs`; `assembly-line.defaultModel` for every other stage sub-agent. Hand `codingModel` and `routineModel` to `review-fix` in place of the `recipe-relay` keys, and `assembly-line.uiReviewerModel` to `ui-review`. A together group runs on the first non-empty of `codingModel` (when it holds `code` or `test`), `defaultModel` (when it holds a stage with no key of its own), then `routineModel`.
 

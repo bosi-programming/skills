@@ -63,7 +63,9 @@ Take the next unit from the card's `phase` / `runNext`:
   `../../foundations/setup/references/config.md` says. Its default, `''`, keeps the model this
   session runs on.
 
-Spawn one `general-purpose` sub-agent per unit with a prompt to this effect:
+Before spawning for `refactor` or `code-docs`, follow `../assembly-line/references/preflight.md` for that unit. An inline result finishes the unit here under the same rules, including section 5's CI wait after refactor.
+
+Otherwise spawn one `general-purpose` sub-agent per unit with a prompt to this effect:
 
 > Load and execute `{phase file(s)}` against the recipe card at `{card
 > path}`. Follow each phase's own `## Headless` section for every checkpoint
