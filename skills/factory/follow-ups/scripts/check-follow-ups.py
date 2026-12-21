@@ -20,9 +20,7 @@ SECTIONS = [
     "## Output",
     "## 1. Read the open items",
     "## 2. Fix in the PR",
-    "## 3. Search the tracker",
-    "## 4. Open one ticket and link",
-    "## 5. Write the follow-ups",
+    "## 3. Write the follow-ups",
     "## Headless",
     "## Stage rules",
 ]
@@ -114,36 +112,23 @@ check_all(
 )
 
 check_all(
-    "searches-left-over",
-    block(skill, "## 3. Search the tracker", r"^## "),
-    "`- none — no open items on the card`",
-    "`Source: <run ticket> — follow-ups`",
-    "`runStatus: blocked`",
-    "`blocked`",
-)
-
-check_all(
-    "opens-one-ticket",
-    block(skill, "## 4. Open one ticket and link", r"^## "),
-    "`follow-up: what the <run ticket> run left open`",
-    "`- [ ] <kind> <ref> — <item> — <why not fixed>`",
-    "`Source: <run ticket> — follow-ups`",
-)
-
-check_all(
     "writes-follow-ups",
-    block(skill, "## 5. Write the follow-ups", r"^## "),
+    block(skill, "## 3. Write the follow-ups", r"^## "),
     "`## Follow-ups`",
     "`- <kind> <ref> — fixed — <commit>`",
-    "`- <kind> <ref> — <ticket> <url> — <opened | updated | matched> — <why not fixed>`",
+    "`- <kind> <ref> — ignored — <why not fixed>`",
     "`- none — no open items on the card`",
-    "`<prefix> follow-ups — <f> fixed, <n> left open, ticket <ticket | none>`",
+    "`<prefix> follow-ups — <f> fixed, <n> ignored`",
     "`done`",
     "`lastTouched`",
 )
 
+ticket_words = [word for word in ["Source: <run ticket>", "follow-up: what the", "related to the run ticket",
+                                  "tracker tool", "opened | updated | matched"] if word.lower() in skill.lower()]
+check("no-ticket-steps", SKILL_MD.exists() and not ticket_words, f"still names ticket steps: {ticket_words}")
+
 check_all("keeps-headless", block(skill, "## Headless", r"^## "),
-          "unattended:", "`runStatus: blocked`", "### Ending a run")
+          "unattended:", "`runStatus: blocked`")
 check_all("log-prefixes", skill, "`relay:`", "`line:`", "`unattended:`", "`follow-ups:`",
           "`../feature-recipe/references/recipe-card-template.md`")
 
@@ -178,12 +163,16 @@ check("template-section",
       re.search(r"^## Follow-ups$", template, re.MULTILINE) and "follow-ups" in template_block.lower(),
       "card template has no ## Follow-ups section written by follow-ups")
 check_all("template-formats", template_block, "<commit>")
+check("template-ignored-format", "<ref> — ignored — <why not fixed>" in template_block,
+      "card template lacks the ignored line format")
+template_comment = template_block.split("-->")[0]
+check("template-no-ticket", "ticket" not in template_comment.lower(), "card template still names a ticket")
 headings = re.findall(r"^## .*$", template, re.MULTILINE)
 after_pr = headings[headings.index("## PR") + 1] if "## PR" in headings[:-1] else None
 check("template-after-pr", after_pr == "## Follow-ups", f"heading after ## PR is {after_pr!r}")
 
 check("readme-section", re.search(r"^### follow-ups$", readme, re.MULTILINE), "README has no ### follow-ups")
-check_all("readme-intro", readme, "`follow-ups` fixes what a run left open in the same PR and opens one ticket for the rest",
+check_all("readme-intro", readme, "`follow-ups` fixes what a run left open in the same PR and ignores the rest",
           "follow-ups/ SKILL.md + stage.json + scripts/")
 check_all("readme-validate-paragraph", block(readme, "## Validate a change", r"^## Falsify"),
           "`check-follow-ups.py` is `follow-ups`' own check")
@@ -191,9 +180,10 @@ check_all("readme-validate-command", block(readme, "## Validate a change", r"^##
           "skills/factory/follow-ups/scripts/check-follow-ups.py", "check-stage-spec.py skills/factory/follow-ups")
 
 missing_name = [str(m.relative_to(REPO)) for m in PLUGINS
-                if "follow-up ticket" not in " ".join(str(entry.get("description", ""))
-                                                       for entry in [load(m), *load(m).get("plugins", [])]).lower()]
-check("manifests-name-it", not missing_name, f"description lacks 'follow-up ticket': {missing_name}")
+                if "follow-ups step" not in (text := " ".join(str(entry.get("description", ""))
+                                                     for entry in [load(m), *load(m).get("plugins", [])]).lower())
+                or "follow-up ticket" in text]
+check("manifests-name-it", not missing_name, f"description lacks the follow-ups step or names a ticket: {missing_name}")
 
 manifest_versions = {str(m.relative_to(REPO)): manifest_version(m) for m in MANIFESTS}
 check("manifests-version", len(set(manifest_versions.values())) == 1 and None not in manifest_versions.values(),
@@ -205,8 +195,8 @@ def minor_of(version):
     return (int(match.group(1)), int(match.group(2))) if match else (0, 0)
 
 
-check("version-bumped", all(minor_of(v) > (5, 24) for v in manifest_versions.values()),
-      f"version not past 5.24: {manifest_versions}")
+check("version-bumped", all(minor_of(v) > (5, 32) for v in manifest_versions.values()),
+      f"version not past 5.32: {manifest_versions}")
 
 width = max(len(name) for name, _, _ in results)
 for name, ok, detail in results:

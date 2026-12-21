@@ -61,7 +61,7 @@ phase's own recommendation and keeps moving:
    looking.
 3. When the checkpoint is an entry in `## Open Questions`, fill its empty
    `answer:` with `answer: unattended — <recommendation>`, so the card stops
-   showing it open and `follow-ups` does not track it twice: the
+   showing it open and `follow-ups` does not count it twice: the
    `unattended:` line already puts it up for review.
 4. Where a driving agent is reachable in-process, its answer replaces the
    recommendation — log that one `driver:` instead, and fill the answer with

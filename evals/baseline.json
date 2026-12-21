@@ -418,18 +418,6 @@
           "trials": 3,
           "meanCost": 0.167
         }
-      },
-      "no-tracker-stops-blocked": {
-        "with": {
-          "passed": 3,
-          "trials": 3,
-          "meanCost": 0.2
-        },
-        "without": {
-          "passed": 0,
-          "trials": 3,
-          "meanCost": 0.167
-        }
       }
     },
     "integrate": {

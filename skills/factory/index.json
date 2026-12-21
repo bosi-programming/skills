@@ -119,7 +119,7 @@
         "scripts/check-pr-screenshots.py",
         "scripts/check-tasting-evidence.py"
       ],
-      "version": "7677328c2acb"
+      "version": "1ed2f088eec7"
     },
     {
       "name": "follow-ups",
@@ -130,7 +130,7 @@
         "scripts/check-follow-ups.py",
         "stage.json"
       ],
-      "version": "39c73c24209c"
+      "version": "789821c2fc09"
     },
     {
       "name": "integrate",
