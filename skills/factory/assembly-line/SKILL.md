@@ -62,6 +62,8 @@ Then take the ticket in the tracker it came from, before any stage runs: move it
 
 ## 3. Run each stage
 
+For this ticket run, reserve a fresh private directory outside all checkouts under scratch. Pass `Repo context: <absolute dir>` to `plan-code`, `test`, `code`, `refactor` and `review-fix`, including grouped stages, parallel writers and reruns. Include this instruction once per worker, replacing the script path with the absolute path of `../../quality/code-standards/scripts/repo_context.py`: “From each affected package root, run `python3 <script> <dir>` once before discovery and after config edits. Use `facts` as hints and `verified` for shared conventions, never as check results or commands to execute blindly. Discover gaps normally.” Start fresh for another ticket or session.
+
 A step is one top-level item of the line: a stage name, a stage object (its `with` keys go into the prompt), a parallel group or a together group. Run steps one at a time.
 
 Before spawning for `refactor`, `follow-ups`, `code-docs` or `merge`, even in a together group, follow `./references/preflight.md`. An inline stage runs here under the same rules (including gates), **instead of** the sub-agent below. Count and log it normally; omit `--tokens` when no worker ran. For a partially inline group, log the worker total only on its last stage.

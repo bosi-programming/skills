@@ -32,7 +32,7 @@
         "scripts/test_render_page.py",
         "scripts/test_review_layout.py"
       ],
-      "version": "5e3ea6a3e7cd"
+      "version": "c8f57c4f1658"
     },
     {
       "name": "code-standards",
@@ -46,9 +46,12 @@
         "evals/scenario-01.json",
         "evals/scenario-02.json",
         "evals/scenario-03.json",
-        "scripts/check-tooling-rule.py"
+        "references/repo-context.md",
+        "scripts/check-tooling-rule.py",
+        "scripts/repo_context.py",
+        "scripts/test_repo_context.py"
       ],
-      "version": "32d0f13c1a3b"
+      "version": "d0026c505090"
     },
     {
       "name": "review-fix",
@@ -61,7 +64,7 @@
         "scripts/test_review_preflight.py",
         "stage.json"
       ],
-      "version": "8566693ecb4d"
+      "version": "b712352f5f46"
     },
     {
       "name": "security-review",

@@ -40,6 +40,8 @@ The same work card, with this stage's parts written:
 
 ## 1. Draft the design, section by section
 
+With `Repo context:`, use only the package and config locations. Leave test-framework discovery to `test`.
+
 Read the `## Problem` section of the work card, then draft all five
 sections below in one pass — don't stop between them for approval. Present
 the whole design as one document and take one round of feedback; go back

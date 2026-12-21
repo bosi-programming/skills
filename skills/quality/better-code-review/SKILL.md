@@ -47,6 +47,8 @@ Look for the originating spec, in this order:
 
 ### 3. Identify the standards sources
 
+With `Repo context:`, reuse verified runner, layout and applicable rules. Pass step 4 the relevant facts once; do not repeat discovery per axis. Save newly verified rules per `../code-standards/references/repo-context.md`.
+
 Anything in the repo that documents how code should be written, such as `CODING_STANDARDS.md` or `CONTRIBUTING.md`.
 
 Wherever the repo is silent, the Standards axis falls back to the bundled [`code-standards`](../code-standards/SKILL.md) catalog. Its files sit beside this skill, so resolve them from `../code-standards/` and pass the paths you need to the sub-agent in step 4:
@@ -59,7 +61,7 @@ Skip the files the diff cannot violate; a backend-only change gets `Common/Clean
 
 The **Tests axis** reads its own sources: anything the repo documents about how tests are written, such as `TESTING.md` or a testing section in `CONTRIBUTING.md`, then [`../code-standards/Testing/Tests.md`](../code-standards/Testing/Tests.md) wherever the repo is silent. It also needs the project's test layout, so note where the tests live and what the runner is.
 
-**Read what tooling already enforces.** Open the project's lint, format and type-check config (`eslint.config.*`, `.eslintrc*`, `biome.json`, `.prettierrc*`, `tsconfig.json`, `ruff.toml`, `pyproject.toml`, or whatever the repo uses) and list the enabled rules. That list is what "tooling enforces" means for every sub-agent. When the repo has no such config, say so, and the sub-agents skip nothing on tooling's behalf.
+**Read what tooling already enforces.** Unless the shared context already verifies the complete applicable list, open the project's lint, format and type-check config (`eslint.config.*`, `.eslintrc*`, `biome.json`, `.prettierrc*`, `tsconfig.json`, `ruff.toml`, `pyproject.toml`, or whatever the repo uses) and list the enabled rules. That list is what "tooling enforces" means for every sub-agent. When the repo has no such config, say so, and the sub-agents skip nothing on tooling's behalf.
 
 A breach of the catalog is a **hard violation** only where the project documents the same rule. Where it rests on the catalog alone it is a judgement call, like every smell below.
 

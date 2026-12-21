@@ -39,6 +39,8 @@ The same work card, with this stage's parts written:
 
 ## 1. Find the standards
 
+With `Repo context:`, save newly verified runner, test layout or scoped commands per `../../quality/code-standards/references/repo-context.md`. Never share cases or filenames.
+
 Before writing anything, find what governs tests here: the repo's own
 documented standards (a `CODING_STANDARDS.md`, `CONTRIBUTING.md`, or whatever
 it documents), if any. These win wherever they conflict with what follows.

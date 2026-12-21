@@ -298,6 +298,8 @@ Needs a tracker tool in the session and one repo checkout per repo in the folder
 
 Runs a ticket's line: the ordered stages its line names. Given several tickets, it reads and validates every line first, then runs them one after another, each with its own card; a ticket that stops does not stop the queue, and one report lists each ticket's end state. It reads the local line file `assembly-line.lineFile` names (`{cardsDir}/{ticket}.line.json`) and the ticket's comments through the tracker; the file wins when both exist, else it takes the line comment created last, the one with `"format": "assembly-line/1"`. A line comment may start from a saved line with `from`, edited by `add` and `drop`, and the run uses the expanded line. It changes no stage's files.
 
+`assembly-line` and `recipe-relay` share a private scratch directory for one ticket run. `code-standards/scripts/repo_context.py` keeps discovery facts per checkout and package: standards and config locations, tool hints, verified rules, test layout and scoped command templates. It fingerprints local inputs up to the repo root, including uncommitted edits. A new ticket starts fresh. No check results are cached; missing or stale facts fall back to normal discovery.
+
 How the line runs:
 
 1. **Validate.** The line goes through `validate-line.py` before any stage runs. An invalid line, no line file and no line comment or a `{"group": "sub-issues"}` line stops the run and writes nothing; it points to `plan-assembly-line`, or to `open-restaurant`.
@@ -458,7 +460,7 @@ skills/
     index.json                  the skill list opencode downloads for this plugin
     a11y-check/                 SKILL.md + stage.json + scripts/
     better-code-review/         SKILL.md + references/ (page, slack) + assets/report-template.html + scripts/
-    code-standards/             SKILL.md + Common/ + Frontend/ + Testing/ + Typescript/ + scripts/
+    code-standards/             SKILL.md + Common/ + Frontend/ + Testing/ + Typescript/ + references/ + scripts/
     review-fix/                 SKILL.md + stage.json + scripts/
     security-review/            SKILL.md + stage.json + references/ + scripts/
     ui-review/                  SKILL.md + stage.json + scripts/

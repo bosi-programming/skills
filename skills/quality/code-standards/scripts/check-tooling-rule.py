@@ -45,6 +45,16 @@ check_all("tooling-config-read", checking, "type-check")
 check_all("no-config-skips-nothing", checking)
 check("no-bare-tooling-skip", "skip anything a formatter, linter, or type-checker enforces" not in flatten(checking), "still says skip anything a formatter, linter, or type-checker enforces")
 
+context = SKILL / "references" / "repo-context.md"
+check_all("shared-discovery", read(context), "repo_context.py", "--remember", "`Repo context: <dir>`")
+check("context-script", (SKILL / "scripts" / "repo_context.py").is_file(), "missing context script")
+for driver in ("assembly-line", "recipe-relay"):
+    check_all(f"context-{driver}", read(REPO / "skills" / "factory" / driver / "SKILL.md"),
+              "`Repo context: <absolute dir>`", "../../quality/code-standards/scripts/repo_context.py")
+for consumer in ("factory/plan-code", "factory/test", "factory/code", "factory/refactor",
+                 "quality/review-fix", "quality/better-code-review"):
+    check_all(f"context-{consumer}", read(REPO / "skills" / consumer / "SKILL.md"), "`Repo context:`")
+
 catalog = re.findall(r"^- `([^`]+\.md)`", skill, re.MULTILINE)
 unresolved = [path for path in catalog if not (SKILL / path).exists()]
 check("catalog-resolves", catalog and not unresolved, f"unresolved: {unresolved}")

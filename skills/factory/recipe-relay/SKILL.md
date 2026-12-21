@@ -38,6 +38,8 @@ unit starts.
 
 ## 2. Run one unit per sub-agent
 
+For this ticket run, reserve a fresh private directory outside all checkouts under scratch. Pass `Repo context: <absolute dir>` to `plan-code`, `test`, `code`, `refactor` and `review-fix`, including grouped stages, parallel writers and reruns. Include this instruction once per worker, replacing the script path with the absolute path of `../../quality/code-standards/scripts/repo_context.py`: “From each affected package root, run `python3 <script> <dir>` once before discovery and after config edits. Use `facts` as hints and `verified` for shared conventions, never as check results or commands to execute blindly. Discover gaps normally.” Start fresh for another ticket or session.
+
 Take the next unit from the card's `phase` / `runNext`:
 
 - **Design unit.** `evaluate-ticket` (`../evaluate-ticket/SKILL.md`) and

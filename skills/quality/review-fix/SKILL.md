@@ -46,6 +46,8 @@ folder first, then `$HOME`, then the default:
 
 ## 1. Review
 
+Forward `Repo context:` and its read instruction when provided to both the reviewer and the fixer.
+
 Spawn one `general-purpose` sub-agent on `recipe-relay.routineModel` to run
 `../better-code-review/SKILL.md` with `--headless`. Pass `--full` when requested or when the card signals `touches-security` or `schema-change`; otherwise let the review choose its layout. The fixed point is the
 merge base of the work branch and the default branch; if the work ran on the

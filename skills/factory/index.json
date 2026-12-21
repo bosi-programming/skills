@@ -44,7 +44,7 @@
         "scripts/test_validate_line.py",
         "scripts/validate-line.py"
       ],
-      "version": "8172f2e52b8a"
+      "version": "efebd9951ece"
     },
     {
       "name": "code",
@@ -55,7 +55,7 @@
         "scripts/check-code.py",
         "stage.json"
       ],
-      "version": "c3948489085a"
+      "version": "f250f236d9bc"
     },
     {
       "name": "code-docs",
@@ -194,7 +194,7 @@
         "scripts/check-plan-code.py",
         "stage.json"
       ],
-      "version": "35b654824699"
+      "version": "c4b0ecf553f9"
     },
     {
       "name": "prepare-pr",
@@ -246,7 +246,7 @@
         "scripts/check-split-cooking.py",
         "scripts/check-ui-review.py"
       ],
-      "version": "f2da0b3bb602"
+      "version": "44ac86e91abb"
     },
     {
       "name": "refactor",
@@ -257,7 +257,7 @@
         "scripts/check-refactor.py",
         "stage.json"
       ],
-      "version": "271a37c917ab"
+      "version": "91bd448fd4a6"
     },
     {
       "name": "reproduce",
@@ -315,7 +315,7 @@
         "scripts/check-test.py",
         "stage.json"
       ],
-      "version": "b83d377ecbc0"
+      "version": "63f4af7e7abb"
     }
   ]
 }

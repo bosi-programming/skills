@@ -47,6 +47,8 @@ The same work card, with this stage's parts written:
 
 ## Beside test
 
+With `Repo context:`, the parallel writer uses only non-test metadata; it never opens tests or shares its changes.
+
 When a driver runs this stage beside `test`, at the same time and on the same
 branch, it is the code writer. It runs sections 1 and 2 only, minus the step
 that runs the tests: it never opens a test file, and it does not add tests. It
@@ -59,6 +61,8 @@ at section 6` instead: run sections 6 and 7 only, and write code only to fix
 a failing check.
 
 ## 1. Find the standards
+
+Use `Repo context:` even if starting at section 2 or 6. Save newly verified rules or scoped commands per `../../quality/code-standards/references/repo-context.md`. Forward the context line and read instruction to the section 5 reviewer.
 
 Before writing anything, find what governs style and structure here: the
 repo's own documented standards (a `CODING_STANDARDS.md`, `CONTRIBUTING.md`,

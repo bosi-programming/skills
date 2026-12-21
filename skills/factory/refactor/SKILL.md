@@ -45,6 +45,8 @@ or a check fails that the stage cannot fix without changing behaviour.
 
 ## 1. Find what changed
 
+Reuse `Repo context:` for standards and check discovery only, never for changed files or test results.
+
 The stage touches only the code the stage before it wrote. Take the base:
 
 - The card's `refactor-base:` line in `## Refactor`, when a past run of this
