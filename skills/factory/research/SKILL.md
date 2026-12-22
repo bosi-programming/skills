@@ -11,15 +11,13 @@ the doc on the ticket and stops for a person to approve it. It opens no
 tickets: `plan-work` turns the decision into tickets afterwards.
 
 It runs as a stage on the `spike` line under `assembly-line`, and also runs
-alone. When a driver hands project rules, paste them word for word under a
-`Project rules:` line at the end of the prompt. Prefix each log line `relay:`
+alone. Append any project rules from the driver verbatim under `Project rules:`. Prefix each log line `relay:`
 under `recipe-relay`, `line:` under `assembly-line`, `unattended:` in a
 headless run, and `research:` when run alone.
 
 ## Input
 
-The path to a work card, the markdown file that carries a task from one stage
-to the next, shaped `../feature-recipe/references/recipe-card-template.md`.
+Path to a work card matching `../feature-recipe/references/recipe-card-template.md`.
 Its `task` names the spike ticket. Read the ticket and its comments through the
 session's tracker tool.
 
@@ -28,7 +26,7 @@ nothing else, set `runStatus: blocked` and log it. There is no verdict.
 
 ## Output
 
-The same card, with this stage's parts written:
+Update the same card:
 
 - `## Findings` — one block per question, then the link of the posted comment.
   A second round appends `### Round <n>` instead of replacing the section.
@@ -109,7 +107,7 @@ stage is `gate: human`: `assembly-line` resumes it with the person's answer.
 
 ## Auto gates
 
-The stage is on only when its prompt holds the line `Auto gates: on`. With no
+Enable only with the exact prompt line `Auto gates: on`. With no
 such line it is off, and section 5 stops at the gate.
 
 When on, section 5 takes its recommendation instead of stopping: approve. Log
@@ -123,7 +121,7 @@ recommendation: its recommendation is `stop`, so write `needs-input`, and log
 
 ## Headless
 
-In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
+The driver already loaded `../feature-recipe/references/headless.md`:
 
 - Prefix each log line `unattended:`.
 - A question the sources cannot answer stays `open`; it is never guessed at.
@@ -143,10 +141,8 @@ At the gate, and on a bad input:
 
 ## Stage rules
 
-A `Stage rules:` line in your prompt means a driver already read them: follow
-those and read nothing more. Run alone, run
-`cat .bosi-skills/research.md ~/.bosi-skills/research.md 2>/dev/null` before step one
-and follow its body, `## Guidance` and `## Learnings`, as
-`../../foundations/setup/references/config.md` says. They beat this skill's
-defaults, never its stop conditions. Paste them under a `Stage rules:` line at
-the end of every sub-agent prompt you write.
+Follow the prompt's `Stage rules:` without rereading. Otherwise, before step one,
+run `cat .bosi-skills/research.md ~/.bosi-skills/research.md 2>/dev/null`
+and apply `## Guidance` and `## Learnings` per `../../foundations/setup/references/config.md`.
+These rules override defaults, not stop conditions. Append them under `Stage rules:`
+to every sub-agent prompt.

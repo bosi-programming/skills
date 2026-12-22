@@ -11,22 +11,19 @@ changes a database schema, a migration or a public contract, it raises
 after `plan-code`. The stage posts the plan on the ticket and stops for a
 person to approve it or ask for changes. It never sits on a saved line.
 
-It runs as a stage under `assembly-line`, and also runs alone. When a driver
-hands project rules, paste them word for word under a `Project rules:` line at
-the end of the prompt. Prefix each log line `relay:` under `recipe-relay`,
+It runs as a stage under `assembly-line`, and also runs alone. Append any project rules from the driver verbatim under `Project rules:`. Prefix each log line `relay:` under `recipe-relay`,
 `line:` under `assembly-line`, `unattended:` in a headless run, and
 `design-gate:` when run alone.
 
 ## Input
 
-The path to a work card, the markdown file that carries a task from one stage
-to the next, shaped `../feature-recipe/references/recipe-card-template.md`.
+Path to a work card matching `../feature-recipe/references/recipe-card-template.md`.
 Its `task` names the ticket; its `## Solution`, `## Implementation Plan` and
 `## Interfaces` hold the plan `plan-code` wrote.
 
 ## Output
 
-The same card, with this stage's parts written:
+Update the same card:
 
 - `## Decisions` — the `Plan comment:` line, then one line for the verdict.
 - `## Open Questions` — the gate question while the stage waits.
@@ -87,7 +84,7 @@ before ending, so the card no longer reads as stopped at the gate.
 
 ## Auto gates
 
-The stage is on only when its prompt holds the line `Auto gates: on`. With no
+Enable only with the exact prompt line `Auto gates: on`. With no
 such line it is off, and section 3 stops at the gate.
 
 When on, section 3 takes its recommendation instead of stopping: approve.
@@ -100,7 +97,7 @@ return limit has no safe recommendation: its recommendation is `stop`, so write
 
 ## Headless
 
-In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
+The driver already loaded `../feature-recipe/references/headless.md`:
 
 - Prefix each log line `unattended:`.
 - A bad input stops with `runStatus: blocked`; a question with no reasonable
@@ -122,10 +119,8 @@ At the gate, and on a bad input:
 
 ## Stage rules
 
-A `Stage rules:` line in your prompt means a driver already read them: follow
-those and read nothing more. Run alone, run
-`cat .bosi-skills/design-gate.md ~/.bosi-skills/design-gate.md 2>/dev/null` before step one
-and follow its body, `## Guidance` and `## Learnings`, as
-`../../foundations/setup/references/config.md` says. They beat this skill's
-defaults, never its stop conditions. Paste them under a `Stage rules:` line at
-the end of every sub-agent prompt you write.
+Follow the prompt's `Stage rules:` without rereading. Otherwise, before step one,
+run `cat .bosi-skills/design-gate.md ~/.bosi-skills/design-gate.md 2>/dev/null`
+and apply `## Guidance` and `## Learnings` per `../../foundations/setup/references/config.md`.
+These rules override defaults, not stop conditions. Append them under `Stage rules:`
+to every sub-agent prompt.

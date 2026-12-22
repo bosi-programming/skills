@@ -5,17 +5,15 @@ description: "Check PRs for open threads and merge in dependency order. Ask for 
 
 # merge
 
-The last human gate on every line. It is a stage on a line, a parent's line included, which `open-restaurant` runs through `assembly-line`, and it also runs alone. This skill never merges without a
+The last human gate on every line. Run alone or on a line, including parent lines via `open-restaurant` and `assembly-line`. This skill never merges without a
 person approving at the gate, unless auto gates are on: see _Auto gates_. Prefix each log line `restaurant:` under
 `open-restaurant`, `unattended:` in a headless run, `merge:` when run alone.
 
 ## Input
 
-The path to a card. A work card is the markdown file that carries a task from
-one stage to the next; its shape is
+Provide a card path. Work card format:
 `../feature-recipe/references/recipe-card-template.md`. Its `task` names the
-ticket, and its PRs are `prUrl` and every PR under `## PR`, in that order. A
-service card is the one `../open-restaurant/SKILL.md` opens; its `parent` names
+ticket, and its PRs are `prUrl` and every PR under `## PR`, in that order. Service card (`../open-restaurant/SKILL.md`): `parent` names
 a parent issue, and its PRs are the PR column of `## Sub-issues`, ordered by
 `blocked by`, with `base` naming a stacked PR's base.
 
@@ -28,7 +26,7 @@ verdict.
 
 ## Output
 
-The same card, with this stage's parts written:
+Update the same card:
 
 - `## Merge` — the merged, failed and pending lists, and any open threads; made
   on a work card when missing.
@@ -99,7 +97,7 @@ verdict `merged` to `## Decisions`, update `lastTouched`, and end `merged`.
 
 ## Auto gates
 
-The stage is on only when its prompt holds the line `Auto gates: on`. With no
+Enable only with the exact prompt line `Auto gates: on`. With no
 such line it is off, and sections 2 and 3 run as written.
 
 When on, section 2 takes the recommendation instead of stopping. It approves
@@ -130,7 +128,7 @@ section 1 says: the recommendation there is `stop`, logged as
 
 ## Headless
 
-In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
+The driver already loaded `../feature-recipe/references/headless.md`:
 
 - Prefix each log line `unattended:`.
 - A headless run never approves on a person's behalf, so it always ends at the
@@ -147,10 +145,8 @@ At the gate:
 
 ## Stage rules
 
-A `Stage rules:` line in your prompt means a driver already read them: follow
-those and read nothing more. Run alone, run
-`cat .bosi-skills/merge.md ~/.bosi-skills/merge.md 2>/dev/null` before step one
-and follow its body, `## Guidance` and `## Learnings`, as
-`../../foundations/setup/references/config.md` says. They beat this skill's
-defaults, never its stop conditions. Paste them under a `Stage rules:` line at
-the end of every sub-agent prompt you write.
+Follow the prompt's `Stage rules:` without rereading. Otherwise, before step one,
+run `cat .bosi-skills/merge.md ~/.bosi-skills/merge.md 2>/dev/null`
+and apply `## Guidance` and `## Learnings` per `../../foundations/setup/references/config.md`.
+These rules override defaults, not stop conditions. Append them under `Stage rules:`
+to every sub-agent prompt.

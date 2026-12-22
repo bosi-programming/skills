@@ -5,17 +5,15 @@ description: "Extract shared data shapes between a parent ticket’s sub-issues 
 
 # contract
 
-The contract step for a parent and its sub-issues. It is a stage on a line, a parent's line included, which `open-restaurant` runs through `assembly-line`, and it also runs alone. It never invents a shape.
+The contract step for a parent and its sub-issues. Run alone or on a line, including parent lines via `open-restaurant` and `assembly-line`. It never invents a shape.
 Prefix each log line `restaurant:` under `open-restaurant`, `unattended:` in a
 headless run, `contract:` when run alone.
 
 ## Input
 
-The path to a card. A work card is the markdown file that carries a task from
-one stage to the next; its shape is
-`../feature-recipe/references/recipe-card-template.md`, and its `task` names the
-parent. A service card is the one `../open-restaurant/SKILL.md` opens; its
-`parent` names the parent. Read the parent, its comments and every sub-issue
+Provide a card path. Work card format:
+`../feature-recipe/references/recipe-card-template.md`. Its `task` names the
+parent. Service card (`../open-restaurant/SKILL.md`): `parent` names the parent. Read the parent, its comments and every sub-issue
 through the session's tracker tool.
 
 An issue with no sub-issues needs no contract: log it, write nothing else, and
@@ -27,7 +25,7 @@ verdict.
 
 ## Output
 
-The same card, with this stage's parts written:
+Update the same card:
 
 - `## Contract` — `Comment: <link>`, then the JSON; made on a work card when
   missing.
@@ -39,8 +37,7 @@ The same card, with this stage's parts written:
 - `lastTouched`.
 
 `contract.json` lands at the root of the folder the session runs from, and the
-`## Contract <id>` comment on the parent. The verdict is `done` or `gaps`. The
-stage leaves `phase` and `phasesCompleted` as they are.
+`## Contract <id>` comment on the parent. The verdict is `done` or `gaps`. Keep `phase` and `phasesCompleted` unchanged.
 
 ## Settings
 
@@ -89,9 +86,9 @@ With no gap, log verdict `done` to `## Decisions`, update `lastTouched`, and end
 
 ## Headless
 
-In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
+The driver already loaded `../feature-recipe/references/headless.md`:
 
-- Prefix each log line `unattended:`. Nothing in it waits on a person.
+- Prefix each log line `unattended:`. Never wait for input.
 - Gaps are never answered on the issue's behalf, and no shape is invented.
 - A gap is not a one-way door but a stop.
 
@@ -106,10 +103,8 @@ On `gaps`:
 
 ## Stage rules
 
-A `Stage rules:` line in your prompt means a driver already read them: follow
-those and read nothing more. Run alone, run
-`cat .bosi-skills/contract.md ~/.bosi-skills/contract.md 2>/dev/null` before step one
-and follow its body, `## Guidance` and `## Learnings`, as
-`../../foundations/setup/references/config.md` says. They beat this skill's
-defaults, never its stop conditions. Paste them under a `Stage rules:` line at
-the end of every sub-agent prompt you write.
+Follow the prompt's `Stage rules:` without rereading. Otherwise, before step one,
+run `cat .bosi-skills/contract.md ~/.bosi-skills/contract.md 2>/dev/null`
+and apply `## Guidance` and `## Learnings` per `../../foundations/setup/references/config.md`.
+These rules override defaults, not stop conditions. Append them under `Stage rules:`
+to every sub-agent prompt.

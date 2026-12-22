@@ -6,18 +6,16 @@ description: "After QA, post acceptance criteria, verdicts and evidence as Proof
 # proof
 
 The proof step for a parent and its sub-issues, or one ticket, run after `qa`.
-It is a stage on a line, a parent's line included, which `open-restaurant` runs through `assembly-line`, and it also runs alone.
+Run alone or on a line, including parent lines via `open-restaurant` and `assembly-line`.
 Prefix each log line `restaurant:` under `open-restaurant`, `unattended:` in a
 headless run, `proof:` when run alone.
 
 ## Input
 
-The path to a card. A work card is the markdown file that carries a task from
-one stage to the next; its shape is
-`../feature-recipe/references/recipe-card-template.md`, and its `task` names the
+Provide a card path. Work card format:
+`../feature-recipe/references/recipe-card-template.md`. Its `task` names the
 parent, or the one ticket. The sub-issues and each one's PR come from the
-session's tracker tool, and one ticket's PR is the card's `prUrl`. A service
-card is the one `../open-restaurant/SKILL.md` opens; its `parent` names the
+session's tracker tool, and one ticket's PR is the card's `prUrl`. Service card (`../open-restaurant/SKILL.md`): `parent` names the
 parent and `## Sub-issues` gives each row's `PR` and `card`. Either card may
 hold the `## QA` section `../qa/SKILL.md` writes. `<parent>` is the identifier
 as the card writes it; with one ticket it is the ticket.
@@ -28,7 +26,7 @@ With no card, neither `task` nor `parent`, or no PR at all (no PR in
 
 ## Output
 
-The same card, with this stage's parts written:
+Update the same card:
 
 - `## Proof` — the link of each comment posted, PR and parent; made when
   missing.
@@ -89,9 +87,9 @@ Write each comment's link to the card's `## Proof`, log verdict `done` to
 
 ## Headless
 
-In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
+The driver already loaded `../feature-recipe/references/headless.md`:
 
-- Prefix each log line `unattended:`. Nothing in it waits on a person.
+- Prefix each log line `unattended:`. Never wait for input.
 - A post that does not land is a stop with `runStatus: blocked`, never answered
   on a person's behalf.
 - It never merges, never edits a PR's code, and never moves a tracker state.
@@ -103,10 +101,8 @@ alone, and log the stop to `## Decisions`.
 
 ## Stage rules
 
-A `Stage rules:` line in your prompt means a driver already read them: follow
-those and read nothing more. Run alone, run
-`cat .bosi-skills/proof.md ~/.bosi-skills/proof.md 2>/dev/null` before step one
-and follow its body, `## Guidance` and `## Learnings`, as
-`../../foundations/setup/references/config.md` says. They beat this skill's
-defaults, never its stop conditions. Paste them under a `Stage rules:` line at
-the end of every sub-agent prompt you write.
+Follow the prompt's `Stage rules:` without rereading. Otherwise, before step one,
+run `cat .bosi-skills/proof.md ~/.bosi-skills/proof.md 2>/dev/null`
+and apply `## Guidance` and `## Learnings` per `../../foundations/setup/references/config.md`.
+These rules override defaults, not stop conditions. Append them under `Stage rules:`
+to every sub-agent prompt.

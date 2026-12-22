@@ -5,16 +5,9 @@ description: "Run the feature recipe hands-off in this session. Delegate stages,
 
 # Recipe Relay
 
-Runs `../feature-recipe/` without changing any of its files. This session
-orchestrates; each phase runs in a sub-agent that auto-takes every
-checkpoint's own recommendation.
+Orchestrate `../feature-recipe/` here without editing its files. Workers take each checkpoint's recommendation.
 
-The body of `.bosi-skills/recipe-relay.md`, its `## Guidance` and
-`## Learnings`, read as `../../foundations/setup/references/config.md` says, holds rules for
-the project at hand: the current folder's file, else `$HOME`'s. Paste it word for word under a `Project rules:` line at the
-end of every sub-agent prompt this skill writes, the review in section 5
-included. A rule there beats a phase file's default, never a stop condition
-in section 4. No body means no rules.
+Read `.bosi-skills/recipe-relay.md` (current folder, else `$HOME`) per `../../foundations/setup/references/config.md`. Append its body (`## Guidance`, `## Learnings`) verbatim under `Project rules:` to every worker prompt, including section 5. These override phase defaults, never section 4 stops. No body means no rules.
 
 ## 1. Start or resume
 
@@ -23,14 +16,11 @@ through a sub-agent, as an interactive invocation: take the task from what
 the user already said, and don't write `runMode: headless` to the card. To
 route, this session reads only the card's frontmatter; the units read the rest.
 
-When the task came from a tracker, take it before the first unit: move it to
-`recipe-relay.startState`, default `In Progress`, unless that is empty or the
-task already sits in that state or a later one, and assign it to the person
-running the relay (`me` in Linear) when it has no assignee. Leave a task
-assigned to someone else as it is. Log `relay: started <state>, assigned
-<person>` to `## Decisions`, naming each part skipped and why. A failed move or
-assign is logged the same way, and the run goes on. A resume skips this when a
-`relay: started` line exists.
+Take tracker tasks before the first unit. Skip on resume if `relay: started` exists:
+
+- Move the task to `recipe-relay.startState` (default `In Progress`) unless empty or already there or later.
+- Assign the runner (`me` in Linear) only if unassigned.
+- Log `relay: started <state>, assigned <person>` to `## Decisions`, including skips or failures and reasons. Continue on failure.
 
 When the run resumes with a person's answer to an open question, log it word
 for word as `relay: answer <id>: <answer>` to `## Decisions` before the next
@@ -38,83 +28,33 @@ unit starts.
 
 ## 2. Run one unit per sub-agent
 
-For this ticket run, reserve a fresh private directory outside all checkouts under scratch. Pass `Repo context: <absolute dir>` to `plan-code`, `test`, `code`, `refactor` and `review-fix`, including grouped stages, parallel writers and reruns. Include this instruction once per worker, replacing the script path with the absolute path of `../../quality/code-standards/scripts/repo_context.py`: “From each affected package root, run `python3 <script> <dir>` once before discovery and after config edits. Use `facts` as hints and `verified` for shared conventions, never as check results or commands to execute blindly. Discover gaps normally.” Start fresh for another ticket or session.
+Use a fresh private scratch directory outside checkouts per ticket and session. Pass `Repo context: <absolute dir>` to `plan-code`, `test`, `code`, `refactor` and `review-fix` (groups, parallel writers and reruns included). Instruct each worker once, substituting the absolute path of `../../quality/code-standards/scripts/repo_context.py`:
 
-Take the next unit from the card's `phase` / `runNext`:
+> From each affected package root run `python3 <script> <dir>` before discovery and after config edits. Use `facts` as hints and `verified` as shared conventions, never as check results or commands to run blindly. Discover gaps normally.
 
-- **Design unit.** `evaluate-ticket` (`../evaluate-ticket/SKILL.md`) and
-  `plan-code` (`../plan-code/SKILL.md`) run as one unit, from whichever
-  `runNext` names. A `runNext` of the old `phase-1-reading-the-recipe.md` means
-  `evaluate-ticket`; of the old `phase-2-mise-en-place.md`, `plan-code`. It
-  ends with `plan-code`'s `## Interfaces` step.
-- `test` (`../test/SKILL.md`) and `code` (`../code/SKILL.md`) run as the
-  units in _Cooking in parallel_ below, and the _UI review_ below follows its
-  last unit. A `runNext` of `test`, `code`, or of the old `phase-3-cooking.md`
-  or `phase-4-tasting.md` means these units.
-- The refactor unit is `refactor` (`../refactor/SKILL.md`), which runs alone,
-  on the model `recipe-relay.codingModel` names. It runs after `review-fix` only:
-  right after section 5, every time it runs, and never after _Cooking in
-  parallel_. A `runNext` of `refactor` means this unit. A card whose last
-  completed phase is `code` or `tasting` goes on to Plating.
-- The Plating unit is `prepare-pr` (`../prepare-pr/SKILL.md`), which runs alone.
-  A `runNext` of `prepare-pr` or of the old `phase-5-plating.md` means this
-  unit. The Documentation unit is `code-docs` (`../code-docs/SKILL.md`), which
-  runs alone too; a `runNext` of `code-docs` or of the old
-  `phase-6-documentation.md` means it. Both run on the model
-  `recipe-relay.routineModel` names, read from the settings folder as
-  `../../foundations/setup/references/config.md` says. Its default, `''`, keeps the model this
-  session runs on.
+Route by card `phase` / `runNext`, accepting legacy filenames:
+
+- **Design unit.** Run `evaluate-ticket` (`../evaluate-ticket/SKILL.md`, `phase-1-reading-the-recipe.md`) and `plan-code` (`../plan-code/SKILL.md`, `phase-2-mise-en-place.md`) together from the named stage through `plan-code`'s `## Interfaces`.
+- `test`, `code`, `phase-3-cooking.md` or `phase-4-tasting.md`: run `test` (`../test/SKILL.md`) and `code` (`../code/SKILL.md`) per _Cooking in parallel_, then _UI review_. Completed `code` or `tasting` leads to Plating.
+- `refactor` (`../refactor/SKILL.md`) runs alone on `recipe-relay.codingModel` after `review-fix` only, every time in section 5, never after Cooking. Resume this unit for `runNext` of `refactor`.
+- Plating: `prepare-pr` (`../prepare-pr/SKILL.md`, `phase-5-plating.md`). Documentation: `code-docs` (`../code-docs/SKILL.md`, `phase-6-documentation.md`). Run each alone on `recipe-relay.routineModel` per `../../foundations/setup/references/config.md` (default `''` keeps session model).
 
 Before spawning for `refactor` or `code-docs`, follow `../assembly-line/references/preflight.md` for that unit. An inline result finishes the unit here under the same rules, including section 5's CI wait after refactor.
 
 Otherwise spawn one `general-purpose` sub-agent per unit with a prompt to this effect:
 
-> Load and execute `{phase file(s)}` against the recipe card at `{card
-> path}`. Follow each phase's own `## Headless` section for every checkpoint
-> it names, taking the recommendation it states, and logging it to
-> `## Decisions` prefixed `relay:` instead of `unattended:`.
-> Do not read `../feature-recipe/references/headless.md`: this prompt holds
-> what you need from it. Ignore that section's
-> instructions about chaining past this unit's last phase file: stop and
-> return control once its closing section (frontmatter update, one line to
-> `## Decisions`) is written. Do not set `runMode` on the card. Never merge,
-> delete work written on purpose, force-push, rewrite history, run an
-> irreversible migration, or change credentials or production. At one of
-> those, or at a question with no reasonable default, stop: write an entry to
-> `## Open Questions` with an id, the question, the options and your
-> recommendation; set `runStatus` to `needs-input` for a one-way door or
-> `blocked` when something external must change; set `runQuestion` to the id;
-> leave `runNext`, `phase` and `phasesCompleted` alone; and log the stop to
-> `## Decisions`. Return at most 100 words on what got decided. The rest stays
-> on the card.
+> Run `{phase file(s)}` on the card at `{card path}`. Take each phase's `## Headless` checkpoint recommendations. Log to `## Decisions` with `relay:` instead of `unattended:`. Do not read `../feature-recipe/references/headless.md` or set `runMode`. Return after closing this unit's final phase (frontmatter and one `## Decisions` line), ignoring further chaining.
+>
+> Never merge, delete intentional work, force-push, rewrite history, run irreversible migrations or change credentials or production. For these or questions without reasonable defaults, stop. Record id, question, options and recommendation in `## Open Questions`. Set `runStatus` to `needs-input` for one-way doors or `blocked` for external dependencies, `runQuestion` to the id. Preserve `runNext`, `phase` and `phasesCompleted`. Log the stop to `## Decisions`. Return at most 100 words on decisions; keep details on the card.
 >
 > Auto gates: on
 
-Before each unit, read each phase file's own settings file,
-`.bosi-skills/<stage>.md`: `cat .bosi-skills/<stage>.md ~/.bosi-skills/<stage>.md 2>/dev/null`,
-and take the body, its `## Guidance`
-and `## Learnings`. Paste it word for word under a `Stage rules:` line at the
-end of the unit's prompt, after `Project rules:`, one `<stage>:` heading per
-stage when a unit runs more than one. In _Cooking in parallel_, the test
-writer gets the rules of `test`, and the code writer and the fix agent those
-of `code`. A stage rule beats the phase file's default, never a stop condition
-in section 4; when it contradicts a project rule, the project rule wins. No
-body means no stage rules.
+Before each unit read each phase file's `.bosi-skills/<stage>.md` via `cat .bosi-skills/<stage>.md ~/.bosi-skills/<stage>.md 2>/dev/null`. Append the body (`## Guidance`, `## Learnings`) verbatim under `Stage rules:` after `Project rules:`. For multiple stages use one `<stage>:` heading each. Give the test writer `test` rules and the code writer and fix agent `code` rules. Priority: section 4 stops, project rules, stage rules, defaults. No body means no stage rules.
 
-Every unit prompt ends with the line `Auto gates: on`, and so does the review
-prompt of section 5. No argument or key turns it off.
+End every unit and section 5 review prompt with `Auto gates: on`. No opt-out.
 
-For the Plating unit, add this to that prompt: open the PR ready for review,
-never as a draft, and leave it that way. This overrides Plating's draft rule
-for deferred CI checks and its Headless rule that opens drafts and never
-promotes them. Skip Plating's section 2 and skip Plating's section 5: the
-unit returns once the PR is open, without waiting on CI. Tell it also to move
-the task, in the tracker the card came from, to `recipe-relay.reviewState`,
-default `In Review`, once the PR is open; an empty value skips the move.
-
-For the Documentation unit, add this to that prompt: when the task came from a
-tracker, move it to `recipe-relay.doneState`, default `Done`; an empty value
-skips the move.
+- Plating unit: open and leave the PR ready for review, never as a draft. This overrides all draft rules including deferred CI and Headless. Skip Plating's section 2 and skip Plating's section 5: the unit returns once the PR is open without waiting for CI. On opening move the source tracker task to `recipe-relay.reviewState` (default `In Review`, empty skips).
+- Documentation: move any source tracker task to `recipe-relay.doneState` (default `Done`, empty skips).
 
 ### Cooking in parallel
 
@@ -126,21 +66,11 @@ Only if the Solution changes a browser surface, read `./references/ui-review.md`
 
 ## 3. Move to the next unit
 
-When a sub-agent returns, start the next unit's sub-agent straight away,
-whatever its phase file recommends at Phase done. Post one line per unit to
-the user, what it produced and which phase starts next, without
-waiting for a reply. After `prepare-pr` returns with a PR open, the next
-unit is section 5, run before `code-docs` starts. `code-docs` then
-runs as usual, unless `prepare-pr` stopped on a chunk still pending.
+Ignore phase menus. Report each unit's result and next phase in one line and start it immediately. After `prepare-pr` returns with a PR open, run section 5 before `code-docs`. Hold `code-docs` if `prepare-pr` stopped on a pending chunk.
 
 ## 4. Stop conditions
 
-Stop only when `code-docs` has returned and section 5 is done, or a sub-agent
-reports `runStatus: blocked` / `needs-input`, never merely because a unit
-finished. On a stop, report the open question to the user directly in this
-chat, after section 6 and section 7. Re-invoking this skill with an answer
-picks the card back up through Phase 0's own resume
-logic.
+Stop only after `code-docs` returns and section 5 is done, or on `runStatus: blocked` / `needs-input`, never at unit boundaries. After section 6 and section 7, report the open question to the user in chat. Reinvoke with the answer to resume through Phase 0.
 
 ## 5. Review and fix
 
@@ -162,23 +92,13 @@ a person.
 
 ## 6. Close down
 
-Run this section at every stop: the end, `blocked`, `needs-input` or a gate,
-before the report in chat. Nothing this run started outlives the run.
+Handle stalls during execution per `../assembly-line/references/stalls.md` using `relay:`.
 
-While the run goes on, handle a stalled unit as
-`../assembly-line/references/stalls.md` says, with the prefix `relay:`.
+At every stop (end, `blocked`, `needs-input` or gate), before reporting:
 
-1. **Sub-agents.** Each sub-agent this run started has returned, or gets
-   stopped: in Claude Code, `TaskStop` on its id; elsewhere, the runtime's own
-   way.
-2. **Background shells.** Stop each background shell this run started, a dev
-   server or watcher brought up for screenshots included: in Claude Code,
-   `TaskStop` on the shell's id.
-3. **Processes.** A process still running on a port or pid this run noted gets
-   stopped by that port or pid. Leave alone any process this run did not start.
-4. **Log.** Log `relay: closed down <n> agents, <n> shells` to
-   `## Decisions`. Anything that would not stop goes on that line with its id,
-   and into the chat report.
+1. Stop each outstanding sub-agent and background shell this run started, including screenshot servers and watchers (`TaskStop` by id in Claude Code; runtime equivalent elsewhere).
+2. Stop any owned process still running by noted port or pid. Leave others alone.
+3. Log `relay: closed down <n> agents, <n> shells` to `## Decisions`. Include ids of anything that wouldn't stop there and in chat.
 
 ## 7. Learnings
 
@@ -201,6 +121,4 @@ line per learning, never the frontmatter or `## Guidance`. Log
 the report. Then log `relay: learnings checked`, even when it writes nothing,
 so a resumed run does not read the same lines again.
 
-End the report with one line, **Next for the factory**: the one learning or
-skill fix from this run that would have saved the most, or `none` when the run
-found nothing. One item, not a plan.
+End with one **Next for the factory** line: the learning or skill fix that would have saved most this run, or `none`.

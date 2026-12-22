@@ -5,15 +5,14 @@ description: "Reproduce a reported bug on the default branch before implementati
 
 # reproduce
 
-The bug reproduction step, run before a bug's design. It is a stage on a line, a sub-issue's line included, which `open-restaurant` runs through `assembly-line`, and it also runs alone. Prefix each
+The bug reproduction step, run before a bug's design. Run alone or on a line, including sub-issue lines via `open-restaurant` and `assembly-line`. Prefix each
 log line `restaurant:` under `open-restaurant`, `unattended:` in a headless run,
 `reproduce:` when run alone.
 
 ## Input
 
-The path to a work card. A work card is the markdown file that carries a task
-from one stage to the next; its shape is
-`../feature-recipe/references/recipe-card-template.md`, and its `task` names the
+Provide a card path. Work card format:
+`../feature-recipe/references/recipe-card-template.md`. Its `task` names the
 bug ticket. Under `open-restaurant` it is the sub-issue's own card, which
 `../open-restaurant/SKILL.md` opens, run in its repo's checkout. Read the ticket
 and its comments through the session's tracker tool.
@@ -27,7 +26,7 @@ it. There is no verdict.
 
 ## Output
 
-The same card, with this stage's parts written:
+Update the same card:
 
 - `## Reproduction` — what it tried and what it saw; on `not-reproduced`, the
   first line is `Comment: <link>`; made when missing.
@@ -39,8 +38,7 @@ The same card, with this stage's parts written:
 - `lastTouched`.
 
 On `not-reproduced` the stage also posts the `## Blocked <id>` comment on the
-ticket. The verdict is `reproduced` or `not-reproduced`. The stage leaves
-`phase` and `phasesCompleted` as they are.
+ticket. The verdict is `reproduced` or `not-reproduced`. Keep `phase` and `phasesCompleted` unchanged.
 
 ## 1. Try
 
@@ -70,9 +68,9 @@ verdict `reproduced` to `## Decisions`, update `lastTouched`, and end
 
 ## Headless
 
-In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
+The driver already loaded `../feature-recipe/references/headless.md`:
 
-- Prefix each log line `unattended:`. Nothing in it waits on a person.
+- Prefix each log line `unattended:`. Never wait for input.
 - A bug that does not reproduce is never fixed or guessed at on the ticket's
   behalf.
 - `not-reproduced` is a stop with `runStatus: blocked`, not a one-way door.
@@ -88,10 +86,8 @@ On `not-reproduced`:
 
 ## Stage rules
 
-A `Stage rules:` line in your prompt means a driver already read them: follow
-those and read nothing more. Run alone, run
-`cat .bosi-skills/reproduce.md ~/.bosi-skills/reproduce.md 2>/dev/null` before step one
-and follow its body, `## Guidance` and `## Learnings`, as
-`../../foundations/setup/references/config.md` says. They beat this skill's
-defaults, never its stop conditions. Paste them under a `Stage rules:` line at
-the end of every sub-agent prompt you write.
+Follow the prompt's `Stage rules:` without rereading. Otherwise, before step one,
+run `cat .bosi-skills/reproduce.md ~/.bosi-skills/reproduce.md 2>/dev/null`
+and apply `## Guidance` and `## Learnings` per `../../foundations/setup/references/config.md`.
+These rules override defaults, not stop conditions. Append them under `Stage rules:`
+to every sub-agent prompt.

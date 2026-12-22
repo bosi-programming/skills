@@ -18,18 +18,16 @@ then `refactor`. A signal cannot remove it. A line needs no `refactor` after `co
 
 ## Input
 
-The path to a work card, the markdown file that carries a task from one stage
-to the next. Its shape is `../feature-recipe/references/recipe-card-template.md`.
-The stage reads the card's `## Interfaces`, `## TDD Test Mapping` and
+Path to a work card matching `../feature-recipe/references/recipe-card-template.md`.
+Read `## Interfaces`, `## TDD Test Mapping` and
 `## Quality Gate Results`.
 
-With no card, load, read completely and execute
-`../feature-recipe/phases/phase-0-start.md`. It finds the card for the task or
-makes one, then routes back here.
+Without a card, read and run `../feature-recipe/phases/phase-0-start.md` in full
+to find or create it and return here.
 
 ## Output
 
-The same work card, with this stage's parts written:
+Update the same work card:
 
 - Refactor commits on the branch, the mapped tests still passing.
 - `## Refactor` — one line per change, or one `none — <reason>` line.
@@ -131,8 +129,8 @@ When `phase` was `code` as the stage started:
 
 > **Stage done. [N] New session (recommended) — resume the next stage fresh. [C] Continue here.**
 
-**N:** confirm the card is saved, tell the user to resume with the same
-trigger phrase in a new session. End the session.
+**N:** confirm the card is saved. Tell the user to repeat the trigger phrase
+in a new session, then end.
 
 **C:** load, read completely, and execute `../prepare-pr/SKILL.md`.
 
@@ -141,10 +139,9 @@ stage picks the next one.
 
 ## Headless
 
-In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
+The driver already loaded `../feature-recipe/references/headless.md`:
 
-- Set `runNext: refactor` as you start, so a run that dies here can be picked
-  up from the card.
+- Start with `runNext: refactor` for recovery.
 - Every choice the stage makes alone is logged to `## Decisions` prefixed
   `unattended:`.
 - Section 6 does not apply. When `phase` was `code` as the stage started, load,
@@ -153,7 +150,7 @@ In a headless run (`../feature-recipe/references/headless.md`, which the driver 
 
 ### Ending a run
 
-Only if this stage is where the run stops:
+Only on a stop here:
 
 1. Set `runStatus: needs-input` for a question only a person can answer, or
    `blocked` for something external that has to change, and `runQuestion` to
@@ -163,10 +160,8 @@ Only if this stage is where the run stops:
 
 ## Stage rules
 
-A `Stage rules:` line in your prompt means a driver already read them: follow
-those and read nothing more. Run alone, run
-`cat .bosi-skills/refactor.md ~/.bosi-skills/refactor.md 2>/dev/null` before step one
-and follow its body, `## Guidance` and `## Learnings`, as
-`../../foundations/setup/references/config.md` says. They beat this skill's
-defaults, never its stop conditions. Paste them under a `Stage rules:` line at
-the end of every sub-agent prompt you write.
+Follow the prompt's `Stage rules:` without rereading. Otherwise, before step one,
+run `cat .bosi-skills/refactor.md ~/.bosi-skills/refactor.md 2>/dev/null`
+and apply `## Guidance` and `## Learnings` per `../../foundations/setup/references/config.md`.
+These rules override defaults, not stop conditions. Append them under `Stage rules:`
+to every sub-agent prompt.

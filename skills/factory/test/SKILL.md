@@ -5,30 +5,25 @@ description: "Write and run failing tests before implementation, using the plann
 
 # test
 
-Write the tests that prove the plan, before any code exists, and see each one
-fail. The tests come from the card, not from the code, so the code cannot bend
-them.
+Before implementation, derive tests from the card alone and confirm each fails.
 
-`feature-recipe` and `recipe-relay` run this stage through this skill, and it
-also runs alone.
+Run alone or via `feature-recipe` or `recipe-relay`.
 
 ## Input
 
-The path to a work card, the markdown file that carries a task from one stage
-to the next. Its shape is `../feature-recipe/references/recipe-card-template.md`.
-The stage reads the card's `## Acceptance Criteria`, `## Testing Strategy`,
+Path to a work card matching `../feature-recipe/references/recipe-card-template.md`.
+Read `## Acceptance Criteria`, `## Testing Strategy`,
 `## TDD Test Mapping` and `## Interfaces`.
 
-With no card, load, read completely and execute
-`../feature-recipe/phases/phase-0-start.md`. It finds the card for the task or
-makes one, then routes back here. A card with neither `plan-code` nor the old
+Without a card, read and run `../feature-recipe/phases/phase-0-start.md` in full
+to find or create it and return here. A card with neither `plan-code` nor the old
 `mise-en-place` in `phasesCompleted` has no test cases yet: Phase 0 routes it
 to the stage it still needs. A card with no `## Interfaces` gets that section
 first: run section 4 of `../plan-code/SKILL.md`, then come back.
 
 ## Output
 
-The same work card, with this stage's parts written:
+Update the same work card:
 
 - Failing tests on the branch, committed.
 - `## TDD Test Mapping` — each case marked written, with its test's name.
@@ -41,30 +36,23 @@ The same work card, with this stage's parts written:
 
 With `Repo context:`, save newly verified runner, test layout or scoped commands per `../../quality/code-standards/references/repo-context.md`. Never share cases or filenames.
 
-Before writing anything, find what governs tests here: the repo's own
-documented standards (a `CODING_STANDARDS.md`, `CONTRIBUTING.md`, or whatever
-it documents), if any. These win wherever they conflict with what follows.
-Load the bundled `code-standards` skill too, from `../../quality/code-standards/SKILL.md`,
-or by name if that path is not where it lives, and read its testing files.
+Before writing, find the repo's documented test standards (`CODING_STANDARDS.md`,
+`CONTRIBUTING.md`, etc.); they win conflicts. Also load `code-standards` from
+`../../quality/code-standards/SKILL.md` or by name if elsewhere. Read its testing files.
 
 ## 2. Write the tests
 
-Write every case in `## TDD Test Mapping` before any code, from the
-Acceptance Criteria, the Testing Strategy and `## Interfaces`. Test the names
-and signatures `## Interfaces` gives, and nothing else. This stage never opens
-a code file the plan names: it reads the card and the test files, so the tests
-hold the plan and not the code someone wrote to it.
+Read only the card and test files. Never open code files named in the plan.
+Before implementation, write every `## TDD Test Mapping` case from the
+Acceptance Criteria, Testing Strategy and `## Interfaces`. Test only those
+interface names and signatures. For bugs, write the regression case first.
 
-For a bug fix, write the regression case first.
+Confirm each test fails; import errors for not-yet-defined names count.
+If one passes, behaviour may already exist: stop, investigate and consult
+the user before keeping it.
 
-Run the tests and confirm they fail. An import error for a name that does not
-exist yet counts as a fail. A test that passes before any code means the
-behaviour may already exist: stop and investigate rather than moving on, and
-settle it with the user before you keep it.
-
-Mark each case written in `## TDD Test Mapping`, with its test's name. Commit
-only the test files you wrote, with `git commit -- <paths>`, so a file someone
-else staged stays out, and retry a commit that hits `index.lock`.
+Mark each case written with its test name in `## TDD Test Mapping`. Commit
+only your test files with `git commit -- <paths>`; retry on `index.lock`.
 
 ## 3. Close the stage
 
@@ -79,22 +67,20 @@ append `test` to `phasesCompleted` (once, even on a redo), `lastTouched`.
 **C:** load, read completely, and execute
 `../code/SKILL.md`.
 
-**N:** confirm the card is saved, tell the user to resume with the same
-trigger phrase in a new session. End the session.
+**N:** confirm the card is saved. Tell the user to repeat the trigger phrase
+in a new session, then end.
 
 ## Headless
 
-In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
+The driver already loaded `../feature-recipe/references/headless.md`:
 
 - Set `runNext: test` as you start.
-- A test that passes before any code gets logged to `## Decisions` as
-  `unattended:`, with its name; leave it in and carry on.
-- Section 3 is unchanged — the frontmatter is updated either way.
-- Section 4 does not apply. This stage does not stop at its own boundary: it
-  loads, reads completely and executes
-  `../code/SKILL.md`, and the run continues through
-  `code`, `prepare-pr` and Documentation. A run stops at the
-  recipe's end or at a one-way door, never at a stage boundary.
+- Keep tests that pass before implementation. Log each name to `## Decisions`
+  as `unattended:` and continue.
+- Section 3: update frontmatter as usual.
+- Skip section 4. Read and run `../code/SKILL.md` in full. Continue through
+  `code`, `prepare-pr` and Documentation to recipe end or a one-way door,
+  never stopping between stages.
 
 ### Ending a run
 
@@ -102,18 +88,15 @@ Only if this stage is where the run stops — a plan too vague to name what a
 test should check, or a test that cannot run at all for a reason outside the
 card:
 
-1. Set `runStatus: needs-input` for a one-way door or `blocked` for something
-   external that has to change, and `runQuestion` to the id of the entry you
-   wrote in `## Open Questions`. Leave `runNext` as `test`: that is what a
-   resume re-runs.
+1. Set `runStatus: needs-input` for a one-way door or `blocked` for an external
+   dependency. Set `runQuestion` to the new `## Open Questions` entry's id.
+   Keep `runNext` at `test` for resume.
 2. Log the stop to `## Decisions`.
 
 ## Stage rules
 
-A `Stage rules:` line in your prompt means a driver already read them: follow
-those and read nothing more. Run alone, run
-`cat .bosi-skills/test.md ~/.bosi-skills/test.md 2>/dev/null` before step one
-and follow its body, `## Guidance` and `## Learnings`, as
-`../../foundations/setup/references/config.md` says. They beat this skill's
-defaults, never its stop conditions. Paste them under a `Stage rules:` line at
-the end of every sub-agent prompt you write.
+Follow the prompt's `Stage rules:` without rereading. Otherwise, before step one,
+run `cat .bosi-skills/test.md ~/.bosi-skills/test.md 2>/dev/null`
+and apply `## Guidance` and `## Learnings` per `../../foundations/setup/references/config.md`.
+These rules override defaults, not stop conditions. Append them under `Stage rules:`
+to every sub-agent prompt.

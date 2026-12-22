@@ -10,7 +10,7 @@
         "scripts/check-a11y-check.py",
         "stage.json"
       ],
-      "version": "669508e7bbd2"
+      "version": "7d4b1a33cafc"
     },
     {
       "name": "better-code-review",
@@ -33,7 +33,7 @@
         "scripts/test_render_page.py",
         "scripts/test_review_layout.py"
       ],
-      "version": "a7ba50dcf6ce"
+      "version": "8dbae127871d"
     },
     {
       "name": "code-standards",
@@ -65,7 +65,7 @@
         "scripts/test_review_preflight.py",
         "stage.json"
       ],
-      "version": "6732e2a986ab"
+      "version": "90d275de6450"
     },
     {
       "name": "security-review",
@@ -77,7 +77,7 @@
         "scripts/check-security-review.py",
         "stage.json"
       ],
-      "version": "1221254c64c7"
+      "version": "74f851bbf787"
     },
     {
       "name": "ui-review",
@@ -88,7 +88,7 @@
         "scripts/check-ui-review.py",
         "stage.json"
       ],
-      "version": "1c73b6c60b26"
+      "version": "4cb0533580ff"
     }
   ]
 }

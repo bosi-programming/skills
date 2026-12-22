@@ -6,14 +6,11 @@ metadata:
   adapted-by: Felipe Bosi
 ---
 
-Three-axis review of the diff between `HEAD` and a fixed point the user supplies:
+Review the diff from the fixed point to `HEAD` on three independent axes, even with one reviewer. Show three HTML tabs, Spec first.
 
-- **Standards** — does the code conform to this repo's documented coding standards, and to the bundled `code-standards` catalog wherever the repo is silent? Standards sources are located in step 3 (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, or whatever the repo documents).
-- **Spec** — does the code faithfully implement the originating issue / PRD / spec? The specs can be found inside the PR description as a link to an issue tracker. If not found there, search on the PR title for a string that is CCCC*-DDD* where c is a character and d is a digit, like ABC-123.
-
-- **Tests** — are the tests in the diff sound by this repo's documented test rules, and by the bundled `code-standards` test standard wherever the repo is silent? And does every behaviour the diff changes have a test that would catch it breaking?
-
-Keep the axes separate even when one reviewer covers all three. The HTML page shows **three tabs**, Spec first.
+- **Standards** — repo rules, then `code-standards` for gaps.
+- **Spec** — fidelity to the issue, PRD or spec. For PRs look for a tracker link in the description, else a letters-dash-digits issue key like ABC-123 in the title.
+- **Tests** — test quality against repo and fallback rules, and coverage that catches regressions in each changed behaviour.
 
 ## Process
 
@@ -30,11 +27,9 @@ headless run skips this line, since _Headless_ allows nothing but findings.
 
 ### 1. Pin the fixed point
 
-Whatever the user said is the fixed point — a commit SHA, branch name, tag, `main`, `HEAD~5`, etc. If they didn't specify one, ask for it. A headless run takes a default instead; see _Headless_.
+Use the user's ref (SHA, branch, tag, `main`, `HEAD~5`, etc.). If missing, ask interactively; in _Headless_ use its default.
 
-Capture the diff command once: `git diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base). Also note the list of commits via `git log <fixed-point>..HEAD --oneline`.
-
-Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. Stop here on a bad ref or empty diff, before choosing reviewers.
+Validate with `git rev-parse <fixed-point>`. Capture `git diff <fixed-point>...HEAD` once (merge base) and list commits with `git log <fixed-point>..HEAD --oneline`. Stop before selecting reviewers on invalid ref or empty diff.
 
 ### 2. Identify the spec source
 
@@ -49,21 +44,17 @@ Look for the originating spec, in this order:
 
 With `Repo context:`, reuse verified runner, layout and applicable rules. Pass step 4 the relevant facts once; do not repeat discovery per axis. Save newly verified rules per `../code-standards/references/repo-context.md`.
 
-Anything in the repo that documents how code should be written, such as `CODING_STANDARDS.md` or `CONTRIBUTING.md`.
-
-Wherever the repo is silent, the Standards axis falls back to the bundled [`code-standards`](../code-standards/SKILL.md) catalog. Its files sit beside this skill, so resolve them from `../code-standards/` and pass the paths you need to the sub-agent in step 4:
+Find repo writing standards (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, etc.). For gaps use the bundled [`code-standards`](../code-standards/SKILL.md) catalog. Resolve from `../code-standards/` for step 4:
 
 - `Common/Clean Code.md` — every review.
 - `Typescript/Imports.md` and `Typescript/Exports.md` — when the diff touches `.ts` / `.tsx`.
 - `Frontend/Accessibility.md` — when the diff touches UI that renders in a browser.
 
-Skip the files the diff cannot violate; a backend-only change gets `Common/Clean Code.md` and nothing else. If that sibling path is not where the catalog is, load the `code-standards` skill by name and take the paths it reports.
+Skip inapplicable files (backend-only: `Common/Clean Code.md` only). If the catalog moved, load `code-standards` by name for its paths.
 
-The **Tests axis** reads its own sources: anything the repo documents about how tests are written, such as `TESTING.md` or a testing section in `CONTRIBUTING.md`, then [`../code-standards/Testing/Tests.md`](../code-standards/Testing/Tests.md) wherever the repo is silent. It also needs the project's test layout, so note where the tests live and what the runner is.
+For **Tests**, locate the test layout, runner and repo test rules (`TESTING.md`, testing section in `CONTRIBUTING.md`, etc.). Fill gaps with [`../code-standards/Testing/Tests.md`](../code-standards/Testing/Tests.md).
 
-**Read what tooling already enforces.** Unless the shared context already verifies the complete applicable list, open the project's lint, format and type-check config (`eslint.config.*`, `.eslintrc*`, `biome.json`, `.prettierrc*`, `tsconfig.json`, `ruff.toml`, `pyproject.toml`, or whatever the repo uses) and list the enabled rules. That list is what "tooling enforces" means for every sub-agent. When the repo has no such config, say so, and the sub-agents skip nothing on tooling's behalf.
-
-A breach of the catalog is a **hard violation** only where the project documents the same rule. Where it rests on the catalog alone it is a judgement call, like every baseline smell.
+**Read what tooling already enforces.** Unless the shared context already verifies the complete applicable list, open the project's lint, format and type-check config (`eslint.config.*`, `.eslintrc*`, `biome.json`, `.prettierrc*`, `tsconfig.json`, `ruff.toml`, `pyproject.toml`, or whatever the repo uses) and list the enabled rules. Only listed rules count as enforced. Report absent config; reviewers then skip nothing for tooling.
 
 ### 4. Spawn the reviewers
 
@@ -78,61 +69,41 @@ python3 "$SKILL_DIR/scripts/review_layout.py" "<fixed-point>"
 
 Use the same axis exclusions below in both layouts. Always run step 5 yourself, including source verification, project checks and probes under the same `--caller-tests` rules. Layout never changes the output format or adds text to headless results.
 
-Run reviewers on the model `better-code-review.reviewerModel` names, read from the settings folder as `../../foundations/setup/references/config.md` says. Its default, `''`, keeps the model this review runs on. They read and report, and step 5 checks every finding at its source, so a faster model does the job.
+Use `better-code-review.reviewerModel` per `../../foundations/setup/references/config.md` (`''` keeps the session model). From _Default mode_'s read, append the body of `.bosi-skills/better-code-review.md` (`## Guidance`, `## Learnings`, current folder then `$HOME`) verbatim under `Project rules:` to every reviewer prompt. Apply it through step 5. It overrides catalog and smells. No body means no rules.
 
-Read the body of `.bosi-skills/better-code-review.md`, its `## Guidance` and `## Learnings`, the current folder's file first, then `$HOME`'s; the read in _Default mode_ already printed it. Paste it word for word under a `Project rules:` line at the end of every sub-agent prompt below, and hold step 5 to it. A rule there beats the catalog and the smell baseline. No body means no rules.
+Give each reviewer the full diff command, commit list and applicable briefs. Limit each axis to **under 400 words**. For Standards and Tests, repo standards override catalog and smells. Repo-documented breaches are hard violations; catalog-only breaches and baseline smells are judgement calls. Cite file, rule and source (repo or catalog) for every violation. Skip findings covered by enabled tooling rules.
 
-**Standards sub-agent prompt** — include:
+**Standards sub-agent prompt** — include step 3's enabled rules and standards sources, absolute paths to applicable `code-standards` files and `./references/smells.md`. Only the Standards reviewer (including compact) reads and applies the baseline; don't paste it. Verify cited smells against their entries in step 5.
 
-- The full diff command and commit list.
-- The enabled rules from the tooling config in step 3.
-- The list of standards-source files you found in step 3, the absolute paths of the `code-standards` files that apply to what the diff touches, and the absolute path to `./references/smells.md`. Have only the reviewer handling Standards (including the compact reviewer) read and apply that baseline. Do not paste it into prompts. At step 5, verify any cited smell against its entry.
-- The brief: "Report — per file/hunk where relevant — (a) every place the diff violates a standard: cite the standard (file + the rule) and say whether it came from the repo or from the `code-standards` catalog you were given; and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls — a breach of a standard the repo documents is hard, a breach of the catalog alone is a judgement call, baseline smells are always judgement calls, and a standard documented in the repo overrides both. Skip anything on the enabled-rules list. Under 400 words."
+> Report every violation by file/hunk as applicable. Distinguish hard violations from judgement calls. Name each smell and quote its hunk.
 
-**Spec sub-agent prompt** — include:
+**Spec sub-agent prompt** — include the spec path or fetched contents.
 
-- The diff command and commit list.
-- The path or fetched contents of the spec.
-- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
+> Quote the spec line for each missing or partial requirement, unrequested behaviour (scope creep), or apparently implemented but incorrect requirement.
 
-**Tests sub-agent prompt** — include:
+**Tests sub-agent prompt** — include step 3's enabled rules, test standards, layout, runner and absolute path to `../code-standards/Testing/Tests.md`.
 
-- The diff command and commit list.
-- The enabled rules from the tooling config in step 3.
-- The test-standards files you found in step 3 and the absolute path of `../code-standards/Testing/Tests.md`, plus where the tests live and what the runner is.
-- The brief: "Report two things. (a) Every place a test file in the diff breaks a test standard: cite the standard (file + the rule), say whether it came from the repo or from the catalog, and quote the hunk. A breach of a standard the repo documents is hard; a breach of the catalog alone is a judgement call. (b) Every behaviour the diff adds or changes in source code that no test in the diff or the existing suite would catch breaking: name the behaviour, give its `file:line`, and mark it missing test. Read the existing tests before you call a test missing. Skip anything on the enabled-rules list. Under 400 words."
+> Cite and classify every test violation in the diff and quote the hunk. Read existing tests before marking any `missing test`. For every new or changed source behaviour neither the diff nor existing suite would catch breaking, give the behaviour, `file:line` and `missing test` label.
 
 If the spec is missing, skip the Spec axis and note this in the final report. If the diff touches no test file and changes no behaviour, such as a docs-only change, skip the Tests axis and report "no tests to review".
 
 ### 5. Aggregate
 
-Hold the reports under a `Spec`, a `Standards` and a `Tests` heading, verbatim or lightly cleaned. Do **not** merge or rerank findings — the three axes are deliberately separate (see _Why three axes_).
+Keep `Spec`, `Standards` and `Tests` reports separate, verbatim or lightly cleaned. Summarize counts per axis in one line. Never merge, rerank, pick a winner or repeat worst findings (see _Why three axes_).
 
-Add a one-line summary: total findings per axis. Don't pick a single winner across axes — that's the reranking the separation exists to prevent. The severity ordering on the page carries the rest; the page has no worst-per-axis section, because a summary of a page that already sorts worst-first only repeats its own first card.
+Before output, verify personally. Open every cited line, grep quoted standards in their files and read code behind every criterion marked met. Fix citations or cut unverified claims. Per [`../../foundations/epistemic-action/SKILL.md`](../../foundations/epistemic-action/SKILL.md), only runs and source reads count. Tag each finding with its strongest evidence: `ran` over `read` over `no`.
 
-Before the aggregate becomes a file, verify it yourself: open every file at the line a finding cites, grep every quoted standard in its own file, and read the code behind every acceptance criterion marked met. A finding you have not read at its source is a claim, not a finding — cut it or fix the citation before it reaches the page.
-
-Reading is the floor, not the ceiling. Verify by the rule in [`../../foundations/epistemic-action/SKILL.md`](../../foundations/epistemic-action/SKILL.md): only a run or a read of the source counts as evidence, and a run outranks a read. Tag every finding with the strongest evidence behind it: `ran`, `read`, or `no`.
-
-- **Run the project's checks.** Run the project's own test, lint and type-check commands at the reviewed commit, scoped to the change the way the project scopes them. A failure the diff caused is a finding on its axis. A pass settles the claims it covers. A command you could not run goes to `Not verified`, with the reason.
-- **Probe every `missing test` finding and every tautological test.** Add a throwaway worktree at the reviewed commit, `git worktree add --detach <scratch>/probe HEAD`, where `<scratch>` is a directory outside the repo: the session scratchpad, or `$(mktemp -d)`. If the tests cannot run there, say for want of installed dependencies, the probe goes to `Not verified` with the reason. For each finding, break the line it names (invert the condition, return a wrong value), run the tests that cover it, read the result, and restore the line before the next probe. Tests that stay green on broken code prove the finding: tag it `ran`. Tests that go red mean a test does catch it: cut the finding. When the probes are done, `git worktree remove --force <scratch>/probe`. Never probe in the user's working tree. A `--caller-tests` run skips these probes, as _Caller tests_ says.
-- **Record the conditions.** Note the commit SHA and branch every run and probe used. The page footer and the headless `Reviewed:` line carry them, so a reader can tell what a finding does not cover.
+- **Project checks.** At the reviewed commit run project tests, lint and type-check with project scoping for this change. Report diff-caused failures on the relevant axis. Passes settle covered claims. Record unrun commands and reasons in `Not verified`.
+- **Probe every `missing test` and tautological test** unless `--caller-tests` applies (see _Caller tests_). Never probe in the user's tree. At the reviewed commit use `git worktree add --detach <scratch>/probe HEAD` outside the repo (`<scratch>`: session scratchpad or `$(mktemp -d)`). Per finding break the named line (invert a condition or return a wrong value), run covering tests, inspect results and restore before the next probe. Green proves the finding (`ran`); red disproves it (cut). If tests can't run there, record the reason under `Not verified`. Finish with `git worktree remove --force <scratch>/probe`.
+- **Conditions.** Record each run and probe's SHA and branch in the page footer and headless `Reviewed:` line.
 
 ### 6. Render the HTML report
 
-If the user asked for visualization or verbose, run this section. If not, ignore and print the result on the conversation instead, unless the mode is `page` (see _Default mode_). A headless run never runs it; see _Headless_.
-
-Then read and follow `./references/page.md`, which holds this step and step 7.
+Skip in _Headless_. For `page`, visualization or verbose requests, read and follow `./references/page.md` for steps 6 and 7. Otherwise print in conversation.
 
 ## Default mode
 
-When the request names no output, the settings folder decides. Resolve
-`better-code-review.defaultMode` as `../../foundations/setup/references/config.md`
-says, without opening that file, current folder first, then `$HOME`: `conversation` prints the result in the
-conversation, `page` runs steps 6 and 7, `headless` runs as _Headless_ below.
-The default is `conversation`. A request that asks for a page, for verbose, or
-for headless, or a caller that names a mode, wins over the file. A Slack link
-or `--slack` runs _Slack_ below, whatever the file says.
+Slack links or `--slack` select _Slack_. Explicit request or caller mode overrides settings. Otherwise resolve `better-code-review.defaultMode` per `../../foundations/setup/references/config.md` without opening it: current folder, then `$HOME`, then `conversation` (chat). `page` runs steps 6 and 7; `headless` follows _Headless_.
 
 Look the key up with this command, from the repository under review:
 
@@ -140,27 +111,15 @@ Look the key up with this command, from the repository under review:
 cat .bosi-skills/better-code-review.md ~/.bosi-skills/better-code-review.md 2>/dev/null
 ```
 
-Take the `defaultMode:` line from the first file that has one. Do not read
-the files with `head` or `sed -n 1,40p`: those stop at a fixed line, and the
-key or the guidance can sit below it. `cat` cannot be cut off that way.
+Take the first `defaultMode:` line. Never truncate with `head` or `sed -n 1,40p`; guidance or settings may follow.
 
 ## Headless
 
-For a caller with nobody to answer questions: another skill, a sub-agent, an
-agent on a canvas. Start it with `--headless`, say "headless", or set
-`better-code-review.defaultMode` to `headless`; then read and follow
-`./references/headless.md`. It never asks and prints no HTML.
+For `--headless`, "headless" or `better-code-review.defaultMode` set to `headless`, read and follow `./references/headless.md`. Never ask or print HTML.
 
 ## Caller tests
 
-For a caller that writes a failing test for every `missing test` finding before
-it fixes one, as `code` does. Start it with `--caller-tests`, alongside any
-mode. Step 5 skips the probes for `missing test` findings and tautological
-tests: the caller's failing test is the proof, and probing first does the same
-work twice. Tag those findings `read`, with `Verified: read — caller proves
-with a failing test`. Everything else in step 5 still runs: the project's
-checks, the read of every finding at its source, and every other `ran` tag.
-Run alone, without the flag, the review probes as step 5 says.
+Use `--caller-tests` with any mode only when the caller (e.g. `code`) writes a failing test for each `missing test` before fixing it. Skip only step 5's missing and tautological test probes. Tag those findings `read` with `Verified: read — caller proves with a failing test`. Keep project checks, source verification and all other `ran` tags. Without the flag, probe normally.
 
 ## Slack
 
@@ -171,10 +130,4 @@ decides there whether a PR's fresh clone installs its dependencies.
 
 ## Why three axes
 
-A change can pass one axis and fail another:
-
-- Code that follows every standard but implements the wrong thing → **Standards pass, Spec fail.**
-- Code that does exactly what the issue asked but breaks the project's conventions → **Spec pass, Standards fail.**
-- Code that does what the issue asked and follows every standard, with tests that could not fail if it broke → **Spec and Standards pass, Tests fail.**
-
-Reporting them separately stops one axis from masking another.
+Correct implementation, compliance and regression coverage can fail independently. Separate reports keep a pass on one axis from masking failures on another.

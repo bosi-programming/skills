@@ -10,15 +10,13 @@ the running screen, which `better-code-review` cannot do: that review reads
 `../code-standards/Frontend/Accessibility.md` against the diff only.
 
 It runs as an ordinary sub-agent stage under `assembly-line`, and also runs
-alone. When a driver hands project rules, paste them word for word under a
-`Project rules:` line at the end of the prompt. Prefix each log line `relay:`
+alone. Append any project rules from the driver verbatim under `Project rules:`. Prefix each log line `relay:`
 under `recipe-relay`, `line:` under `assembly-line`, `unattended:` in a
 headless run, and `a11y-check:` when run alone.
 
 ## Input
 
-The path to a work card, the markdown file that carries a task from one stage
-to the next, shaped `../../factory/feature-recipe/references/recipe-card-template.md`.
+Path to a work card matching `../../factory/feature-recipe/references/recipe-card-template.md`.
 Its `task` names the ticket. Its `## Solution` names the changed screens as
 routes, and any dialog or single-page route change among them.
 
@@ -26,7 +24,7 @@ With no card, stop and write nothing.
 
 ## Output
 
-The same card, with this stage's parts written:
+Update the same card:
 
 - `## Accessibility` — the first line is `Verdict: <pass|fail|inconclusive>`;
   `inconclusive` adds a `Reason: <text>` line; then one line naming the
@@ -121,11 +119,11 @@ Log the verdict to `## Decisions`, update `lastTouched`, and end with the verdic
 
 ## Headless
 
-In a headless run (`../../factory/feature-recipe/references/headless.md`, which the driver already loaded):
+The driver already loaded `../../factory/feature-recipe/references/headless.md`:
 
-- Nothing in it waits on a person.
+- Never wait for input.
 - Prefix each log line `unattended:`.
-- It never edits code, merges, force-pushes or deletes work written on purpose.
+- Never edit code, merge, force-push or delete intentional work.
 
 ### Ending a run
 
@@ -139,10 +137,8 @@ This applies to a person's headless run of this skill, not under
 
 ## Stage rules
 
-A `Stage rules:` line in your prompt means a driver already read them: follow
-those and read nothing more. Run alone, run
-`cat .bosi-skills/a11y-check.md ~/.bosi-skills/a11y-check.md 2>/dev/null` before step one
-and follow its body, `## Guidance` and `## Learnings`, as
-`../../foundations/setup/references/config.md` says. They beat this skill's
-defaults, never its stop conditions. Paste them under a `Stage rules:` line at
-the end of every sub-agent prompt you write.
+Follow the prompt's `Stage rules:` without rereading. Otherwise, before step one,
+run `cat .bosi-skills/a11y-check.md ~/.bosi-skills/a11y-check.md 2>/dev/null`
+and apply `## Guidance` and `## Learnings` per `../../foundations/setup/references/config.md`.
+These rules override defaults, not stop conditions. Append them under `Stage rules:`
+to every sub-agent prompt.

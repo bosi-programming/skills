@@ -12,22 +12,18 @@ ignores the rest, with the reason on the card. It never opens, edits or
 comments on a ticket.
 
 It runs as a stage on the `feature` and `bug` lines under `assembly-line`,
-between `code-docs` and `merge`, and also runs alone. When a driver hands
-project rules, paste them word for word under a `Project rules:` line at the
-end of the prompt. Prefix each log line `relay:` under `recipe-relay`, `line:`
+between `code-docs` and `merge`, and also runs alone. Append any project rules from the driver verbatim under `Project rules:`. Prefix each log line `relay:` under `recipe-relay`, `line:`
 under `assembly-line`, `unattended:` in a headless run, and `follow-ups:` when
 run alone.
 
 ## Input
 
-The path to a work card, the markdown file that carries a task from one stage
-to the next, shaped `../feature-recipe/references/recipe-card-template.md`.
-Its `task` names the run ticket and its `prUrl` the open PR. The stage reads
-the card's `## Open Questions`, `## Quality Gate Results` and `## Decisions`.
+Path to a work card matching `../feature-recipe/references/recipe-card-template.md`.
+Its `task` names the run ticket and its `prUrl` the open PR. Read `## Open Questions`, `## Quality Gate Results` and `## Decisions`.
 
 ## Output
 
-The same card, with this stage's parts written:
+Update the same card:
 
 - `## Follow-ups` — one line per open item: the commit that fixed it, or why
   it was ignored.
@@ -123,7 +119,7 @@ Log `<prefix> follow-ups — <f> fixed, <n> ignored` to `## Decisions`, update
 
 ## Headless
 
-In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
+The driver already loaded `../feature-recipe/references/headless.md`:
 
 - Prefix each log line `unattended:`.
 - The stage asks nothing: section 2's fix-or-ignore call is taken, and its
@@ -136,10 +132,8 @@ In a headless run (`../feature-recipe/references/headless.md`, which the driver 
 
 ## Stage rules
 
-A `Stage rules:` line in your prompt means a driver already read them: follow
-those and read nothing more. Run alone, run
-`cat .bosi-skills/follow-ups.md ~/.bosi-skills/follow-ups.md 2>/dev/null` before step one
-and follow its body, `## Guidance` and `## Learnings`, as
-`../../foundations/setup/references/config.md` says. They beat this skill's
-defaults, never its stop conditions. Paste them under a `Stage rules:` line at
-the end of every sub-agent prompt you write.
+Follow the prompt's `Stage rules:` without rereading. Otherwise, before step one,
+run `cat .bosi-skills/follow-ups.md ~/.bosi-skills/follow-ups.md 2>/dev/null`
+and apply `## Guidance` and `## Learnings` per `../../foundations/setup/references/config.md`.
+These rules override defaults, not stop conditions. Append them under `Stage rules:`
+to every sub-agent prompt.

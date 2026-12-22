@@ -5,44 +5,40 @@ description: "Run one or more tickets’ saved assembly lines from comments or f
 
 # Assembly Line
 
-Runs a ticket's line, the ordered stages its line comment names, without changing any stage's files. This session orchestrates; each stage runs in a sub-agent that takes every checkpoint's own recommendation, so this chat gets one line per stage.
+Orchestrate the ticket's ordered stages here without editing stage files. Workers take checkpoint recommendations. Report one line per stage.
 
 ## Input
 
-One or more ticket ids, and optionally `--auto` or `--no-auto`. Several tickets run one after another, in the order given: read and follow `./references/queue.md`. A parent with sub-issues is the work of `open-restaurant`.
+One or more ticket ids, optionally `--auto` (default) or `--no-auto`. For multiple tickets, follow `./references/queue.md` in input order. Parents with sub-issues belong to `open-restaurant`; under it the caller's flag wins.
 
-With neither flag, auto gates are on; under `open-restaurant` the caller's flag wins. Log `line: auto gates on|off` to `## Decisions` once at the start; a resume reads the mode from there.
+Log `line: auto gates on|off` to `## Decisions` once at start; resume with the logged mode.
 
 ## Settings
 
 Read the keys below as `../../foundations/setup/references/config.md` says: look them up with `cat .bosi-skills/assembly-line.md ~/.bosi-skills/assembly-line.md 2>/dev/null`, the current folder first, then `$HOME`, then the default.
 
-- `assembly-line.codingModel` (`''`): model for the test writers, the code writers and the fix agent.
-- `assembly-line.routineModel` (`''`): model for `prepare-pr`, `code-docs` and the review sub-agent.
-- `assembly-line.uiReviewerModel` (`''`): model for the UI reviewer.
-- `assembly-line.defaultModel` (`''`): model for every other stage sub-agent, and for a together group none of whose stages has its own key.
-- `assembly-line.startState` (`In Progress`): tracker state the ticket moves to when the line takes it. Empty skips the move.
-- `assembly-line.reviewState` (`In Review`): tracker state once the PR is open. Empty skips the move.
-- `assembly-line.doneState` (`Done`): tracker state once `merge` merges. Empty skips the move.
-- `assembly-line.runLog` (`~/.bosi-skills/runs.jsonl`): the file the run log goes to.
-- `assembly-line.lineFile` (`{cardsDir}/{ticket}.line.json`): the local line file. `{cardsDir}` stands for `feature-recipe.cardsDir` and `{ticket}` for the ticket id; the path is relative to the project root.
-- `assembly-line.lineDestination` (`ticket`): where `plan-assembly-line` saves a line, `ticket` or `file`. This skill reads both places whatever it holds.
-- `assembly-line.delivery` (`pr`): `pr` runs `prepare-pr` and `merge` as stages; `main` runs them in this session, as _Straight to main_ says.
-- `feature-recipe.cardsDir` (`./recipes`): the folder the line board reads cards from; look it up with `cat .bosi-skills/feature-recipe.md ~/.bosi-skills/feature-recipe.md 2>/dev/null`.
+Empty models keep this session's model. Empty tracker states skip the move.
 
-An empty model keeps the model this session runs on.
+- `assembly-line.codingModel` (`''`): test and code writers, fix agent.
+- `assembly-line.routineModel` (`''`): `prepare-pr`, `code-docs`, review sub-agent.
+- `assembly-line.uiReviewerModel` (`''`): UI reviewer.
+- `assembly-line.defaultModel` (`''`): other stage agents, including together groups without dedicated keys.
+- `assembly-line.startState` (`In Progress`): on taking the ticket.
+- `assembly-line.reviewState` (`In Review`): on PR opening.
+- `assembly-line.doneState` (`Done`): after `merge` merges.
+- `assembly-line.runLog` (`~/.bosi-skills/runs.jsonl`): run log.
+- `assembly-line.lineFile` (`{cardsDir}/{ticket}.line.json`): relative to project root. Substitute `feature-recipe.cardsDir` for `{cardsDir}` and ticket id for `{ticket}`.
+- `assembly-line.lineDestination` (`ticket`): `plan-assembly-line` saves to `ticket` or `file`; always check both.
+- `assembly-line.delivery` (`pr`): `pr` runs `prepare-pr` and `merge` as stages; `main` runs both here per _Straight to main_.
+- `feature-recipe.cardsDir` (`./recipes`): line board cards. Use `cat .bosi-skills/feature-recipe.md ~/.bosi-skills/feature-recipe.md 2>/dev/null`.
 
 Project rules are the body of `.bosi-skills/assembly-line.md` (`## Guidance`, `## Learnings`), else of `.bosi-skills/recipe-relay.md`. Paste them word for word under a `Project rules:` line at the end of every sub-agent prompt, before any `Stage rules:`. They beat a stage's default, never a stop condition in section 6.
 
 ## 1. Read the line
 
-Read the line before any card exists: the line file at `assembly-line.lineFile` (`{cardsDir}` and `{ticket}` filled in), else the ticket's latest line comment, the one whose json block has `"format"` `assembly-line/1`. The file wins when both exist. `./references/line-format.md` says what a line holds.
+Before creating a card, read `assembly-line.lineFile` (expand `{cardsDir}` and `{ticket}`), falling back to the latest ticket comment with JSON `"format"` `assembly-line/1`. See `./references/line-format.md`.
 
-Stop and write nothing, naming `plan-assembly-line`, when:
-
-- there is no line comment and no line file;
-- the line's `ticket` names another ticket;
-- the line holds `{"group": "sub-issues"}`, which is `open-restaurant`'s work (a `from` line is checked after validation, below).
+Stop without writing and point to `plan-assembly-line` for a missing line, mismatched `ticket` or `{"group": "sub-issues"}` (`open-restaurant` only; check `from` after expansion).
 
 Write the line's JSON to `{scratch}/line.json` and validate it before any stage runs. `$SKILL_DIR` is this skill's folder.
 
@@ -58,11 +54,17 @@ Set `kind` once from the ticket body: `## Bug report` is `Bug`; `## Why this sha
 
 Follow `../feature-recipe/phases/phase-0-start.md` in this session only until it has a card, as an interactive invocation: take the task from what the user said, don't write `runMode`, ignore its routing. Log the line comment's link, or the line file's path, to `## Decisions` as `line:`.
 
-Then take the ticket in the tracker it came from, before any stage runs: move it to `assembly-line.startState` unless that is empty or the ticket already sits in that state or a later one, and assign it to the person running the line (`me` in Linear) when it has no assignee. Leave a ticket assigned to someone else as it is. Log `line: started <state>, assigned <person>` to `## Decisions`, naming each part skipped and why. A failed move or assign is logged the same way, and the run goes on. A resume skips this step when a `line: started` line exists.
+Before the first stage, take the ticket in its source tracker. Skip on resume if `line: started` exists:
+
+- Move the task to `assembly-line.startState` unless empty or already there or later.
+- Assign the runner (`me` in Linear) only if unassigned.
+- Log `line: started <state>, assigned <person>` to `## Decisions`, including skips or failures and reasons. Continue on failure.
 
 ## 3. Run each stage
 
-For this ticket run, reserve a fresh private directory outside all checkouts under scratch. Pass `Repo context: <absolute dir>` to `plan-code`, `test`, `code`, `refactor` and `review-fix`, including grouped stages, parallel writers and reruns. Include this instruction once per worker, replacing the script path with the absolute path of `../../quality/code-standards/scripts/repo_context.py`: “From each affected package root, run `python3 <script> <dir>` once before discovery and after config edits. Use `facts` as hints and `verified` for shared conventions, never as check results or commands to execute blindly. Discover gaps normally.” Start fresh for another ticket or session.
+Use a fresh private scratch directory outside checkouts per ticket and session. Pass `Repo context: <absolute dir>` to `plan-code`, `test`, `code`, `refactor` and `review-fix` (groups, parallel writers and reruns included). Instruct each worker once, substituting the absolute path of `../../quality/code-standards/scripts/repo_context.py`:
+
+> From each affected package root run `python3 <script> <dir>` before discovery and after config edits. Use `facts` as hints and `verified` as shared conventions, never as check results or commands to run blindly. Discover gaps normally.
 
 A step is one top-level item of the line: a stage name, a stage object (its `with` keys go into the prompt), a parallel group or a together group. Run steps one at a time.
 
@@ -70,7 +72,7 @@ Before spawning for `refactor`, `follow-ups`, `code-docs` or `merge`, even in a 
 
 Otherwise each stage runs in its own `general-purpose` sub-agent with the _Stage prompt_ below. `judge`, `ui-review`, `security-review` and `review-fix` run in this session instead, since they spawn their own sub-agents; hand each their own `Stage rules:` to paste into every sub-agent prompt they write.
 
-Models: `assembly-line.codingModel` for writers and the fix agent; `assembly-line.routineModel` for `prepare-pr` and `code-docs`; `assembly-line.defaultModel` for every other stage sub-agent. Hand `codingModel` and `routineModel` to `review-fix` in place of the `recipe-relay` keys, and `assembly-line.uiReviewerModel` to `ui-review`. A together group runs on the first non-empty of `codingModel` (when it holds `code` or `test`), `defaultModel` (when it holds a stage with no key of its own), then `routineModel`.
+Use the models in Settings. Give `review-fix` `assembly-line.codingModel` and `assembly-line.routineModel` instead of `recipe-relay` keys; give `ui-review` `assembly-line.uiReviewerModel`. For together groups use the first nonempty: `codingModel` if including `code` or `test`, `defaultModel` if any stage lacks a dedicated key, then `routineModel`.
 
 **One review per delivery.** When the remaining expanded line schedules `prepare-pr` followed by `review-fix` for this change, add `Review owner: review-fix` to every finishing `code` prompt, including sequential `small-fix`, together groups and parallel fix-and-taste. Skip `code`'s section 5 only; keep all scoped checks and signals. Tell `prepare-pr` to skip its own review step and skip its section 5 because the driver handles CI after review. Without that scheduled review, keep `code`'s review and `prepare-pr`'s own review and CI; do not use the checks-only shortcut.
 
@@ -78,19 +80,30 @@ Models: `assembly-line.codingModel` for writers and the fix agent; `assembly-lin
 
 A `{"parallel": ["test", "code"]}` group follows _Cooking in parallel_. Any other parallel group starts every branch at once and ends when all end.
 
-A `{"together": [...]}` group runs its stages in order in one sub-agent, so the system prompt and settings load once. Send the shared _Stage prompt_, `Auto gates: on` when enabled, and `Project rules:` once. Under each `Stage <n>: <stage>` give just its `with` keys, overrides, `Stage rules:` and `Next stage:` (the last points outside the group). Apply each stage's rules only there. Load its skill only when reached, after preflight; keep `runNext` on that member. Tell it to run each stage to its closing section before starting the next, to stop at the first stage that ends on a failing verdict, `needs-input`, `blocked` or `gate`, and to end its reply with one `Verdict <stage>: <verdict>` line per stage it ran. The driver then treats each stage's verdict as if that stage had run alone: section 4 for a failing verdict, _Gates_ for a gate. A resume or go-back starts at the named member, not the beginning of the group. Never replay a completed PR or review request to resume a gate. When `assembly-line.delivery` is `main`, a grouped `prepare-pr` or `merge` runs only in this session, only after its predecessors succeeded, as _Straight to main_ says.
+For `{"together": [...]}`, run stages sequentially in one worker. Keep these dispatch rules:
+
+- Send _Stage prompt_, `Auto gates: on` if enabled, and `Project rules:` once. Under each `Stage <n>: <stage>` give only its `with` keys, overrides, `Stage rules:` and `Next stage:` (last points outside the group). Scope rules to that member.
+- Load each skill only when reached, after any applicable preflight. Keep `runNext` there. Finish its closing section before advancing. Stop on the first failing verdict, `needs-input`, `blocked` or `gate`.
+- End with one `Verdict <stage>: <verdict>` per stage run. Handle each separately (section 4 for failures, _Gates_ for gates).
+- Resume or go back at the named member. Never replay completed PRs or review requests to resume a gate.
+- With `assembly-line.delivery` set to `main`, run grouped `prepare-pr` or `merge` only here after predecessors succeed, per _Straight to main_.
 
 Never start planning after `not-reproduced`, open a PR after a failed `a11y-check`, or advance to `merge` after a failed `review-request`. Grouping changes neither `reproduce`'s read-only attempt nor the driver's exclusive authority to merge.
 
 ### Stage prompt
 
-> Load and execute the stage's `SKILL.md` against the recipe card at `{card path}`, with the stage's `with` keys, if the line gives any. Follow its own `## Headless` section for every checkpoint it names, taking the recommendation it states, and log it to `## Decisions` prefixed `line:` (a person is running this, just not being asked). Never write a `line: step` or a `line: return` line to `## Decisions`: the driver writes them, once per step, after the stage returns.
-> When auto gates are on, add the line `Auto gates: on` as its own line at the end of this prompt, before `Project rules:`. With it, a gate stage takes its own recommendation as its `## Auto gates` section says. Without it the stage never approves for a person.
-> When a step follows this one, add the line `Next stage: <stage>` as its own line at the end of this prompt, after `Auto gates: on` and before `Project rules:`, naming the next step's stage (a parallel group's stages joined by `, `; a together group's first stage). `code-docs` reads it to leave `status` and `runStatus` to the stage that ends the line. The last step gets no such line.
-> Never read the whole card. Read the frontmatter and only the sections the stage reads or writes with `python3 "$SKILL_DIR/scripts/card.py" read {card path} "<section>" ...`, and write each section with `card.py write`, `card.py append` (for `## Decisions`) or `card.py set` (frontmatter), in place of any whole-card `Write` the stage's file asks for. The driver writes this skill's folder, as an absolute path, in place of `$SKILL_DIR` here. Each `## Decisions` line is one sentence under 200 characters; the detail goes in the section the stage owns. A finding goes in one section only: the review stage's own section keeps the verdict and the findings that fail it; the rest go to `## Quality Gate Results` alone.
-> Do not read `../feature-recipe/references/headless.md`: this prompt holds what you need from it. Stop and return control once the stage's closing section is written. Do not set `runMode` on the card. Never merge, delete work written on purpose, force-push, rewrite history, run an irreversible migration, or change credentials or production. At one of those, or at a question with no reasonable default, stop: write an entry to `## Open Questions` with an id, the question, the options and your recommendation; set `runStatus` to `needs-input` for a one-way door or `blocked` when something external must change; set `runQuestion` to the id; leave `runNext`, `phase` and `phasesCompleted` alone; and log the stop to `## Decisions`. Return at most 100 words on what got decided, and end the reply with `Verdict:` and the stage's verdict. The rest stays on the card.
+> Run the stage's `SKILL.md` on `{card path}` with any `with` keys. Take each `## Headless` checkpoint recommendation and log it to `## Decisions` as `line:`. Never write a `line: step` or a `line: return` line; the driver does that.
+>
+> Never read the whole card. Read frontmatter and only sections you use or update via `python3 "$SKILL_DIR/scripts/card.py" read {card path} "<section>" ...`. Replace whole-card `Write` with `card.py write` per section, `card.py append` for `## Decisions` and `card.py set` for frontmatter. Keep each decision to one sentence under 200 characters; details belong in the stage's section. Record each finding once: verdict and failing findings in the review stage's section, others only in `## Quality Gate Results`.
+>
+> Don't read `../feature-recipe/references/headless.md` or set `runMode`. Return after writing the stage's closing section. Never merge, delete intentional work, force-push, rewrite history, run irreversible migrations or change credentials or production. For these or questions without reasonable defaults, stop. Record id, question, options and recommendation in `## Open Questions`. Set `runStatus` to `needs-input` for one-way doors or `blocked` for external dependencies, `runQuestion` to the id. Preserve `runNext`, `phase` and `phasesCompleted`. Log the stop to `## Decisions`. Return at most 100 words on decisions, ending with `Verdict:` and the stage verdict. Keep details on the card.
 
-Before each stage, read `.bosi-skills/<stage>.md` with `cat .bosi-skills/<stage>.md ~/.bosi-skills/<stage>.md 2>/dev/null` and paste its body word for word under a `Stage rules:` line at the end of the prompt, after `Project rules:`. In _Cooking in parallel_, the test writer gets `test`'s rules; the code writer and the fix agent get `code`'s. A stage rule beats the stage's default, never a stop condition in section 6; a project rule beats a stage rule.
+Replace `$SKILL_DIR` with this skill's absolute folder. Append separate lines in order:
+
+1. Include `Auto gates: on` only when enabled. Tell the worker to take the recommendation per `## Auto gates` with that line, never to approve for a person without it.
+2. `Next stage: <stage>` unless last: name the next stage (parallel names joined by `, `; first member for together). This leaves `status` and `runStatus` for the final stage when running `code-docs`.
+3. `Project rules:` per Settings.
+4. `Stage rules:` after `Project rules:`. Before each stage read `.bosi-skills/<stage>.md` via `cat .bosi-skills/<stage>.md ~/.bosi-skills/<stage>.md 2>/dev/null` and paste the body verbatim. In _Cooking in parallel_ give the test writer `test` rules and the code writer and fix agent `code` rules. Priority: section 6 stops, project rules, stage rules, defaults.
 
 ### Cooking in parallel
 
@@ -133,11 +146,16 @@ For a verdict matching the stage's `return` in `./references/catalog.json`, stop
 
 ## 5. Move to the next stage
 
-When a step returns, log `line: step <n>/<total> <stage> <verdict>` to `## Decisions`, keep `runNext` on the stage in flight so Phase 0 can resume it, and start the next step without waiting, whatever the stage's file recommends. Post the user one line per stage: what it produced and what starts next.
+Keep `runNext` on the active stage for Phase 0. This session is the only writer of `line: step` and `line: return` lines. Append one `line: step` line per step to `## Decisions` after it returns (including reruns), never again on stop reports: `line: step <n>/<total> <stage> <verdict>`.
 
-This session is the only writer of `line: step` and `line: return` lines: one `line: step` line per step run, go-back reruns included, after it returns, and not again when a stop is reported.
+Before advancing, write the current line to `{scratch}/line.json` (preserve `from` as is). In one Bash call per step append the run log below, then apply signals (`run-log.py ...; apply-signals.py ...`): `python3 "$SKILL_DIR/scripts/apply-signals.py" <card> {scratch}/line.json --done <steps run> --quiet`. Set `--done` to the number of steps run. Add `--auto-gates` when enabled to avoid redundant human gates.
 
-After each step, apply the signals the stages raised: write the line in use to `{scratch}/line.json` (a `from` line as it is) and run `python3 "$SKILL_DIR/scripts/apply-signals.py" <card> {scratch}/line.json --done <steps run> --quiet`, with `--done` the number of steps run, adding `--auto-gates` when auto gates are on, so a signal never adds a human gate that auto gates would only approve. Run it in the same Bash call as the run log append below (`run-log.py ...; apply-signals.py ...`), one call per step. `$SKILL_DIR/scripts/apply-signals.py` applies the rows of `./references/signals.json` that match the card's `## Signals` to the steps not yet run. A row is the approval: ask no approval. With `--quiet`, `{"changed":false}` keeps the current line. Read any rejections or warnings even then; absent lists are empty. For each `"applied"` entry, post a line comment on the ticket (a `## Assembly line` heading, one sentence naming the signal, the stage that raised it, its evidence and the stage added or removed, then the changed line's JSON in `stages` form), log a `line: signal` entry, `line: signal <signal> <raisedBy> -> <change> <stage> (<comment link>)`, to `## Decisions`, and run the rest from the report's `"line"`. A line from the line file gets the file rewritten in `stages` form instead of a comment, and its path in place of the link. For each `"rejected"` entry, log `line: signal <signal> <raisedBy> rejected: <stage> <rule>` per error and keep the line. A resume reads the line file when it exists, else the latest line comment.
+`$SKILL_DIR/scripts/apply-signals.py` matches `## Signals` against `./references/signals.json` for pending steps only. Matching rows authorize changes; ask no approval. With `--quiet`, `{"changed":false}` keeps the line. Always read warnings and rejections; missing lists are empty.
+
+- Per `"applied"` entry post a ticket comment: `## Assembly line`, one sentence naming signal, raising stage, evidence and stage added/removed, then changed JSON in `stages` form. For file lines rewrite the file in `stages` form instead. Log each `line: signal` to `## Decisions`: `line: signal <signal> <raisedBy> -> <change> <stage> (<comment link>)` (file path instead of link if applicable). Continue from the report's `"line"`.
+- Per `"rejected"` entry log `line: signal <signal> <raisedBy> rejected: <stage> <rule>` per error and keep the line.
+
+Tell the user in one line per stage what it produced and what starts next. Advance immediately regardless of stage menu. On resume use the file if present, else latest line comment.
 
 ### Run log
 
@@ -147,7 +165,14 @@ Note `startedAt` and `endedAt` around each stage with `date -u +%Y-%m-%dT%H:%M:%
 python3 "$SKILL_DIR/scripts/run-log.py" append --log <assembly-line.runLog> --ticket <id> --kind <kind> --line <from> --stage <stage> --started-at <iso> --ended-at <iso> --verdict <verdict> --loops <n> --tokens <n> --changed-by <signal> --quiet
 ```
 
-Keep `--quiet`: a successful append prints nothing; errors still print. Leave out a flag whose value is `null` or the default. `--log` is `assembly-line.runLog`; `--kind` is section 1's `kind`; `--line` is the line's `from` name, `null` for a `stages` line; `--loops` (`loops`) counts this stage's earlier runs; `--tokens` (`tokens`) is the sub-agent's harness total, left out for `judge`, `ui-review`, `security-review` and `review-fix`, which run in this session; a together group appends one line per stage it ran, all with the group's start and end times, and puts the group's harness total on its last stage's line only; `--changed-by` (`changedBy`) names the `"applied"` add signal for that stage; `--verdict` is the stage's `Verdict:`, or its `runStatus` when it stops without one. A failed append is logged as `line: run-log failed <stage>: <error>`, and the run goes on.
+Keep `--quiet` (errors only). Omit `null` and default values:
+
+- `--log`: `assembly-line.runLog`; `--kind`: section 1's `kind`; `--line`: `from` name or `null` for `stages`.
+- `--loops` (`loops`): previous runs of this stage. `--changed-by` (`changedBy`): `"applied"` add signal for it.
+- `--tokens` (`tokens`): worker harness total; omit for in-session `judge`, `ui-review`, `security-review` and `review-fix`. Together: log each stage run with group times; put total only on the last stage.
+- `--verdict`: `Verdict:` or, if stopped without one, `runStatus`.
+
+On failure log `line: run-log failed <stage>: <error>` and continue.
 
 ### Line board
 
@@ -173,4 +198,4 @@ After section 7, read `## Decisions` from after the last `line: learnings checke
 
 A learning is a rule that would have prevented one. Write each to `## Learnings` of the `.bosi-skills/` file of the skill it changes, as `## Writing a learning` in `../../foundations/setup/references/config.md` says, log `line: learning <file> <rule>` and name it in the report. Then log `line: learnings checked`, even when nothing was written. In a queue, run this per ticket.
 
-End the report with one line, **Next for the factory**: the one learning or skill fix from this run that would have saved the most, or `none` when the run found nothing. One item, not a plan.
+End with one **Next for the factory** line: the learning or skill fix that would have saved most this run, or `none`.

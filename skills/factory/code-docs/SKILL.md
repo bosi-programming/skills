@@ -9,24 +9,21 @@ The last stage. This one ends the run when no stage follows it, not with a
 session-break menu but with a plain close. When the prompt holds a
 `Next stage:` line, a stage follows and this one leaves the run open.
 
-`feature-recipe` and `recipe-relay` run this stage through this skill, and it
-also runs alone.
+Run alone or via `feature-recipe` or `recipe-relay`.
 
 ## Input
 
-The path to a work card, the markdown file that carries a task from one stage
-to the next. Its shape is `../feature-recipe/references/recipe-card-template.md`.
-The stage reads the card's `## Problem`, `## Solution` and `## PR`.
+Path to a work card matching `../feature-recipe/references/recipe-card-template.md`.
+Read `## Problem`, `## Solution` and `## PR`.
 
-With no card, load, read completely and execute
-`../feature-recipe/phases/phase-0-start.md`. It finds the card for the task or
-makes one, then routes back here. A card with neither `prepare-pr` nor
+Without a card, read and run `../feature-recipe/phases/phase-0-start.md` in full
+to find or create it and return here. A card with neither `prepare-pr` nor
 `plating` in `phasesCompleted` has no PR yet: Phase 0 routes it to the stage it
 still needs.
 
 ## Output
 
-The same work card, with this stage's parts written:
+Update the same work card:
 
 - The docs, where section 1 settled, when the change is worth documenting.
 - `## Decisions` — a final line for the stage.
@@ -91,7 +88,7 @@ there's no next stage to route to.
 
 ## Headless
 
-In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
+The driver already loaded `../feature-recipe/references/headless.md`:
 
 - Set `runNext: code-docs` as you start.
 - Section 1's question is taken, not asked: take the recommendation and log it
@@ -121,10 +118,8 @@ Otherwise this stage ends the run and writes the record:
 
 ## Stage rules
 
-A `Stage rules:` line in your prompt means a driver already read them: follow
-those and read nothing more. Run alone, run
-`cat .bosi-skills/code-docs.md ~/.bosi-skills/code-docs.md 2>/dev/null` before step one
-and follow its body, `## Guidance` and `## Learnings`, as
-`../../foundations/setup/references/config.md` says. They beat this skill's
-defaults, never its stop conditions. Paste them under a `Stage rules:` line at
-the end of every sub-agent prompt you write.
+Follow the prompt's `Stage rules:` without rereading. Otherwise, before step one,
+run `cat .bosi-skills/code-docs.md ~/.bosi-skills/code-docs.md 2>/dev/null`
+and apply `## Guidance` and `## Learnings` per `../../foundations/setup/references/config.md`.
+These rules override defaults, not stop conditions. Append them under `Stage rules:`
+to every sub-agent prompt.

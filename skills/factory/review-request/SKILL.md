@@ -6,18 +6,16 @@ description: "Request human review of open PRs. Check CI, notify the review chan
 # review-request
 
 The review request step for a parent and its sub-issues, or one ticket, run once
-the PRs are ready for review. It is a stage on a line, a parent's line included, which `open-restaurant` runs through `assembly-line`, and it also runs alone. Prefix each log line
+the PRs are ready for review. Run alone or on a line, including parent lines via `open-restaurant` and `assembly-line`. Prefix each log line
 `restaurant:` under `open-restaurant`, `unattended:` in a headless run,
 `review-request:` when run alone.
 
 ## Input
 
-The path to a card. A work card is the markdown file that carries a task from
-one stage to the next; its shape is
-`../feature-recipe/references/recipe-card-template.md`, and its `task` names the
+Provide a card path. Work card format:
+`../feature-recipe/references/recipe-card-template.md`. Its `task` names the
 parent, or the one ticket. The sub-issues and each one's PR come from the
-session's tracker tool, and one ticket's PR is the card's `prUrl`. A service
-card is the one `../open-restaurant/SKILL.md` opens; its `parent` names the
+session's tracker tool, and one ticket's PR is the card's `prUrl`. Service card (`../open-restaurant/SKILL.md`): `parent` names the
 parent and `## Sub-issues` gives each row's `PR`. `<parent>` is the identifier
 as the card writes it; with one ticket it is the ticket.
 
@@ -27,7 +25,7 @@ With no card, neither `task` nor `parent`, or no open PR at all (no PR in
 
 ## Output
 
-The same card, with this stage's parts written:
+Update the same card:
 
 - `## Review Request` — the verdict, each PR with its check state, the message
   link, any unmapped team and the skip reason; made when missing.
@@ -90,9 +88,9 @@ Log the verdict to `## Decisions`, update `lastTouched`, and end `requested` or
 
 ## Headless
 
-In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
+The driver already loaded `../feature-recipe/references/headless.md`:
 
-- Prefix each log line `unattended:`. Nothing in it waits on a person.
+- Prefix each log line `unattended:`. Never wait for input.
 - It never merges, never edits a PR's code, never marks a PR ready or draft,
   and never moves a tracker state.
 
@@ -104,10 +102,8 @@ is not a stop.
 
 ## Stage rules
 
-A `Stage rules:` line in your prompt means a driver already read them: follow
-those and read nothing more. Run alone, run
-`cat .bosi-skills/review-request.md ~/.bosi-skills/review-request.md 2>/dev/null` before step one
-and follow its body, `## Guidance` and `## Learnings`, as
-`../../foundations/setup/references/config.md` says. They beat this skill's
-defaults, never its stop conditions. Paste them under a `Stage rules:` line at
-the end of every sub-agent prompt you write.
+Follow the prompt's `Stage rules:` without rereading. Otherwise, before step one,
+run `cat .bosi-skills/review-request.md ~/.bosi-skills/review-request.md 2>/dev/null`
+and apply `## Guidance` and `## Learnings` per `../../foundations/setup/references/config.md`.
+These rules override defaults, not stop conditions. Append them under `Stage rules:`
+to every sub-agent prompt.

@@ -38,11 +38,8 @@ current folder first, then `$HOME`, then the default:
 ## Rules
 
 - Write files only under {REVIEWS_DIR}, plus {BRAG_FILE} entries the user approved.
-- Never put API keys, tokens or passwords in the review; write `[REDACTED]`.
-  Numbers about security, such as leak or token counts, are fine.
-- Never repeat a secret's raw value anywhere in your reply either, not even in
-  a warning to rotate it. Refer to it without quoting it ("the credential in
-  that chat message").
+- Redact API keys, tokens and passwords as `[REDACTED]`. Never echo a secret,
+  even in rotation warnings. Security counts (leaks, tokens) are fine.
 - Research is read-only: no destructive git or `gh` commands.
 - A source the session has no tool for keeps its header in the review with
   "no access this run".
@@ -76,10 +73,9 @@ current folder first, then `$HOME`, then the default:
 python3 "$SKILL_DIR/scripts/github_week.py" --start {START} --end {END} --login {LOGIN} --compact
 ```
 
-It checks real merge and review dates, because `gh search` misses merges and
-over-counts reviews, and prints JSON: `merged`, `createdMergedLater`,
-`closedUnmerged`, `reviews` and `errors`. Each entry in `errors` is a source
-that failed: say so in the review, never count around it.
+Use the JSON (`merged`, `createdMergedLater`, `closedUnmerged`, `reviews`)
+for actual merge and review dates, not `gh search`. Report each failure in
+`errors`; never count around failures.
 
 - Merged PRs are `merged`. One whose ticket closed later still counts (note
   it). Note each in `createdMergedLater` as "created in range, merged later",
@@ -98,17 +94,13 @@ that failed: say so in the review, never count around it.
 
 - Keep `{WORK_SESSIONS_DIR}/*.md` files whose `YYYY-MM-DD` prefix falls in
   [{START}, {END}]. Match both `YYYY-MM-DD-Name.md` and `YYYY-MM-DD - Name.md`.
-- Notes written by `work-summary` open with frontmatter: `theme`, `category`,
-  `signals`, `values` and `ticket`, as `../work-summary/SKILL.md` defines.
-  Feed `signals` and `category` into Step 3, sum `values` for the values
-  section, and match `ticket` against the tracker set. Older notes without
-  frontmatter: take the theme from the prose.
-- Per note: `{Theme}: {one-line description} — {CITE}`. The citation is
-  required.
-- **One bullet per note, exactly.** Never merge two notes or drop one as
-  minor. `{N} logged` must equal the number of bullets.
-- Any claim elsewhere in the review that came from a session note carries the
-  same citation. Mark a claim you cannot cite `(uncited)`.
+- Read `work-summary` frontmatter (`../work-summary/SKILL.md`): `theme`,
+  `category` and `signals` for synthesis, `values` for totals, `ticket` to
+  match tracker issues. Infer theme from prose for legacy notes.
+- Exactly one bullet per note: `{Theme}: {one-line description} — {CITE}`.
+  Never combine or drop notes. `{N} logged` must equal bullet count.
+- Repeat the citation on every claim drawn from a note elsewhere. Mark
+  uncitable claims `(uncited)`.
 
 ### Chat
 
@@ -143,20 +135,16 @@ Surface gaps and risks, not only wins.
 - `{N} tickets closed` — tracker issues completed in [{START}, {END}].
 - `{N} PRs merged` — the script's `merged`, not the raw `--merged-at` count.
 - `{N} work sessions` — the notes selected.
-- `{N} PR reviews, {M} with comments` — {N} is the filtered review set; {M} is
-  the part where the user wrote at least one in-range inline comment or a
-  non-empty review body. Never the candidates.
-- Notable ships: one `- Shipped {thing}` bullet for each skill, tool or
-  artifact shipped that no ticket or PR covers. Leave it out when there are
-  none.
-- `{N} work sessions per day` — sessions divided by **working days**, one
-  decimal. A working day is a day in [{START}, {END}] with a session note, a
-  PR merged or created, a tracker change, or a chat message from the user.
-  - Show the divisor and why days dropped: `3.0 work sessions per day (9 / 3
-    working days; 09-05..09-08 had none)`. Show it even when no day dropped.
-  - **Never divide by the seven calendar days**: 9 sessions over 3 working
-    days is 3.0, not 1.9.
-  - Say in Signal which days were dropped and on what evidence.
+- `{N} PR reviews, {M} with comments` — filtered reviews, never candidates.
+  Count in {M} those with an in-range inline comment or nonempty review body
+  by the user.
+- Notable ships: one `- Shipped {thing}` per shipped skill, tool or artifact
+  not covered by tickets or PRs. Omit if none.
+- `{N} work sessions per day` — divide by **working days** only, never calendar
+  days. Count each in-range day with a note, PR merge or creation, tracker
+  change or user chat message. Use one decimal and always show the divisor,
+  even without exclusions: `3.0 work sessions per day (9 / 3 working days;
+  09-05..09-08 had none)`. Explain exclusions and give evidence in Signal.
 
 **The three reflection headers belong to the user:**
 
@@ -164,11 +152,9 @@ Surface gaps and risks, not only wins.
 - `### What broke the protocol?`
 - `### One adjustment for next week:`
 
-For each: if the user said it, write their words, tightening wording only.
-Otherwise leave the literal `{USER WILL FILL}`. Never derive one from the
-other two, the counts or the week's data, even when it looks obvious: a
-derived adjustment reads as the user's promise to themselves. Your own
-reading of the week goes in Signal and the values section.
+Use only the user's own words, lightly tightened, else literal `{USER WILL FILL}`.
+Never infer reflections from data or other answers. Put your interpretation
+in Signal and values.
 
 ## Step 5 — Draft the Weekly Update
 
@@ -187,16 +173,10 @@ file will see. Draft the first three from Steps 2 and 3, then choose Q4 evidence
   week's wins as a numbered list under the lead-in
   `A few things from this week I'm proud of:`.
 
-Voice, in this section only:
-
-- Prose sentences, not terse bullets.
-- No logical symbols, whatever `week-summary.logicSymbols` says.
-- No note citations: the reader cannot open them.
-- Ticket keys only with a plain gloss (`ABC-142, the duplicate-payment bug`),
-  or left out.
-- The secrets rule still applies.
-
-Echo the finished section in your reply as well as the file.
+For this section only, use prose sentences. Omit terse bullets, note citations
+and logical symbols regardless of `week-summary.logicSymbols`. Omit ticket keys or gloss them
+(`ABC-142, the duplicate-payment bug`). Keep secrets redacted.
+Echo the finished section in your reply.
 
 ### Q4: choose the evidence
 
@@ -206,40 +186,27 @@ If {BRAG_FILE} is set and exists, read `./references/q4-brag.md` to select in-ra
 
 - One numbered item per win, in file order for {BRAG_FILE}. First person, past tense, two
   to five short sentences.
-- Remove what only makes sense inside the user's files: file paths and line
-  references (`brag.md:8-11`), wiki links and session-note citations
-  (`[[...]]`, "Same session note"), evidence markers such as `[unbacked]` and
-  their notes, and remarks about the file itself ("this is the one just
-  added").
-- Keep PR numbers (`web#1271`), counts and names a reader can check. Turn
-  private names into plain words: "written to ADR-011 and ADR-012" becomes
-  "written to our two planning ADRs".
+- Strip file paths and line references (`brag.md:8-11`), wiki links (`[[...]]`),
+  session citations, evidence tags (`[unbacked]`) and their notes, and remarks
+  about the file itself.
+- Keep verifiable PR numbers (`web#1271`), counts and names. Translate private
+  names to plain terms ("our two planning ADRs").
 
 **Checking facts**
 
-- Recount every number of people or things against the week's sources. "Gave
-  each of four people an action item" is wrong when the chat shows four
-  action items with three other owners plus the user; write "gave each of
-  its four action items an owner ... I took one myself".
-- An entry the week's sources contradict goes in the Step 7 reply as a flag,
-  not into Q4.
-- If the user adds entries later, re-draft Q4 when they ask.
+- Recount people and things against sources. Four assignments need not mean
+  four other owners; account for any the user took.
+- Flag contradicted entries in Step 7 instead of including them in Q4.
+- Re-draft on request after later additions.
 
 ## Step 6 — Run the Weekly Update through {PROSE_SKILL}
 
-Skip this step when {PROSE_SKILL} is empty, when the session lists no skill by
-that name, or when all four answers came out `{USER WILL FILL}`. Otherwise it
-is required.
+Skip only for empty or unavailable {PROSE_SKILL}, or four `{USER WILL FILL}`
+answers. If skipped, enforce Step 5 voice yourself.
 
-**Invoke it with the Skill tool; do not apply it from memory.** Rewriting from
-remembered rules feels like editing and changes nothing. Look for
-`{plugin}:{PROSE_SKILL}` before the bare name.
-
-Pass only the drafted Q1, Q2 and Q3, and Q4 when it was drafted:
-not the other sections, the headers, any `{USER WILL FILL}`, or the user's
-words in the reflection headers.
-
-When skipped, hold the drafts to the Step 5 voice rules yourself.
+Otherwise invoke via Skill tool, never from memory. Try `{plugin}:{PROSE_SKILL}`
+before the bare name. Pass only drafted answers Q1–Q4, excluding headers,
+placeholders, reflections and other sections.
 
 ## Step 7 — Write the review file
 

@@ -14,8 +14,7 @@ when run alone.
 
 ## Input
 
-The path to a work card: the markdown file that carries a task from one stage
-to the next, shaped as
+Path to a work card shaped like
 `../../factory/feature-recipe/references/recipe-card-template.md`. Its `task` names the
 ticket that carries the design. Its `## Solution` names the changed surface.
 The screenshots are in `{scratch}/ui-review/`, captured by `code`'s fix and
@@ -27,7 +26,7 @@ reason, and no reviewer starts.
 
 ## Output
 
-The same card, with this stage's parts written:
+Update the same card:
 
 - `## UI Review` — the verdict and each critical and major finding with its
   design region and screenshot.
@@ -87,17 +86,15 @@ verdict.
 
 ## Headless
 
-In a headless run (`../../factory/feature-recipe/references/headless.md`, which the driver already loaded):
+The driver already loaded `../../factory/feature-recipe/references/headless.md`:
 
-- Nothing in it waits on a person.
+- Never wait for input.
 - Prefix each log line `unattended:`.
-- It never edits code, merges, force-pushes or deletes work written on purpose.
+- Never edit code, merge, force-push or delete intentional work.
 
 ### Ending a run
 
-This applies to a person's headless run of this skill, not under
-`recipe-relay`, whose section 4 stops a third `fail`. On a question with no
-reasonable default:
+Outside `recipe-relay` (which stops a third `fail` in section 4), on a question without a reasonable default:
 
 1. Write an entry to `## Open Questions`.
 2. Set `runStatus: needs-input` and `runQuestion` to its id.
@@ -106,10 +103,8 @@ reasonable default:
 
 ## Stage rules
 
-A `Stage rules:` line in your prompt means a driver already read them: follow
-those and read nothing more. Run alone, run
-`cat .bosi-skills/ui-review.md ~/.bosi-skills/ui-review.md 2>/dev/null` before step one
-and follow its body, `## Guidance` and `## Learnings`, as
-`../../foundations/setup/references/config.md` says. They beat this skill's
-defaults, never its stop conditions. Paste them under a `Stage rules:` line at
-the end of every sub-agent prompt you write.
+Follow the prompt's `Stage rules:` without rereading. Otherwise, before step one,
+run `cat .bosi-skills/ui-review.md ~/.bosi-skills/ui-review.md 2>/dev/null`
+and apply `## Guidance` and `## Learnings` per `../../foundations/setup/references/config.md`.
+These rules override defaults, not stop conditions. Append them under `Stage rules:`
+to every sub-agent prompt.

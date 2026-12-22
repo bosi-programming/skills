@@ -8,22 +8,19 @@ description: "Design a ticket’s solution before coding. Plan implementation, i
 Get everything ready before the code gets written: the design, the tests that
 prove it, and the names both test and code are written to.
 
-`feature-recipe` and `recipe-relay` run this stage through this skill, and it
-also runs alone.
+Run alone or via `feature-recipe` or `recipe-relay`.
 
 ## Input
 
-The path to a work card, the markdown file that carries a task from one stage
-to the next. Its shape is `../feature-recipe/references/recipe-card-template.md`.
+Path to a work card matching `../feature-recipe/references/recipe-card-template.md`.
 
-With no card, load, read completely and execute
-`../feature-recipe/phases/phase-0-start.md`. It finds the card for the task or
-makes one, then routes back here. A card with an empty `## Problem` has not
+Without a card, read and run `../feature-recipe/phases/phase-0-start.md` in full
+to find or create it and return here. A card with an empty `## Problem` has not
 been through `evaluate-ticket`: Phase 0 routes it there first.
 
 ## Output
 
-The same work card, with this stage's parts written:
+Update the same work card:
 
 - `## Solution` — the approach, with any config changes.
 - `## Implementation Plan` — the steps.
@@ -112,33 +109,26 @@ redo), `lastTouched`.
 
 > **Stage done. [N] New session (recommended) — resume the next stage fresh. [C] Continue here.**
 
-**N:** confirm the card is saved, tell the user to resume with the same
-trigger phrase in a new session. End the session.
+**N:** confirm the card is saved. Tell the user to repeat the trigger phrase
+in a new session, then end.
 
 **C:** load, read completely, and execute
 `../test/SKILL.md`.
 
 ## Headless
 
-In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
+The driver already loaded `../feature-recipe/references/headless.md`:
 
 - Set `runNext: plan-code` as you start.
-- Section 1's sections are drafted and written straight to the card without
-  waiting for approval — take the strongest design judgment, not a
-  placeholder, and log each as `unattended:` in `## Decisions`.
-- Section 2's cross-check question is answered by the run itself: fix any
-  gap it finds and log the fix, or log "no gap found."
-- Section 3's test cases are drafted and written to `## TDD Test Mapping`
-  without presenting them for approval; log the case count per acceptance
-  criterion to `## Decisions`.
-- Section 4's `## Interfaces` is written straight to the card; log it
-  `unattended:`.
-- Section 5 is unchanged — the frontmatter is updated either way.
-- Section 6 does not apply. This stage does not stop at its own boundary: it
-  loads, reads completely and executes
-  `../test/SKILL.md`, and the run continues
-  through `test`, `code`, `prepare-pr` and Documentation. A run stops at the
-  recipe's end or at a one-way door, never at a stage boundary.
+- Write directly to the card without approval. Log decisions in `## Decisions`.
+- Section 1: use your best design judgement, never placeholders. Log each as `unattended:`.
+- Section 2: cross-check yourself. Fix and log any gaps or log "no gap found."
+- Section 3: write `## TDD Test Mapping`; log case counts per acceptance criterion.
+- Section 4: write `## Interfaces`; log it `unattended:`.
+- Section 5: update frontmatter as usual.
+- Skip section 6. Read and run `../test/SKILL.md` in full.
+  Continue through `test`, `code`, `prepare-pr` and Documentation to recipe end
+  or a one-way door, never stopping between stages.
 
 ### Ending a run
 
@@ -149,16 +139,14 @@ section 4 to name its interfaces.
 
 1. Set `runStatus: blocked` (or `runStatus: needs-input` for the section 4
    stop) and `runQuestion` to the id of the entry you wrote in
-   `## Open Questions`. Leave `runNext` as `plan-code`: that is what a resume
-   re-runs.
+   `## Open Questions`.
+   Keep `runNext` at `plan-code` for resume.
 2. Log the stop to `## Decisions`.
 
 ## Stage rules
 
-A `Stage rules:` line in your prompt means a driver already read them: follow
-those and read nothing more. Run alone, run
-`cat .bosi-skills/plan-code.md ~/.bosi-skills/plan-code.md 2>/dev/null` before step one
-and follow its body, `## Guidance` and `## Learnings`, as
-`../../foundations/setup/references/config.md` says. They beat this skill's
-defaults, never its stop conditions. Paste them under a `Stage rules:` line at
-the end of every sub-agent prompt you write.
+Follow the prompt's `Stage rules:` without rereading. Otherwise, before step one,
+run `cat .bosi-skills/plan-code.md ~/.bosi-skills/plan-code.md 2>/dev/null`
+and apply `## Guidance` and `## Learnings` per `../../foundations/setup/references/config.md`.
+These rules override defaults, not stop conditions. Append them under `Stage rules:`
+to every sub-agent prompt.

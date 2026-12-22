@@ -6,17 +6,15 @@ description: "Verify acceptance criteria on integrated branches, capture evidenc
 # qa
 
 The QA and fix step for a parent and its sub-issues, or one ticket, run after
-`integrate`. It is a stage on a line, a parent's line included, which `open-restaurant` runs through `assembly-line`, and it also runs alone. Prefix each log line `restaurant:` under
+`integrate`. Run alone or on a line, including parent lines via `open-restaurant` and `assembly-line`. Prefix each log line `restaurant:` under
 `open-restaurant`, `unattended:` in a headless run, `qa:` when run alone.
 
 ## Input
 
-The path to a card. A work card is the markdown file that carries a task from
-one stage to the next; its shape is
-`../feature-recipe/references/recipe-card-template.md`, and its `task` names the
+Provide a card path. Work card format:
+`../feature-recipe/references/recipe-card-template.md`. Its `task` names the
 parent, or the one ticket. The sub-issues come from the session's tracker tool,
-and every checkout is the current folder's. A service card is the one
-`../open-restaurant/SKILL.md` opens; its `parent` names the parent,
+and every checkout is the current folder's. Service card (`../open-restaurant/SKILL.md`): `parent` names the parent,
 `## Sub-issues` gives each row's `repo` and `branch`, and `## Contract` holds
 the contract; each repo's checkout is `./<repo>/`. Either card must hold the
 `## Integration` section `../integrate/SKILL.md` writes, with `### QA scope`
@@ -31,7 +29,7 @@ nothing and log it.
 
 ## Output
 
-The same card, with this stage's parts written:
+Update the same card:
 
 - `## QA` — one `### Round <n>` per QA round: each criterion with its verdict
   and evidence path, the QA checks' result, the fixes with sha and owner; made
@@ -138,7 +136,7 @@ counted in scope.
 
 ## Auto gates
 
-The stage is on only when its prompt holds the line `Auto gates: on`. With no
+Enable only with the exact prompt line `Auto gates: on`. With no
 such line it is off, and section 6 stops at the human gate.
 
 When on, section 6's human gate takes the `qa1` recommendation instead of
@@ -153,9 +151,9 @@ or no `## Integration`, still stops the stage with `runStatus: blocked`.
 
 ## Headless
 
-In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
+The driver already loaded `../feature-recipe/references/headless.md`:
 
-- Prefix each log line `unattended:`. Nothing in it waits on a person.
+- Prefix each log line `unattended:`. Never wait for input.
 - A human gate is a stop with `runStatus: gate`, never answered on a person's
   behalf, except under _Auto gates_ above.
 - It never force-pushes, never pushes `integration/<parent>`, never merges.
@@ -167,10 +165,8 @@ At a human gate, make section 6's writes, leave `runNext`, `phase` and
 
 ## Stage rules
 
-A `Stage rules:` line in your prompt means a driver already read them: follow
-those and read nothing more. Run alone, run
-`cat .bosi-skills/qa.md ~/.bosi-skills/qa.md 2>/dev/null` before step one
-and follow its body, `## Guidance` and `## Learnings`, as
-`../../foundations/setup/references/config.md` says. They beat this skill's
-defaults, never its stop conditions. Paste them under a `Stage rules:` line at
-the end of every sub-agent prompt you write.
+Follow the prompt's `Stage rules:` without rereading. Otherwise, before step one,
+run `cat .bosi-skills/qa.md ~/.bosi-skills/qa.md 2>/dev/null`
+and apply `## Guidance` and `## Learnings` per `../../foundations/setup/references/config.md`.
+These rules override defaults, not stop conditions. Append them under `Stage rules:`
+to every sub-agent prompt.

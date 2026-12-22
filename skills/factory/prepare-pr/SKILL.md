@@ -5,35 +5,27 @@ description: "Prepare and open a PR for a completed work card. Choose delivery s
 
 # prepare-pr
 
-Get the change ready to hand off for review. This stage opens **at most one
-PR per run**, and by default never stacks PRs: it only starts the next after
-the previous one merges. A chunked delivery revisits this stage multiple
-times — once per chunk.
+Open **at most one PR per run**. Revisit per chunk after the previous PR
+merges. Never stack unless the driver specifies a base branch (e.g. for a
+blocked `open-restaurant` sub-issue); then stack on it and use it throughout.
 
-When a driver names a base branch for the PR, such as `open-restaurant` does
-for a sub-issue blocked by an unmerged one in the same repo, the PR targets
-that branch and stacks on it. The base branch below is then that branch.
-
-`feature-recipe` and `recipe-relay` run this stage through this skill, and it
-also runs alone.
+Run alone or via `feature-recipe` or `recipe-relay`.
 
 ## Input
 
-The path to a work card, the markdown file that carries a task from one stage
-to the next. Its shape is `../feature-recipe/references/recipe-card-template.md`.
+Path to a work card matching `../feature-recipe/references/recipe-card-template.md`.
 The stage reads the commits on the branch, and the card's `## Goal & measure`,
 `## Acceptance Criteria`, `## Testing Strategy`, `## Quality Gate Results` and
 `## PR Delivery Strategy`.
 
-With no card, load, read completely and execute
-`../feature-recipe/phases/phase-0-start.md`. It finds the card for the task or
-makes one, then routes back here. A card with neither `tasting` nor `code` in
+Without a card, read and run `../feature-recipe/phases/phase-0-start.md` in full
+to find or create it and return here. A card with neither `tasting` nor `code` in
 `phasesCompleted` has not passed the quality gate: Phase 0 routes it to the
 stage it still needs.
 
 ## Output
 
-The same work card, with this stage's parts written:
+Update the same work card:
 
 - `## PR Delivery Strategy` — one PR, or the chunks, each `pending`, `opened` or `merged`.
 - `## PR` — the PR link and delivery notes, one entry per chunk.
@@ -45,50 +37,33 @@ The same work card, with this stage's parts written:
 
 ## 1. Decide the PR delivery strategy
 
-Only runs the first time this stage is entered for this card (`## PR
-Delivery Strategy` is still empty) — otherwise skip to section 1a.
+If `## PR Delivery Strategy` is populated, skip to section 1a. Otherwise,
+measure the entire diff against base (files and lines changed):
 
-Measure the whole accumulated diff's size (files + lines changed) against
-the base branch. If it's within roughly 500 lines and 10 files, record that
-it's a single PR and move to section 2.
-
-Otherwise, propose split points from the diff, grouping into PR-sized
-chunks at or under that size, each with a single clear purpose, each
-independently reviewable. Present the chunks, get the user's confirmation or
-adjust and re-present, then write the confirmed chunks to
-`## PR Delivery Strategy`, every chunk starting `pending`.
-
-If splitting genuinely isn't feasible — an atomic migration, an indivisible
-refactor — ask the user to say why, record that justification in
-`## PR Delivery Strategy`, and proceed as a single PR anyway.
+- Within roughly 500 lines and 10 files, record a single PR and go to section 2.
+- Otherwise propose independently reviewable, single-purpose chunks within
+  those limits. Revise and re-present until confirmed. Record approved chunks
+  in `## PR Delivery Strategy`, each `pending`.
+- If indivisible (e.g. atomic migration), ask the user why, record their
+  justification there and proceed with one PR.
 
 ## 1a. Pick up the next chunk
 
-Only runs when `## PR Delivery Strategy` already lists chunks from a prior
-run of this stage.
-
-Find the most recent chunk marked `opened` and check whether its PR has
-merged. If it hasn't, say so and stop — there's nothing to do until it does.
-If it has, mark it `merged`, then move to section 2 scoped to the next
-`pending` chunk only — branched from the now-updated base branch, not
-stacked on the merged one.
+Only for chunks already in `## PR Delivery Strategy`: check the latest `opened` PR. If unmerged,
+report and stop. Otherwise mark it `merged` and proceed to section 2 for the
+next `pending` chunk only. Branch from updated base, not the merged branch.
 
 ## 2. Self-review the diff
 
-Read through the diff for the active chunk (or the whole diff, for an
-unsplit delivery) against the base branch: code quality and consistency with
-the codebase's own patterns, leftover debug code or TODOs, error handling,
-anything worth documenting inline. Fix small things now rather than carrying
-them into review.
+Review the active chunk (or unsplit diff) against base for quality, repo patterns,
+debug code, TODOs, error handling and inline documentation needs. Fix small issues now.
 
 ## 3. Draft the description
 
-Use the `pr-description` skill (Skill tool) if it's available in this session to generate a draft
-from the diff, the commits, and whatever the task came from, then round it
-out with the goal & measure, the acceptance criteria and the testing steps
-from the work card. Otherwise draft it manually from the work card: what
-changed and why, the goal & measure, the acceptance criteria it satisfies,
-how to test it, links back to wherever the task lives. Get the user's approval before opening anything.
+If available, run `pr-description` (Skill tool) on the diff, commits and task
+source. Add the card's goal & measure, acceptance criteria and testing steps.
+Otherwise draft from the card with those details, what changed and why, and
+source links. Get user approval before opening anything.
 
 ## 4. Open the PR
 
@@ -99,10 +74,8 @@ there. If this is a chunked delivery, mark the active chunk `opened` in
 
 ## 4a. Attach the screenshots
 
-Gather the screenshots of the change this run already has: the ones the
-user gave, the ones `code` took, or the ones in `recipe-relay`'s
-`{scratch}/ui-review/` when it ran the UI review. If there are no screenshots, skip this
-section; never take new ones here or stand in a mock for a real capture.
+Use only existing captures from the user, `code` or `recipe-relay`'s
+`{scratch}/ui-review/`. Skip if none; never take new ones or substitute mocks.
 
 Upload them with `gh pr edit`, one `--attach` per file, each with alt text
 saying which state it shows:
@@ -122,23 +95,17 @@ image shows.
 
 ## 5. Wait for CI
 
-This is a hard gate — the PR isn't ready for review until CI is green.
-Monitor the checks; if any fail, diagnose, propose a fix, apply it once
-approved, push, and re-monitor. Repeat until everything's green. Once it is,
-promote a draft PR to ready.
+If the driver specifies review next, skip this section and return once open:
+the driver waits for CI after review and fixes.
 
-When a driver's prompt says its review runs next, skip this section: the
-stage returns once the PR is open, so the review starts without waiting on
-CI. The driver waits for CI after its review, since the review's fixes push
-new commits that CI has to run on anyway.
+Otherwise green CI is mandatory for readiness. Monitor checks. On failure,
+diagnose, propose a fix, get approval, apply, push and repeat until green.
+Then promote a draft to ready.
 
 ## 6. Get it in front of reviewers
 
-Record the PR link wherever the task's source lives, if it has one, marking
-the task as in review. Then get the PR in front of the right reviewers
-however this team normally does that — if a tool already in this session
-handles that (an owners-based routing skill, a review-request command,
-whatever), use it; otherwise ask the user who should review it.
+Link the PR at the task source if any and mark the task in review. Route to
+reviewers per team practice using available session tools; otherwise ask the user who should review.
 
 ## 7. Close the stage
 
@@ -152,59 +119,45 @@ Update the frontmatter — `phase: 'prepare-pr'`, append `prepare-pr` to
 
 ## 8. Stage done
 
-If `## PR Delivery Strategy` still has a `pending` chunk, there's nothing
-further to do in this session — the next chunk can't open until this one
-merges. Tell the user that, and end here regardless of what they'd normally
-pick; resuming later (same trigger phrase, new session) will pick up the
-next chunk automatically via Phase 0.
-
-Otherwise, every chunk (or the single PR) is open — show the usual menu:
+If `## PR Delivery Strategy` has a `pending` chunk, explain that it must wait
+for this PR to merge and end without a menu. The same trigger phrase in a new
+session resumes the next chunk via Phase 0. Otherwise show:
 
 > **Stage done. [N] New session (recommended) — resume the next stage fresh. [C] Continue here.**
 
-**N:** confirm the card is saved, tell the user to resume with the same
-trigger phrase in a new session. End the session.
+**N:** confirm the card is saved. Tell the user to repeat the trigger phrase
+in a new session, then end.
 
 **C:** load, read completely, and execute `../code-docs/SKILL.md`.
 
 ## Headless
 
-In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded), a night run plates; it does not ship:
+The driver already loaded `../feature-recipe/references/headless.md`:
 
-- Set `runNext: prepare-pr` as you start.
-- Section 1's chunk split and section 3's PR description are taken, not asked:
-  take the recommendation and log it `unattended:`.
-- Section 4 opens the PR as a draft regardless of whether `code` deferred
-  anything to CI, and marks the chunk `opened` as usual.
-- Section 4a attaches the screenshots the run has without asking, and logs
-  `unattended:` with the files it attached, or that there were none.
-- Section 5 waits for CI and does not promote. Readiness is the morning's call,
-  not a recommendation's. A red CI takes the same diagnose-and-fix loop as
-  interactive; a fix that needs a person stops the run.
-- Section 6 records the PR link and the reviewers it needs on the card, and says
-  in `## PR` that the external update is pending. A night run usually has no
-  tracker or review tool at all, and that record is the whole of it.
-- Section 8 applies only to a chunked delivery whose next chunk cannot open
-  until this one merges. That is a stop — merging is not the run's to do.
-- Otherwise the run loads, reads completely and executes
-  `../code-docs/SKILL.md`.
+- Start with `runNext: prepare-pr`.
+- Sections 1 and 3: take recommended split and description without asking; log `unattended:`.
+- Section 4: always open a draft, even without `code` deferrals. Mark the chunk `opened`.
+- Section 4a: attach available screenshots without asking; log filenames or none as `unattended:`.
+- Section 5: wait for CI without promoting. Follow the same diagnose-and-fix
+  loop; stop if a fix needs a person.
+- Section 6: record link and required reviewers on the card only. Note pending
+  external update in `## PR`.
+- Section 8: stop only if another chunk must await merge. Never merge.
+  Otherwise read and run `../code-docs/SKILL.md` in full.
 
 ### Ending a run
 
-Only if this stage is where the run stops:
+Only on a stop here:
 
-1. Set `runStatus: needs-input` for a one-way door or `blocked` for something
-   external that has to change, and `runQuestion` to the id of the entry you
-   wrote in `## Open Questions`. Leave `runNext` as `prepare-pr`: that is what a
-   resume re-runs.
+1. Set `runStatus: needs-input` for a one-way door or `blocked` for an external
+   dependency. Set `runQuestion` to the new `## Open Questions` entry's id.
+   Keep `runNext` at `prepare-pr` for resume.
 2. Log the stop to `## Decisions`.
 
 ## Stage rules
 
-A `Stage rules:` line in your prompt means a driver already read them: follow
-those and read nothing more. Run alone, run
-`cat .bosi-skills/prepare-pr.md ~/.bosi-skills/prepare-pr.md 2>/dev/null` before step one
-and follow its body, `## Guidance` and `## Learnings`, as
-`../../foundations/setup/references/config.md` says. They beat this skill's
-defaults, never its stop conditions. Paste them under a `Stage rules:` line at
-the end of every sub-agent prompt you write.
+Follow the prompt's `Stage rules:` without rereading. Otherwise, before step one,
+run `cat .bosi-skills/prepare-pr.md ~/.bosi-skills/prepare-pr.md 2>/dev/null`
+and apply `## Guidance` and `## Learnings` per `../../foundations/setup/references/config.md`.
+These rules override defaults, not stop conditions. Append them under `Stage rules:`
+to every sub-agent prompt.

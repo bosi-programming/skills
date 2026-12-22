@@ -12,16 +12,15 @@ the end of each sub-agent prompt.
 
 ## Input
 
-The path to a work card, the markdown file that carries a task from one stage
-to the next. Its shape is `../../factory/feature-recipe/references/recipe-card-template.md`.
-The stage reads the card's `task` as the spec and its `prUrl` as the open PR.
+Path to a work card matching `../../factory/feature-recipe/references/recipe-card-template.md`.
+Read `task` as the spec and its `prUrl` as the open PR.
 
 With no card, no `prUrl`, or a PR that is not open, stop before the review,
 write nothing, and end `blocked`.
 
 ## Output
 
-The same work card, with this stage's parts written:
+Update the same work card:
 
 - `## Quality Gate Results` — each `judgement call` and `scope creep` finding.
 - `## Decisions` — each rejected finding, the review's `Reviewed:` line and
@@ -29,8 +28,7 @@ The same work card, with this stage's parts written:
 - `## Open Questions` — only when a headless run stops.
 - `lastTouched`.
 
-Fixes go to the open PR, which stays ready for review. The stage leaves `phase`
-and `phasesCompleted` as they are.
+Fixes go to the open PR, which stays ready for review. Keep `phase` and `phasesCompleted` unchanged.
 
 ## Settings
 
@@ -90,9 +88,9 @@ rejected, with the reason, and what the review left not verified. Update
 
 ## Headless
 
-In a headless run (`../../factory/feature-recipe/references/headless.md`, which the driver already loaded):
+The driver already loaded `../../factory/feature-recipe/references/headless.md`:
 
-- Nothing in it waits on a person.
+- Never wait for input.
 - Section 3's report goes to `## Decisions` as `unattended:` lines instead of
   chat.
 - It never merges, force-pushes or deletes work written on purpose.
@@ -113,10 +111,8 @@ default:
 
 ## Stage rules
 
-A `Stage rules:` line in your prompt means a driver already read them: follow
-those and read nothing more. Run alone, run
-`cat .bosi-skills/review-fix.md ~/.bosi-skills/review-fix.md 2>/dev/null` before step one
-and follow its body, `## Guidance` and `## Learnings`, as
-`../../foundations/setup/references/config.md` says. They beat this skill's
-defaults, never its stop conditions. Paste them under a `Stage rules:` line at
-the end of every sub-agent prompt you write.
+Follow the prompt's `Stage rules:` without rereading. Otherwise, before step one,
+run `cat .bosi-skills/review-fix.md ~/.bosi-skills/review-fix.md 2>/dev/null`
+and apply `## Guidance` and `## Learnings` per `../../foundations/setup/references/config.md`.
+These rules override defaults, not stop conditions. Append them under `Stage rules:`
+to every sub-agent prompt.

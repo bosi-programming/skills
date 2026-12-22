@@ -6,19 +6,17 @@ description: "Combine a parent ticket’s sub-issue branches locally in dependen
 # integrate
 
 The integration step for a parent and its sub-issues, run before QA.
-It is a stage on a line, a parent's line included, which `open-restaurant` runs through `assembly-line`, and it also runs alone. It never pushes `integration/<parent>`. Prefix each log line
+Run alone or on a line, including parent lines via `open-restaurant` and `assembly-line`. It never pushes `integration/<parent>`. Prefix each log line
 `restaurant:` under `open-restaurant`, `unattended:` in a headless run,
 `integrate:` when run alone.
 
 ## Input
 
-The path to a card. A work card is the markdown file that carries a task from
-one stage to the next; its shape is
-`../feature-recipe/references/recipe-card-template.md`, and its `task` names the
+Provide a card path. Work card format:
+`../feature-recipe/references/recipe-card-template.md`. Its `task` names the
 parent. The sub-issues, the branch name the tracker gives each, and the blocks
 relations come from the session's tracker tool, and every branch goes into the
-current folder's checkout. A service card is the one
-`../open-restaurant/SKILL.md` opens; its `parent` names the parent, and
+current folder's checkout. Service card (`../open-restaurant/SKILL.md`): `parent` names the parent, and
 `## Sub-issues` gives each row's `repo`, `branch`, `blocked by` and `card`; each
 repo's checkout is `./<repo>/`. A service card means parent mode, a work card
 means one-repo mode. `<parent>` is the parent identifier as the card writes it.
@@ -31,7 +29,7 @@ There is no verdict.
 
 ## Output
 
-The same card, with this stage's parts written:
+Update the same card:
 
 - `## Integration` — `### QA scope`: the criteria in scope, each with its
   issue; `### Branches`: per repo, the `integration/<parent>` head sha, each
@@ -46,7 +44,7 @@ The same card, with this stage's parts written:
 
 The stage also leaves a local `integration/<parent>` branch in each repo
 checkout, never pushed. The verdict is `integrated`, `no-scope` or `conflict`.
-The stage leaves `phase` and `phasesCompleted` as they are.
+Keep `phase` and `phasesCompleted` unchanged.
 
 ## Settings
 
@@ -101,9 +99,9 @@ to `## Decisions`, update `lastTouched`, and end `integrated`.
 
 ## Headless
 
-In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
+The driver already loaded `../feature-recipe/references/headless.md`:
 
-- Prefix each log line `unattended:`. Nothing in it waits on a person.
+- Prefix each log line `unattended:`. Never wait for input.
 - A conflict is never resolved on the branches' behalf.
 - `conflict` is a stop with `runStatus: needs-input`.
 - It never pushes, force-pushes or drops a commit.
@@ -119,10 +117,8 @@ On `conflict`:
 
 ## Stage rules
 
-A `Stage rules:` line in your prompt means a driver already read them: follow
-those and read nothing more. Run alone, run
-`cat .bosi-skills/integrate.md ~/.bosi-skills/integrate.md 2>/dev/null` before step one
-and follow its body, `## Guidance` and `## Learnings`, as
-`../../foundations/setup/references/config.md` says. They beat this skill's
-defaults, never its stop conditions. Paste them under a `Stage rules:` line at
-the end of every sub-agent prompt you write.
+Follow the prompt's `Stage rules:` without rereading. Otherwise, before step one,
+run `cat .bosi-skills/integrate.md ~/.bosi-skills/integrate.md 2>/dev/null`
+and apply `## Guidance` and `## Learnings` per `../../foundations/setup/references/config.md`.
+These rules override defaults, not stop conditions. Append them under `Stage rules:`
+to every sub-agent prompt.

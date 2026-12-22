@@ -16,8 +16,7 @@ each log line `relay:` under `recipe-relay`, `line:` under `assembly-line`,
 
 ## Input
 
-The path to a work card: the markdown file that carries a task from one stage
-to the next, shaped as
+Path to a work card shaped like
 `../../factory/feature-recipe/references/recipe-card-template.md`. Its `task` names the
 ticket. Its `## Solution` says what the change is meant to do. The diff runs
 from a fixed point to `HEAD`. The fixed point is the one the driver's project
@@ -27,7 +26,7 @@ With no card, stop and write nothing.
 
 ## Output
 
-The same card, with this stage's parts written:
+Update the same card:
 
 - `## Security Review` — the verdict and each critical and high finding, one
   line each: `- <severity> — <file>:<line> — <check id> — <what is wrong>`.
@@ -79,17 +78,15 @@ verdict.
 
 ## Headless
 
-In a headless run (`../../factory/feature-recipe/references/headless.md`, which the driver already loaded):
+The driver already loaded `../../factory/feature-recipe/references/headless.md`:
 
-- Nothing in it waits on a person.
+- Never wait for input.
 - Prefix each log line `unattended:`.
-- It never edits code, merges, force-pushes or deletes work written on purpose.
+- Never edit code, merge, force-push or delete intentional work.
 
 ### Ending a run
 
-This applies to a person's headless run of this skill, not under
-`recipe-relay`, whose section 4 stops a third `fail`. On a question with no
-reasonable default:
+Outside `recipe-relay` (which stops a third `fail` in section 4), on a question without a reasonable default:
 
 1. Write an entry to `## Open Questions`.
 2. Set `runStatus: needs-input` and `runQuestion` to its id.
@@ -98,10 +95,8 @@ reasonable default:
 
 ## Stage rules
 
-A `Stage rules:` line in your prompt means a driver already read them: follow
-those and read nothing more. Run alone, run
-`cat .bosi-skills/security-review.md ~/.bosi-skills/security-review.md 2>/dev/null` before step one
-and follow its body, `## Guidance` and `## Learnings`, as
-`../../foundations/setup/references/config.md` says. They beat this skill's
-defaults, never its stop conditions. Paste them under a `Stage rules:` line at
-the end of every sub-agent prompt you write.
+Follow the prompt's `Stage rules:` without rereading. Otherwise, before step one,
+run `cat .bosi-skills/security-review.md ~/.bosi-skills/security-review.md 2>/dev/null`
+and apply `## Guidance` and `## Learnings` per `../../foundations/setup/references/config.md`.
+These rules override defaults, not stop conditions. Append them under `Stage rules:`
+to every sub-agent prompt.

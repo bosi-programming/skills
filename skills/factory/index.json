@@ -48,7 +48,7 @@
         "scripts/test_validate_line.py",
         "scripts/validate-line.py"
       ],
-      "version": "68f06aa38d5f"
+      "version": "8c8a593b5bb2"
     },
     {
       "name": "code",
@@ -59,7 +59,7 @@
         "scripts/check-code.py",
         "stage.json"
       ],
-      "version": "d6e6ec72c0d6"
+      "version": "4559b0a0dbd0"
     },
     {
       "name": "code-docs",
@@ -71,7 +71,7 @@
         "scripts/check-code-docs.py",
         "stage.json"
       ],
-      "version": "930c6dee99eb"
+      "version": "645f38ba13ca"
     },
     {
       "name": "contract",
@@ -82,7 +82,7 @@
         "scripts/check-contract.py",
         "stage.json"
       ],
-      "version": "c97f19079bf0"
+      "version": "ac4aa738126f"
     },
     {
       "name": "design-gate",
@@ -95,7 +95,7 @@
         "scripts/test_check_design_gate.py",
         "stage.json"
       ],
-      "version": "716e34c0c661"
+      "version": "dbf342a379b8"
     },
     {
       "name": "evaluate-ticket",
@@ -108,7 +108,7 @@
         "scripts/check-evaluate-ticket.py",
         "stage.json"
       ],
-      "version": "e90ac935613f"
+      "version": "1ad95b8eded9"
     },
     {
       "name": "feature-recipe",
@@ -137,7 +137,7 @@
         "scripts/check-follow-ups.py",
         "stage.json"
       ],
-      "version": "de139537a1e7"
+      "version": "228ca08b6bfe"
     },
     {
       "name": "integrate",
@@ -148,7 +148,7 @@
         "scripts/check-integrate.py",
         "stage.json"
       ],
-      "version": "fccde7c7a980"
+      "version": "ed6c47e482ac"
     },
     {
       "name": "judge",
@@ -160,7 +160,7 @@
         "scripts/check-judge.py",
         "stage.json"
       ],
-      "version": "0d6b72b434b1"
+      "version": "29ba1c52951d"
     },
     {
       "name": "merge",
@@ -174,7 +174,7 @@
         "scripts/test_pr_facts.py",
         "stage.json"
       ],
-      "version": "7b4e892c15df"
+      "version": "15592599aff0"
     },
     {
       "name": "open-restaurant",
@@ -187,7 +187,7 @@
         "references/sub-issues.md",
         "scripts/check-open-restaurant.py"
       ],
-      "version": "e79ff63f2413"
+      "version": "7966a4815687"
     },
     {
       "name": "plan-code",
@@ -200,7 +200,7 @@
         "scripts/check-plan-code.py",
         "stage.json"
       ],
-      "version": "7967e91ee38b"
+      "version": "7cdb3bca449e"
     },
     {
       "name": "prepare-pr",
@@ -212,7 +212,7 @@
         "scripts/check-prepare-pr.py",
         "stage.json"
       ],
-      "version": "30c93e6b64ad"
+      "version": "a502edafbd7b"
     },
     {
       "name": "proof",
@@ -223,7 +223,7 @@
         "scripts/check-proof.py",
         "stage.json"
       ],
-      "version": "d5516cd7152c"
+      "version": "cf932c20d8b8"
     },
     {
       "name": "qa",
@@ -235,7 +235,7 @@
         "scripts/check-qa.py",
         "stage.json"
       ],
-      "version": "aa2f9c960cc4"
+      "version": "7b83d995ecb0"
     },
     {
       "name": "recipe-relay",
@@ -254,7 +254,7 @@
         "scripts/check-split-cooking.py",
         "scripts/check-ui-review.py"
       ],
-      "version": "08d571893499"
+      "version": "3642684d12d1"
     },
     {
       "name": "refactor",
@@ -265,7 +265,7 @@
         "scripts/check-refactor.py",
         "stage.json"
       ],
-      "version": "59a5c32949f2"
+      "version": "783ca9f83c09"
     },
     {
       "name": "reproduce",
@@ -276,7 +276,7 @@
         "scripts/check-reproduce.py",
         "stage.json"
       ],
-      "version": "927b876210cb"
+      "version": "98e35e29ffbc"
     },
     {
       "name": "research",
@@ -288,7 +288,7 @@
         "scripts/check-research.py",
         "stage.json"
       ],
-      "version": "75bbfe63d4df"
+      "version": "3172e052dc66"
     },
     {
       "name": "review-request",
@@ -300,7 +300,7 @@
         "scripts/check-review-request.py",
         "stage.json"
       ],
-      "version": "aedf3d1020d7"
+      "version": "c2b577a8362a"
     },
     {
       "name": "ship-pr",
@@ -323,7 +323,7 @@
         "scripts/check-test.py",
         "stage.json"
       ],
-      "version": "c8166758dad7"
+      "version": "c9e626ede3ae"
     }
   ]
 }

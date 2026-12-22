@@ -7,21 +7,18 @@ description: "Clarify a ticket’s problem, goal, success measure and acceptance
 
 Understand the task and the code it lands on before anything gets designed.
 
-`feature-recipe` and `recipe-relay` run this stage through this skill, and it
-also runs alone.
+Run alone or via `feature-recipe` or `recipe-relay`.
 
 ## Input
 
-The path to a work card, the markdown file that carries a task from one stage
-to the next. Its shape is `../feature-recipe/references/recipe-card-template.md`.
+Path to a work card matching `../feature-recipe/references/recipe-card-template.md`.
 
-With no card, load, read completely and execute
-`../feature-recipe/phases/phase-0-start.md`. It finds the card for the task or
-makes one, then routes back here.
+Without a card, read and run `../feature-recipe/phases/phase-0-start.md` in full
+to find or create it and return here.
 
 ## Output
 
-The same work card, with this stage's parts written:
+Update the same work card:
 
 - `## Problem` — problem statement, acceptance criteria, edge cases,
   dependencies.
@@ -122,30 +119,21 @@ trigger phrase in a new session — Phase 0 will pick up here. End the session.
 
 ## Headless
 
-In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
+The driver already loaded `../feature-recipe/references/headless.md`:
 
-- Set `runNext: evaluate-ticket` as you start, so a run that dies here can be
-  picked up from the card.
-- Section 2's grill-or-skip call is the same: Complex or Undefined means
-  grill, unsure means grill. A skip logs
-  `unattended: grill-me skipped — <reason>` to `## Decisions`.
-- When the call is to grill, the grilling still builds the design tree, but
-  takes the recommended answer at each frontier question instead of asking
-  and waiting — there's nobody to answer. Log the settled tree to
-  `## Decisions` prefixed `unattended:`, one line per dimension rather than
-  one per question.
-- Sections 1 and 3 are unchanged: load the task,
-  write `## Problem` and `## Goal & measure` from the task and the tree's
-  settled answers, record back to the tracker if one is available.
-- A Goal & measure bullet no source supports is not a reason to stop: leave
-  it out and log `unattended: goal & measure gap — <what is missing>` to
-  `## Decisions`, so the reviewer sees it in the PR.
-- Section 4 does not apply. This stage does not stop at its own boundary: it
-  loads, reads completely and executes
-  `../plan-code/SKILL.md`, and the run continues
-  through `plan-code` and on into `test`, `code`, `prepare-pr` and
-  Documentation. A run stops at the recipe's end or at a one-way door, never
-  at a phase boundary.
+- Start with `runNext: evaluate-ticket` for recovery.
+- Section 2: grill for Complex, Undefined or uncertain tasks. Log skips to
+  `## Decisions` as `unattended: grill-me skipped — <reason>`.
+- When grilling, build the design tree using the recommended answer at each
+  frontier without asking. Log settled answers to `## Decisions` as
+  `unattended:`, one line per dimension, not per question.
+- Keep sections 1 and 3: load the task, write `## Problem` and `## Goal & measure`
+  from it and the settled tree, and update the tracker if available.
+- Omit unsupported Goal & measure bullets without stopping. Log each to
+  `## Decisions` as `unattended: goal & measure gap — <what is missing>`.
+- Skip section 4. Read and run `../plan-code/SKILL.md` in full. Continue through
+  `plan-code`, `test`, `code`, `prepare-pr` and Documentation to recipe end or
+  a one-way door, never stopping between phases.
 
 ### Ending a run
 
@@ -154,16 +142,14 @@ reasonable default, such as conflicting requirements in the source ticket
 or a fact no tool in this session can find:
 
 1. Set `runStatus: blocked` and `runQuestion` to the id of the entry you
-   wrote in `## Open Questions`. Leave `runNext` as `evaluate-ticket`: that
-   is what a resume re-runs.
+   wrote in `## Open Questions`.
+   Keep `runNext` at `evaluate-ticket` for resume.
 2. Log the stop to `## Decisions`.
 
 ## Stage rules
 
-A `Stage rules:` line in your prompt means a driver already read them: follow
-those and read nothing more. Run alone, run
-`cat .bosi-skills/evaluate-ticket.md ~/.bosi-skills/evaluate-ticket.md 2>/dev/null` before step one
-and follow its body, `## Guidance` and `## Learnings`, as
-`../../foundations/setup/references/config.md` says. They beat this skill's
-defaults, never its stop conditions. Paste them under a `Stage rules:` line at
-the end of every sub-agent prompt you write.
+Follow the prompt's `Stage rules:` without rereading. Otherwise, before step one,
+run `cat .bosi-skills/evaluate-ticket.md ~/.bosi-skills/evaluate-ticket.md 2>/dev/null`
+and apply `## Guidance` and `## Learnings` per `../../foundations/setup/references/config.md`.
+These rules override defaults, not stop conditions. Append them under `Stage rules:`
+to every sub-agent prompt.

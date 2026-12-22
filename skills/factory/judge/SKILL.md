@@ -5,18 +5,16 @@ description: "Check ticket readiness before work starts. Flag gaps, unstated req
 
 # judge
 
-The readiness gate, run before anything is designed. It is a stage on a line, a parent's line included, which `open-restaurant` runs through `assembly-line`, and it also runs alone. A hard gate: gaps stop the
+The readiness gate, run before anything is designed. Run alone or on a line, including parent lines via `open-restaurant` and `assembly-line`. A hard gate: gaps stop the
 run; they are never answered on the issue's behalf. Prefix each log line
 `restaurant:` under `open-restaurant`, `unattended:` in a headless run,
 `judge:` when run alone.
 
 ## Input
 
-The path to a card. A work card is the markdown file that carries a task from
-one stage to the next; its shape is
-`../feature-recipe/references/recipe-card-template.md`, and its `task` names one
-ticket. A service card is the one `../open-restaurant/SKILL.md` opens; its
-`parent` names a parent issue. Read the issue, its comments and every sub-issue
+Provide a card path. Work card format:
+`../feature-recipe/references/recipe-card-template.md`. Its `task` names one
+ticket. Service card (`../open-restaurant/SKILL.md`): `parent` names a parent issue. Read the issue, its comments and every sub-issue
 through the session's tracker tool.
 
 Parent mode when the card is a service card or the issue has sub-issues:
@@ -28,7 +26,7 @@ stop, write nothing else, and end `not-ready` with `runStatus: blocked`.
 
 ## Output
 
-The same card, with this stage's parts written:
+Update the same card:
 
 - `## Decisions` — the verdict line.
 - `## Open Questions` — on `not-ready`, one `g<n>` entry per gap.
@@ -37,8 +35,7 @@ The same card, with this stage's parts written:
 - `lastTouched`.
 
 The tracker gets the comment and issue of sections 3 and 4. The verdict is
-`ready` or `not-ready`. The stage leaves `phase` and `phasesCompleted` as they
-are.
+`ready` or `not-ready`. Keep `phase` and `phasesCompleted` unchanged.
 
 ## Settings
 
@@ -88,9 +85,9 @@ update `lastTouched`, and end `ready`. The line goes on.
 
 ## Headless
 
-In a headless run (`../feature-recipe/references/headless.md`, which the driver already loaded):
+The driver already loaded `../feature-recipe/references/headless.md`:
 
-- Prefix each log line `unattended:`. Nothing in it waits on a person.
+- Prefix each log line `unattended:`. Never wait for input.
 - Gaps are never answered on the issue's behalf.
 - A gap is not a one-way door but a stop.
 
@@ -105,10 +102,8 @@ On `not-ready`:
 
 ## Stage rules
 
-A `Stage rules:` line in your prompt means a driver already read them: follow
-those and read nothing more. Run alone, run
-`cat .bosi-skills/judge.md ~/.bosi-skills/judge.md 2>/dev/null` before step one
-and follow its body, `## Guidance` and `## Learnings`, as
-`../../foundations/setup/references/config.md` says. They beat this skill's
-defaults, never its stop conditions. Paste them under a `Stage rules:` line at
-the end of every sub-agent prompt you write.
+Follow the prompt's `Stage rules:` without rereading. Otherwise, before step one,
+run `cat .bosi-skills/judge.md ~/.bosi-skills/judge.md 2>/dev/null`
+and apply `## Guidance` and `## Learnings` per `../../foundations/setup/references/config.md`.
+These rules override defaults, not stop conditions. Append them under `Stage rules:`
+to every sub-agent prompt.

@@ -5,10 +5,8 @@ description: "Draw editable PlantUML diagrams from code or descriptions: class, 
 
 # UML
 
-The LLM decides what to draw; a script turns it into a page. You write one
-PlantUML source per diagram and a manifest, `uml.json`. The script renders
-them, themes them and serves the page. The LLM never writes HTML: the page comes
-only from the script.
+Write one PlantUML source per diagram and a manifest, `uml.json`. The LLM
+never writes HTML: the script themes, renders and serves the page.
 
 ## Settings
 
@@ -48,11 +46,10 @@ folder this file sits in.
    node "$SKILL_DIR/scripts/uml.mjs" check --output-dir docs/uml -- --diagrams=class,state src/orders
    ```
 
-   It prints JSON: `mode` (`repo`, `path` or `description`), `target`,
-   `diagrams` in page order, `regenerate`, and `sources` (`reuse` or `write`)
-   with the `reason` for a `write`. On an unknown diagram type, an unknown
-   flag or a path that does not exist, it exits non-zero with a message: show
-   that message and stop, before any other work.
+   JSON gives `mode` (`repo`, `path` or `description`), `target`, page-ordered
+   `diagrams`, `regenerate`, `sources` (`reuse` or `write`) and `reason` for
+   writing. On non-zero exit (unknown flag/type or missing path), show the
+   error and stop immediately.
 
 2. Check what is on disk and on this machine:
 
@@ -63,51 +60,24 @@ folder this file sits in.
    It prints JSON with `manifest` (`ok`, `missing` or `unreadable`),
    `manifestError`, `java`, `dot`, `layout`, `jar` and `jarCachePath`.
 
-3. Follow `sources` from step 1:
-   - `reuse`: `manifest` is `ok`, there is no `--regenerate`, and `uml.json`
-     holds the same diagram types and was drawn from the same path or
-     description. Render only: skip to step 6, and tell the person you reused
-     the sources on disk.
-   - `write`: write sources (step 4), overwriting the old ones, and tell the
-     person why, quoting `reason`. It names `--regenerate`, a `missing` or
-     `unreadable` manifest (with its error), or the types or target that
-     differ from `uml.json`.
+3. Follow step 1's `sources`:
+   - `reuse`: `manifest` is `ok`, types and target match `uml.json` and no
+     `--regenerate`. Report reuse and skip to step 6.
+   - `write`: quote `reason` before replacing sources (regeneration,
+     `missing` or `unreadable` manifest with error, changed types or target).
 
-4. Write the sources. Read the code (or the description), then for each type
-   in `diagrams`, in order:
-   - Read its reference file, listed below, and follow its notation and its
-     anti-patterns.
-   - Write `<type>.puml` in the output folder, between `@startuml` and
-     `@enduml`, with no `skinparam`, `!theme` or colour lines: the script adds
-     the theme when it renders.
-   - Keep it inside its budget: at most about 15 arrows and 12 elements. Draw
-     one arrow per pair of packages or components, however many imports run
-     between them. Leave out barrel and re-export files such as `index`.
-     Label an arrow only when the label says more than the arrow's kind: no
-     `<<import>>` on every package arrow.
-   - When the code holds more than the budget, cut to the elements and arrows
-     that carry the design, and say what you left out in the entry's
-     `omitted`.
-   - Put notes about the whole diagram, such as a list of import cycles, in
-     `legend bottom` ... `endlegend`, never in a note floating in the body.
-   - Never write `skinparam linetype ortho` or `polyline`: lines stay curves.
-   - When the source gives no basis for the type, write no file and set
-     `noBasis` instead. Do not invent a drawing.
+4. Read the code or description and **Rules** below. For each type in `diagrams`
+   in order, follow the selection guide and read and follow its reference on notation
+   and anti-patterns. Without evidence set `noBasis` and write no file.
+   Otherwise write `<type>.puml` in the output folder between `@startuml`
+   and `@enduml`.
 
-   Then write `uml.json` as `./references/manifest.md` describes: `origin` is
-   `code` for the repo or a path and `description` for text; `source` is the
-   path (`.` for the repo) or the description word for word.
+   Follow `./references/manifest.md` to write `uml.json`. For code use `origin`
+   `code` and `source` path (`.` for repo); for text use `origin` `description`
+   and `source` verbatim.
 
-5. Check each `.puml` you wrote before you serve it. Read it again against
-   this list and fix what fails:
-   - At most about 15 arrows and 12 elements; `omitted` says what you cut.
-   - No arrow label that only repeats the arrow's kind.
-   - Notes about the whole diagram in the legend, none floating in the body.
-   - Names as the code writes them.
-   - One flow in the sequence diagram, one entity in the state diagram, one
-     flow in the activity diagram.
-   - In the ER diagram, only entities and columns the schema declares.
-   - No `skinparam`, `!theme`, colour or `linetype` lines.
+5. Before serving, reread each written or edited `.puml` against **Rules**. Fix every
+   violation and ensure `omitted` accounts for all cuts.
 
 6. In local mode (`uml.plantumlServer` is `local`):
    - `java` is `false`: stop. Tell the person that rendering needs a Java
@@ -131,21 +101,16 @@ folder this file sits in.
    node "$SKILL_DIR/scripts/uml.mjs" serve --output-dir docs/uml --jar '' --server local --idle-minutes 30
    ```
 
-   It starts the page server in the background on `127.0.0.1` and a free
-   port, opens the browser, prints the URL, the PID and the stop command, and
-   returns. Pass those three lines on to the person. The server stops by
-   itself after `uml.idleMinutes` with no request.
+   Pass on all three lines: URL, PID and stop command. The server runs in the
+   background on `127.0.0.1` at a free port, opens the browser and stops after
+   `uml.idleMinutes` idle.
 
-8. If your harness has a browser tool, open the URL and look at each
-   section. Fix arrows or boxes that overlap and sections you cannot read,
-   then hand over. Without a browser tool, skip this step: it is never
-   required.
+8. If a browser tool is available, open the URL, inspect every section and fix
+   overlaps or illegibility before handoff. Otherwise skip.
 
-Edits in the page are saved to their `.puml` file 600 ms after the last
-keystroke and redrawn. An edit PlantUML cannot parse is still saved; the
-section shows the error and keeps the last good drawing, dimmed. A section
-past 15 arrows or 12 elements shows a warning with its counts, and the
-warning updates on each save.
+Page edits save to `.puml` and redraw 600 ms after typing stops. Parse errors
+still save, showing the error over the dimmed last good drawing. Each save
+updates count warnings above 15 arrows or 12 elements.
 
 ## Changing diagrams
 
@@ -221,12 +186,9 @@ one folder, module or namespace with imports between them.
 
 ### Activity
 
-One flow as steps, with its branches, loops, parallel steps and actors. Pick
-the flow with the most of these, and say which and why in `why`. Basis: a flow
-in the code that branches, loops, runs steps in parallel or passes between
-several actors, such as a command handler with validation branches or a job
-with retries. A straight call path is not enough: draw it as the sequence
-diagram and give this one the no-basis note. `./references/activity.md`.
+Show one flow with branches, loops, parallel steps or multiple actors. Pick
+the richest and explain the choice in `why`. For straight calls alone, use
+sequence and give activity a no-basis note. `./references/activity.md`.
 
 ### Entity-relationship
 
@@ -243,15 +205,15 @@ written. A repo with no persistence has no basis. `./references/er.md`.
   state diagram.
 - The ER diagram holds only entities and columns the schema declares, named
   as written.
-- At most about 15 arrows and 12 elements per diagram, one arrow per pair of
-  packages or components, no barrel or re-export files, no label that only
-  repeats the arrow's kind. Past the budget, cut and fill in `omitted`.
-- General notes go in `legend bottom` ... `endlegend`.
-- Lines are curves: never `skinparam linetype ortho` or `polyline`.
+- Limit each diagram to about 15 arrows and 12 elements. Keep design-critical
+  elements and arrows; record cuts in `omitted`. One arrow per package or
+  component pair regardless of import count. Exclude barrels and re-exports
+  like `index`. Skip redundant kind labels such as `<<import>>`.
+- Put diagram-wide notes (e.g. cycles) in `legend bottom` ... `endlegend`,
+  never floating in the body.
+- Keep curves: no `linetype`, `skinparam linetype ortho` or `polyline`.
 - A description is the only source in description mode: draw only what it
   states or clearly implies, and give the no-basis note for the rest.
-- The `.puml` files hold diagram text only. The script injects the dark theme,
-  the type's accent colour, the colours for interfaces, abstract classes,
-  enums, entities, start and final states and activity start and stop, one
-  colour per arrow kind, the group and legend styles, and the spacing at
-  render time, so the files stay clean.
+- Diagram text only in `.puml`: no `skinparam`, `!theme` or colours. The script
+  supplies the dark theme, accents, element and arrow colours, group and
+  legend styles and spacing at render time.
