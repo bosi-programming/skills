@@ -8,6 +8,7 @@
  */
 
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 
 import { apply, inject, name, parseSkill } from './index.js'
@@ -17,6 +18,7 @@ const SKILLS = [
   'a11y-check',
   'architecture-rules',
   'assembly-line',
+  'assembly-line-lite',
   'better-code-review',
   'code',
   'code-docs',
@@ -96,19 +98,18 @@ test('catalogs every skill in the repository', async () => {
   }
 })
 
-test('reads a folded description as one line', async () => {
-  const candidates = await mount().list({})
-  const summarize = candidates.find((candidate) => candidate.name === 'summarize-llm-response')
+test('reads a folded description as one line', () => {
+  const skill = parseSkill(`---
+name: sample
+description: >-
+  Run the line
+  in this session.
+---
 
-  assert.equal(
-    summarize.description,
-    'Output gate for anything a human will read. Run it before summarizing findings, '
-      + 'or creating or updating a Linear issue or comment, Todoist task, Notion page, '
-      + 'Slack message or technical markdown doc. Fixes the shape (bullets, inline '
-      + "evidence, checklist actions, no filler) and adds the destination's attribution "
-      + 'tag. Skip for yes/no answers, one-line replies, code-only output, clarifying '
-      + 'questions, commit messages and PR descriptions.',
-  )
+Body.
+`)
+
+  assert.equal(skill.description, 'Run the line in this session.')
 })
 
 test('leaves every skill reachable from the model and from a person', async () => {
@@ -162,7 +163,8 @@ test('loads a body without its frontmatter', async () => {
   assert.equal(definition.description, candidate.description)
   assert.equal(definition.provider, 'bosi-programming-skills')
   assert.equal(definition.content.includes('adapted-by'), false)
-  assert.ok(definition.content.startsWith('Three-axis review of the diff between `HEAD`'))
+  const source = await readFile(candidate.path, 'utf8')
+  assert.equal(definition.content.trim(), source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/u, '').trim())
 })
 
 test('refuses a candidate whose file no longer matches it', async () => {

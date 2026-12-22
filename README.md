@@ -1,6 +1,6 @@
 # Bosi Programming Skills
 
-Forty-one Claude Code skills, split into six plugins by context. Two of them carry the rest:
+Forty-two Claude Code skills, split into six plugins by context. Two of them carry the rest:
 
 - **`recipe-relay`** takes one ticket from the tracker to a reviewed pull request, ready for review, with nobody answering questions on the way. Every phase runs in its own sub-agent, every checkpoint takes its own recommendation and logs it, and the run stops only at a question with no reasonable default.
 - **`open-restaurant`** is an LLM factory. Hand it a parent issue and it runs the parent's line and each sub-issue's line through `assembly-line`, in parallel across repos, then integrates the branches, QAs them as one system, writes proof and stops only at the human gates the lines name.
@@ -12,7 +12,7 @@ The other thirty-nine feed those two or stand alone. By plugin:
 - **`planning`**: `plan-work` turns a feature into tickets the two can build. `plan-assembly-line` suggests each ticket's line and saves it as a comment on the ticket. `weekly-planning` fits the week's tickets around your meetings.
 - **`journal`**: `work-summary` writes up a work session as a dated note. `week-summary` turns a week of those notes and your tracker, GitHub and chat activity into a review. `pause-work` parks half-done work as a task for tomorrow.
 - **`architecture`**: `uml` draws UML diagrams of a codebase or a description, `non-functional-requirements` writes and reviews NFRs, and `architecture-rules` helps a person set the architecture and design rules of a repo, app or library.
-- **`factory`**: `assembly-line` runs the stages a ticket's line names. `feature-recipe` is the seven-phase workflow the relay runs, and `evaluate-ticket`, `plan-code`, `test`, `code`, `refactor`, `prepare-pr` and `code-docs` are its seven stages. `refactor` cleans the code each stage that writes code leaves behind, never touching a test, and every line must run it after `code` and `review-fix`. `judge`, `contract`, `reproduce`, `integrate`, `qa`, `proof`, `review-request` and `merge` run `open-restaurant`'s readiness gate, contract, bug reproduction, integration, QA and fix, proof, review request and merge gate on their own. `research` answers a spike ticket's questions, `design-gate` stops a plan that changes a schema, a migration or a public contract until a person reads it, `follow-ups` fixes what a run left open in the same PR and ignores the rest, and `ship-pr` commits, pushes and opens a PR from the repo's template.
+- **`factory`**: `assembly-line` runs the stages a ticket's line names. `assembly-line-lite` runs them in one session without other skills or sub-agents. `feature-recipe` is the seven-phase workflow the relay runs, and `evaluate-ticket`, `plan-code`, `test`, `code`, `refactor`, `prepare-pr` and `code-docs` are its seven stages. `refactor` cleans the code each stage that writes code leaves behind, never touching a test, and every line must run it after `code` and `review-fix`. `judge`, `contract`, `reproduce`, `integrate`, `qa`, `proof`, `review-request` and `merge` run `open-restaurant`'s readiness gate, contract, bug reproduction, integration, QA and fix, proof, review request and merge gate on their own. `research` answers a spike ticket's questions, `design-gate` stops a plan that changes a schema, a migration or a public contract until a person reads it, `follow-ups` fixes what a run left open in the same PR and ignores the rest, and `ship-pr` commits, pushes and opens a PR from the repo's template.
 
 ## Plugins
 
@@ -29,7 +29,7 @@ Each plugin is a folder under `skills/`, and each skill lives in the folder of i
 
 One more entry, `bosi-programming-skills`, holds no skills. It depends on all six, so installing it installs everything.
 
-The same forty-one install into Codex, DeepSeek Harness, Freehand, Pi and opencode, from the same `skills/` tree. One source, six harnesses, nothing copied — so a skill cannot drift between harnesses. The one exception is opencode, which fetches skill lists over HTTP: each plugin folder carries an `index.json` generated from that same tree and kept honest by `opencode/build-index.py --check`.
+The same forty-two install into Codex, DeepSeek Harness, Freehand, Pi and opencode, from the same `skills/` tree. One source, six harnesses, nothing copied — so a skill cannot drift between harnesses. The one exception is opencode, which fetches skill lists over HTTP: each plugin folder carries an `index.json` generated from that same tree and kept honest by `opencode/build-index.py --check`.
 
 ## Install
 
@@ -340,6 +340,16 @@ How the line runs:
 
 `assembly-line.codingModel`, `assembly-line.uiReviewerModel` and `assembly-line.routineModel` pick the models; `assembly-line.reviewState` (`In Review`) and `assembly-line.doneState` (`Done`) pick the tracker states; `assembly-line.runLog` (`~/.bosi-skills/runs.jsonl`) names the file the run log goes to. The line board reads cards from `feature-recipe.cardsDir` (`./recipes`). A `## assembly-line` section in a project's `.bosi-skills.md` adds rules every sub-agent follows there; the line reads `## recipe-relay` when it has none.
 
+### assembly-line-lite
+
+Use `assembly-line-lite BOS-1 --no-auto` to run a saved line with manual gates.
+Omit `--no-auto` for automatic gates, as in `assembly-line`.
+
+- Reads the same local file or ticket comment and uses the same validator.
+- Runs each stage from a one-line definition, without loading other skills or starting sub-agents.
+- Runs groups sequentially, tests first. Keeps progress in the session instead of writing cards or run logs.
+- Use `assembly-line` for cross-session resumes, parallel workers or the line board.
+
 ### feature-recipe
 
 Takes a task from a rough idea to a merged PR, cooked in seven named stages — `evaluate-ticket`, `plan-code`, `test`, `code`, `refactor`, `prepare-pr`, `code-docs` — most defaulting to a fresh context and handing the next one its work through a **recipe card**, a markdown file at `./recipes/{task-slug}.md` in the project being worked on (`evaluate-ticket` and `test` continue straight through instead, without a session break). `evaluate-ticket` and `plan-code` are where you and the skill agree on what is being built and why; `evaluate-ticket` runs `grill-me` only when the work is complex or leaves something undefined, and skips it for simple, fully stated work; `test` writes every mapped test and sees it fail before any code, and `code` makes them pass, commits as it goes, then holds a hard gate that runs `better-code-review` plus the project's own scoped tests and lint before anything opens; `prepare-pr` opens at most one PR per run and never stacks them unless a driver names a base branch; `code-docs` closes the task out.
@@ -508,6 +518,7 @@ skills/
     uml/                        SKILL.md + references/ (notation per diagram type) + scripts/uml.mjs + evals/
   factory/
     index.json                  the skill list opencode downloads for this plugin
+    assembly-line-lite/         SKILL.md
     assembly-line/              SKILL.md + references/ (stage spec, line format, catalog, lines) + scripts/
     code/                       SKILL.md + stage.json + scripts/
     code-docs/                  SKILL.md + stage.json + scripts/
@@ -615,6 +626,7 @@ python3 skills/factory/assembly-line/scripts/test_run_log.py
 python3 skills/factory/assembly-line/scripts/test_board.py
 python3 skills/factory/assembly-line/scripts/test_prove_red.py
 python3 skills/factory/assembly-line/scripts/check-assembly-line.py
+python3 -m unittest scripts/test_assembly_line_lite.py
 python3 skills/factory/assembly-line/scripts/check-no-pause.py
 python3 skills/factory/assembly-line/scripts/check-split-cooking.py
 python3 skills/planning/plan-assembly-line/scripts/check-plan-assembly-line.py

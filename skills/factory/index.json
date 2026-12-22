@@ -51,6 +51,13 @@
       "version": "8c8a593b5bb2"
     },
     {
+      "name": "assembly-line-lite",
+      "files": [
+        "SKILL.md"
+      ],
+      "version": "e5cf781d46ea"
+    },
+    {
       "name": "code",
       "files": [
         "SKILL.md",

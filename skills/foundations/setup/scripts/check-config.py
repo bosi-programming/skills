@@ -109,6 +109,10 @@ CONSUMERS = {
     SKILLS / "quality" / "better-code-review" / "SKILL.md": [key for key in KEYS if key.startswith("better-code-review.")],
     SKILLS / "factory" / "recipe-relay" / "SKILL.md": ["recipe-relay.codingModel", "recipe-relay.routineModel", "recipe-relay.startState", "recipe-relay.reviewState", "recipe-relay.doneState"],
     SKILLS / "factory" / "assembly-line" / "SKILL.md": [key for key in KEYS if key.startswith("assembly-line.")] + ["feature-recipe.cardsDir"],
+    SKILLS / "factory" / "assembly-line-lite" / "SKILL.md": [
+        "feature-recipe.cardsDir", "assembly-line.lineFile", "assembly-line.delivery",
+        "assembly-line.startState", "assembly-line.reviewState", "assembly-line.doneState",
+    ],
     SKILLS / "planning" / "plan-assembly-line" / "SKILL.md": ["assembly-line.runLog", "assembly-line.lineFile", "assembly-line.lineDestination", "plan-assembly-line.autoApprove"],
     SKILLS / "quality" / "review-fix" / "SKILL.md": ["recipe-relay.codingModel", "recipe-relay.routineModel"],
     SKILLS / "quality" / "ui-review" / "SKILL.md": ["recipe-relay.uiReviewerModel"],

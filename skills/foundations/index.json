@@ -53,7 +53,7 @@
         "scripts/split-config.py",
         "scripts/test_split_config.py"
       ],
-      "version": "a7487ff8e79f"
+      "version": "0e0f3bd4019d"
     },
     {
       "name": "summarize-llm-response",
