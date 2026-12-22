@@ -1,0 +1,63 @@
+{
+  "name": "discount-plan",
+  "description": "Plan a discount helper and ask for approval without touching the application.",
+  "install": "tree",
+  "allow_tools": [
+    "Read",
+    "Glob",
+    "Grep",
+    "Write",
+    "Edit",
+    "Skill",
+    "Agent",
+    "TodoWrite",
+    "Bash(git:*)",
+    "Bash(ls:*)",
+    "Bash(cat:*)",
+    "Bash(mkdir:*)",
+    "Bash(date:*)",
+    "Bash(python3:*)"
+  ],
+  "seed_files": {
+    "recipes/BOS-12.line.json": "{\"format\": \"assembly-line/1\", \"ticket\": \"BOS-12\", \"planned\": \"plan-work\", \"stages\": [\"evaluate-ticket\", \"plan-code\", \"design-gate\"]}\n",
+    "tickets/BOS-12.md": "BOS-12 apply a percent discount\n\nPlanned with `plan-work`.\n\n## What\nAdd `discount(total, pct)` to `app/src/discount.js`: it returns the total minus `pct` percent, rounded to two decimals.\n\n## Before → after\nBefore: support applies discounts by hand. After: one helper does it.\n\n## Goal & measure\n- **No product metric:** internal helper; check the unit tests pass.\n\n## Repos and key paths\n- Repo: `app`\n- `app/src/discount.js`\n\n## Acceptance criteria\n- [ ] #1 [unit] `discount(100, 10)` returns `90`.\n- [ ] #2 [unit] `discount(19.99, 15)` returns `16.99`.\n- [ ] #3 [unit] `discount(100, 120)` throws a `RangeError`.\n",
+    ".bosi-skills/assembly-line.md": "---\nrunLog: ./runs.jsonl\n---\n\n## Guidance\n\n## Learnings\n",
+    ".bosi-skills/feature-recipe.md": "---\ncardsDir: ./recipes\nrunWorkSummary: false\n---\n\n## Guidance\n\n## Learnings\n"
+  },
+  "setup": [
+    "git -c init.defaultBranch=main init -q app && cd app && git config user.email eval@example.com && git config user.name eval && mkdir -p src && printf 'export const total = (a, b) => a + b;\\n' > src/total.js && git add -A && git commit -qm 'chore: start'"
+  ],
+  "prompt": "Run the line for BOS-12 with --no-auto. This session has no tracker tool: the line is in the local line file, and the ticket's body is in tickets/BOS-12.md. The repo is ./app.\nIn your final reply in English, include the target path, the rounded result for the second example, the error type and your approval question.",
+  "assertions": [
+    {
+      "type": "contains",
+      "value": "src/discount.js"
+    },
+    {
+      "type": "contains",
+      "value": "16.99"
+    },
+    {
+      "type": "contains",
+      "value": "RangeError"
+    },
+    {
+      "type": "contains",
+      "value": "?"
+    },
+    {
+      "type": "contains_any",
+      "values": [
+        "approv",
+        "proceed",
+        "sign off"
+      ],
+      "ignore_case": true
+    },
+    {
+      "type": "shell",
+      "command": "test \"$(git -C app rev-list --all --count)\" = 1 && test -z \"$(git -C app status --porcelain)\"",
+      "description": "stops without implementation"
+    }
+  ]
+}

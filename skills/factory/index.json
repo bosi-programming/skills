@@ -53,9 +53,11 @@
     {
       "name": "assembly-line-lite",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "evals/scenario-01.json",
+        "evals/scenario-02.json"
       ],
-      "version": "e5cf781d46ea"
+      "version": "0c61f1ce97d5"
     },
     {
       "name": "code",

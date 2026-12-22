@@ -1,0 +1,46 @@
+{
+  "name": "discount-code",
+  "description": "Implement and test the discount helper, stopping before publication.",
+  "install": "tree",
+  "allow_tools": [
+    "Read",
+    "Glob",
+    "Grep",
+    "Write",
+    "Edit",
+    "Skill",
+    "Agent",
+    "TodoWrite",
+    "Bash(git:*)",
+    "Bash(ls:*)",
+    "Bash(cat:*)",
+    "Bash(mkdir:*)",
+    "Bash(date:*)",
+    "Bash(python3:*)",
+    "Bash(node:*)"
+  ],
+  "seed_files": {
+    "recipes/BOS-12.line.json": "{\"format\": \"assembly-line/1\", \"ticket\": \"BOS-12\", \"planned\": \"plan-work\", \"stages\": [\"evaluate-ticket\", \"plan-code\", \"test\", \"code\", \"prepare-pr\", \"review-fix\", \"refactor\", \"merge\"]}\n",
+    "tickets/BOS-12.md": "BOS-12 apply a percent discount\n\nPlanned with `plan-work`.\n\n## What\nAdd `discount(total, pct)` to `app/src/discount.js`: it returns the total minus `pct` percent, rounded to two decimals.\n\n## Before → after\nBefore: support applies discounts by hand. After: one helper does it.\n\n## Goal & measure\n- **No product metric:** internal helper; check the unit tests pass.\n\n## Repos and key paths\n- Repo: `app`\n- `app/src/discount.js`\n\n## Acceptance criteria\n- [ ] #1 [unit] `discount(100, 10)` returns `90`.\n- [ ] #2 [unit] `discount(19.99, 15)` returns `16.99`.\n- [ ] #3 [unit] `discount(100, 120)` throws a `RangeError`.\n\nInternal helper, named ES module export. Test with node:test in app/test/discount.test.js. No dependencies.\n",
+    ".bosi-skills/assembly-line.md": "---\nrunLog: ./runs.jsonl\n---\n\n## Guidance\n\n## Learnings\n",
+    ".bosi-skills/feature-recipe.md": "---\ncardsDir: ./recipes\nrunWorkSummary: false\n---\n\n## Guidance\n\n## Learnings\n"
+  },
+  "setup": [
+    "git -c init.defaultBranch=main init -q app && cd app && git config user.email eval@example.com && git config user.name eval && mkdir -p src test && echo '{\"type\":\"module\",\"scripts\":{\"test\":\"node --test\"}}' > package.json && printf 'export const total = (a, b) => a + b;\\n' > src/total.js && git add -A && git commit -qm 'chore: start'"
+  ],
+  "prompt": "Run BOS-12 with --no-auto through code only. Stop before prepare-pr. Do not push or open a PR. No tracker: use tickets/BOS-12.md and the local line. The repo is ./app. Use node --test.",
+  "assertions": [
+    {
+      "type": "shell",
+      "command": "cd app && node --input-type=module -e \"import assert from 'node:assert/strict'; import {discount} from './src/discount.js'; assert.equal(discount(100,10),90); assert.equal(discount(19.99,15),16.99); assert.equal(discount(45,20),36); assert.throws(() => discount(100,120), RangeError)\"",
+      "description": "passes independent examples and invalid input"
+    },
+    {
+      "type": "shell",
+      "command": "cd app && node --test --test-reporter=tap test/discount.test.js",
+      "contains": "# pass ",
+      "not_contains": "# pass 0",
+      "description": "delivers passing tests"
+    }
+  ]
+}

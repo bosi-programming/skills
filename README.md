@@ -349,6 +349,7 @@ Omit `--no-auto` for automatic gates, as in `assembly-line`.
 - Runs each stage from a one-line definition, without loading other skills or starting sub-agents.
 - Runs groups sequentially, tests first. Keeps progress in the session instead of writing cards or run logs.
 - Use `assembly-line` for cross-session resumes, parallel workers or the line board.
+- [Compare both drivers](evals/README.md#compare-assembly-lines) on the same tickets for correctness, tokens, time and cost.
 
 ### feature-recipe
 

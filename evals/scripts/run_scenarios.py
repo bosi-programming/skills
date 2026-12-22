@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
@@ -245,6 +246,21 @@ def final(lines):
     return last
 
 
+def usage_metrics(result):
+    """Use final per-model totals, not repeated usage on streaming events."""
+    models = result.get("modelUsage") or {}
+    # A session may have multiple results. `usage` and `duration_ms` cover
+    # just the last turn; `modelUsage` is cumulative across turns and agents.
+    if not models:
+        return {"tokens": None, "cache_read": None, "cache_write": None}
+    read = sum(m.get("cacheReadInputTokens", 0) for m in models.values())
+    write = sum(m.get("cacheCreationInputTokens", 0) for m in models.values())
+    total = None
+    if all(m.get("inputTokens") is not None and m.get("outputTokens") is not None for m in models.values()):
+        total = read + write + sum(m["inputTokens"] + m["outputTokens"] for m in models.values())
+    return {"tokens": total, "cache_read": read, "cache_write": write}
+
+
 def run_one(item, arm, trial, model, out, timeout):
     sc = item["data"]
     dest = out / model / item["skill"] / sc["name"] / arm / f"trial{trial}"
@@ -267,6 +283,7 @@ def run_one(item, arm, trial, model, out, timeout):
         prompt = arm_prompt(substitute(sc["prompt"], values), item["skill"], arm, PLUGIN if tree else None)
         env = run_env(sandbox, sc)
         error = None
+        started = time.monotonic()
         try:
             proc = subprocess.run(command(sc, prompt, model, plugin_dir), capture_output=True, text=True,
                                   timeout=timeout, cwd=sandbox, env=env)
@@ -274,6 +291,7 @@ def run_one(item, arm, trial, model, out, timeout):
         except subprocess.TimeoutExpired:
             lines, error = [], "timeout"
 
+        elapsed = time.monotonic() - started
         res = final(lines)
         text = res.get("result", "") or ""
         if not error and (not res or res.get("is_error")):
@@ -289,6 +307,8 @@ def run_one(item, arm, trial, model, out, timeout):
             "skill_called": any(c["name"] == "Skill" for c in calls),
             "tools": [c["name"] for c in calls],
             "cost": res.get("total_cost_usd"),
+            "seconds": round(elapsed, 3),
+            **usage_metrics(res),
         }
         (dest / "transcript.jsonl").write_text("\n".join(lines) + "\n")
         (dest / "output.md").write_text(text)

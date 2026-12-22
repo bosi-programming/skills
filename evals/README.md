@@ -52,6 +52,29 @@ python3 evals/scripts/run_scenarios.py --report-only
 - `gh` is always denied and runs logged out (`GH_CONFIG_DIR` points into the sandbox, token variables are dropped), so no trial can reach GitHub.
 - Each trial keeps `transcript.jsonl`, `output.md` and `result.json` under `evals/.runs/scenarios/<model>/<skill>/<scenario>/<arm>/trial<N>/`. Reruns skip trials that already have a result.
 
+## Compare assembly lines
+
+```bash
+python3 evals/scripts/compare_lines.py --trials 3
+python3 evals/scripts/compare_lines.py --report-only
+```
+
+- Runs `assembly-line` and `assembly-line-lite` with Claude Code, not Freehand. Each trial uses two model sessions per scenario.
+- Both get the same ticket, local repo, model, tools and assertions. The first driver alternates each trial.
+- `--scenario discount-plan` checks the plan and approval stop without code changes.
+- `--scenario discount-code` checks the implementation and its tests using Node, before PR creation.
+- Each pair matches model, scenario and trial. The report excludes incomplete pairs, runner errors, settings leaks and missing usage.
+- Pass counts cover both drivers on all retained pairs. Delegating to an agent fails Lite.
+- Token, time and USD means use only pairs passing on both sides. Savings compare the two mean token totals.
+- Tokens include input, output, cache reads and cache writes, summed across models in the CLI's final result.
+- Seconds measure elapsed time around the entire Claude process, including waits for workers.
+- Cache counts are included in `tokens`, not additional. Compare `cost` separately because cache pricing differs.
+- Results stay under `evals/.runs/compare-lines/`. Use a fresh `--out` directory after changing skills or scenarios; existing trials are reused.
+- `--report-only` reads saved results without model calls. Use the same `--model` and `--out` as the run.
+
+Freehand tracks usage per session, not per ticket. `freehand trace <session-id>` shows calls; `freehand stats --by-model` aggregates sessions.
+Neither driver's stage log measures the whole session. Don't compare it against a whole-session total.
+
 ## Baseline
 
 `evals/baseline.json` keeps, per model, skill, scenario and arm, the passes, trial count and mean cost, so a later edit has something to beat after `evals/.runs/` is gone. Rebuild it from run folders, oldest first; a later folder replaces a scenario's trials whole:
