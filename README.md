@@ -29,7 +29,7 @@ Each plugin is a folder under `skills/`, and each skill lives in the folder of i
 
 One more entry, `bosi-programming-skills`, holds no skills. It depends on all six, so installing it installs everything.
 
-The same forty-one install into Codex, DeepSeek Harness, Pi and opencode, from the same `skills/` tree. One source, five harnesses, nothing copied — so a skill cannot drift between harnesses. The one exception is opencode, which fetches skill lists over HTTP: each plugin folder carries an `index.json` generated from that same tree and kept honest by `opencode/build-index.py --check`.
+The same forty-one install into Codex, DeepSeek Harness, Freehand, Pi and opencode, from the same `skills/` tree. One source, six harnesses, nothing copied — so a skill cannot drift between harnesses. The one exception is opencode, which fetches skill lists over HTTP: each plugin folder carries an `index.json` generated from that same tree and kept honest by `opencode/build-index.py --check`.
 
 ## Install
 
@@ -75,6 +75,27 @@ dsh plugin --profile <name> add github:bosi-programming/skills
 ```
 
 `package.json` declares `dsh.bundle`, so the install contributes exactly one layer: a row mounting `dsh/index.js`, a Cordis plugin that registers a skill provider over `skills/`. Nothing else in the profile changes, and `dsh --profile <name> --dump-config` shows the layer. For a plain checkout, `DSH_BUNDLED_SKILL_DIR=<repo>/skills/<plugin> dsh` puts one plugin folder at the harness's bundled-skill root without installing anything.
+
+### Freehand
+
+From a checkout of this repository, with Python 3.9+ and symlink support:
+
+```bash
+python3 freehand/install.py
+python3 freehand/install.py --check
+freehand skills
+```
+
+Start a new session and ask for a skill by name, e.g. `feature-recipe`, without a plugin prefix. Freehand looks for `skills/*/SKILL.md` rather than reading a plugin manifest. The installer reads `.claude-plugin/marketplace.json` and links each skill directory into `~/.freehand/skills/` (or `$FREEHAND_HOME/skills/`). Keep the checkout in place. Edits to existing skills are live; rerun the installer after pulling changes that add, move or remove skills.
+
+To keep only certain plugins, pass the **full selection** each time. This replaces the previous selection, including when switching from all plugins to a subset:
+
+```bash
+python3 freehand/install.py factory journal  # also includes quality and foundations
+python3 freehand/install.py --check         # verify the last selection without writing
+```
+
+The installer records its links in `bosi-programming-skills.json` in the Freehand home. It refuses to overwrite unrelated entries and only removes links that still point to their recorded targets. Run `python3 freehand/install.py --uninstall` to remove all managed links and the receipt.
 
 ### Pi
 
@@ -450,6 +471,9 @@ dsh/
   cordis.patch.yml    DeepSeek Harness bundle layer: one row, mounting the provider
   index.js            the Cordis plugin — a skill provider over skills/
   index.test.mjs      holds that provider to the skills that actually exist
+freehand/
+  install.py          links the selected plugins and their dependencies into Freehand
+  test_install.py     checks discovery paths, updates and safe removal in a temporary home
 opencode/
   build-index.py      writes and checks skills/<plugin>/index.json, the lists opencode fetches
   test_build_index.py holds the index to the files a checkout carries, never __pycache__
@@ -520,6 +544,7 @@ node --test 'skills/architecture/uml/scripts/*.test.mjs'
 python3 skills/factory/feature-recipe/scripts/check-headless-contract.py
 python3 opencode/build-index.py --check
 python3 opencode/test_build_index.py
+python3 freehand/test_install.py
 python3 scripts/check-checkers.py
 python3 scripts/test_check_checkers.py
 python3 skills/architecture/architecture-rules/scripts/check-architecture-rules.py

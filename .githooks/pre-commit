@@ -20,7 +20,7 @@ for checker in $(git ls-files 'skills/*check-*.py' 'skills/*check_*.py'); do
   esac
   step "$checker" python3 "$checker"
 done
-for test in $(git ls-files 'scripts/test_*.py' 'evals/scripts/test_*.py' 'skills/*test_*.py' | grep -v /fixture/); do
+for test in $(git ls-files 'freehand/test_*.py' 'scripts/test_*.py' 'evals/scripts/test_*.py' 'skills/*test_*.py' | grep -v /fixture/); do
   step "$test" bash -c "cd '$(dirname "$test")' && python3 -m unittest '$(basename "$test" .py)'"
 done
 
